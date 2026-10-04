@@ -320,10 +320,10 @@ function GmailMuseOrganizer({
     }
   }, [open]);
 
-  async function createPlan() {
+  async function createPlan(provider: "muse" | "lovable" = "muse") {
     setBusy(true);
     try {
-      const result = await plan({ data: { label, q: query, ids: messages.slice(0, 200).map((message) => message.id), mode: canMove ? mode : "categorize", instructions } });
+      const result = await plan({ data: { ...{ label, q: query, ids: messages.slice(0, 200).map((message) => message.id), mode: canMove ? mode : "categorize", instructions }, provider } });
       if (result.state !== "ok") {
         toast.error("Reconnect Gmail to let Muse organize it.", { action: { label: "Reconnect", onClick: onReconnect } });
         return;
@@ -331,7 +331,7 @@ function GmailMuseOrganizer({
       setSuggestions(result.suggestions);
       setChecked(new Set(result.suggestions.map((item) => item.emailId)));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Muse couldn't organize Gmail");
+      toast.error(error instanceof Error ? error.message : "Muse couldn't organize Gmail", provider === "muse" ? { action: { label: "Use 3ʙɪ AI instead", onClick: () => void createPlan("lovable") } } : undefined);
     } finally {
       setBusy(false);
     }

@@ -437,14 +437,14 @@ function MuseOrganizer({
     }
   }, [open]);
 
-  async function createPlan() {
+  async function createPlan(provider: "muse" | "lovable" = "muse") {
     setBusy(true);
     try {
-      const result = await plan({ data: { folder, mailboxId, ids, mode: canMove ? mode : "categorize", instructions } });
+      const result = await plan({ data: { ...{ folder, mailboxId, ids, mode: canMove ? mode : "categorize", instructions }, provider } });
       setSuggestions(result.suggestions);
       setChecked(new Set(result.suggestions.map((item) => item.emailId)));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Muse couldn't organize this folder");
+      toast.error(error instanceof Error ? error.message : "Muse couldn't organize this folder", provider === "muse" ? { action: { label: "Use 3ʙɪ AI instead", onClick: () => void createPlan("lovable") } } : undefined);
     } finally {
       setBusy(false);
     }
@@ -535,7 +535,7 @@ function MuseOrganizer({
               </Button>
             </>
           ) : (
-            <Button onClick={createPlan} disabled={busy || count === 0}>
+            <Button onClick={() => void createPlan()} disabled={busy || count === 0}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review Muse's plan
             </Button>
           )}

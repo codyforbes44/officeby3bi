@@ -172,6 +172,7 @@ export const planMailOrganization = createServerFn({ method: "POST" })
       ids: z.array(z.string().uuid()).min(1).max(200).optional(),
       mode: z.enum(["cleanup", "categorize", "both"]),
       instructions: z.string().trim().max(1000).default(""),
+      provider: z.enum(["muse", "lovable"]).default("muse"),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -213,7 +214,7 @@ ${data.instructions ? `- User instructions: ${data.instructions}` : ""}
 Messages:
 ${JSON.stringify(messages)}`;
     const { runAi } = await import("./ai.server");
-    const raw = await runAi("muse", prompt);
+    const raw = await runAi(data.provider, prompt);
     const parsed = z.array(organizationSuggestion).max(200).safeParse(extractJsonArray(raw));
     if (!parsed.success) throw new Error("Meta Muse returned an invalid organization plan. Try again.");
     const byId = new Map(rows.map((row) => [row.id, row] as const));

@@ -163,6 +163,7 @@ export const planGmailOrganization = createServerFn({ method: "POST" })
       ids: z.array(gmailId).min(1).max(200),
       mode: z.enum(["cleanup", "categorize", "both"]),
       instructions: z.string().trim().max(1000).default(""),
+      provider: z.enum(["muse", "lovable"]).default("muse"),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -186,7 +187,7 @@ ${data.instructions ? `- User instructions: ${data.instructions}` : ""}
 
 Messages:
 ${JSON.stringify(rows.map((row) => ({ id: row.id, from: row.from, subject: row.subject, date: row.date, read: !row.unread, snippet: row.snippet.slice(0, 500) })))}`;
-      const raw = await runAi("muse", prompt);
+      const raw = await runAi(data.provider, prompt);
       const parsed = z.array(gmailOrganizationSuggestion).max(200).safeParse(extractJsonArray(raw));
       if (!parsed.success) throw new Error("Meta Muse returned an invalid organization plan. Try again.");
       const byId = new Map(rows.map((row) => [row.id, row] as const));

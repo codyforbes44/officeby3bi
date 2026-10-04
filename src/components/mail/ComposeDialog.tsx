@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { Loader2, Sparkles, X } from "lucide-react";
@@ -9,6 +9,7 @@ import { aiAssist, sendEmail } from "@/lib/mail.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useMailboxes, useProfile } from "./AppShell";
 
 export type ComposeInit = {
   to?: string | undefined;
@@ -18,6 +19,7 @@ export type ComposeInit = {
   inReplyTo?: string | undefined;
   draftId?: string | undefined;
   mailboxId?: string | null | undefined;
+  matchAddresses?: string[] | undefined;
 };
 
 const splitAddrs = (s: string) =>
@@ -38,19 +40,22 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState<"send" | "ai" | "draft" | null>(null);
 
-  const { data: boxes = [] } = useQuery({
-    queryKey: ["mailboxes"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("mailboxes")
-        .select("id,address,display_name,domains(status)")
-        .order("address");
-      if (error) throw error;
-      return data;
-    },
-  });
-  const verified = boxes.filter((b: any) => b.domains?.status === "verified");
-  const selected = mailboxId || verified[0]?.id || "";
+  const { data: boxes = [] } = useMailboxes();
+  const { data: profile } = useProfile();
+  const verified = boxes.filter((b) => b.domains?.status === "verified");
+  const isV = (id?: string | null) => !!id && verified.some((b) => b.id === id);
+  const matched = verified.find((b) => init.matchAddresses?.some((a) => a.toLowerCase().includes(b.address.toLowerCase())))?.id;
+  const selected =
+    (isV(mailboxId) ? mailboxId : "") ||
+    matched ||
+    (isV(profile?.default_mailbox_id) ? profile!.default_mailbox_id! : "") ||
+    verified[0]?.id ||
+    "";
+  const groups = verified.reduce<Record<string, typeof verified>>((acc, b) => {
+    const k = b.domains?.name ?? "";
+    (acc[k] ??= []).push(b);
+    return acc;
+  }, {});
 
   async function doSend() {
     const toList = splitAddrs(to);
@@ -131,10 +136,14 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
             onChange={(e) => setMailboxId(e.target.value)}
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
-            {verified.map((b) => (
-              <option key={b.id} value={b.id}>
-                From: {b.display_name ? `${b.display_name} <${b.address}>` : b.address}
-              </option>
+            {Object.entries(groups).map(([domain, list]) => (
+              <optgroup key={domain} label={domain}>
+                {list.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    From: {b.display_name ? `${b.display_name} <${b.address}>` : b.address}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         )}

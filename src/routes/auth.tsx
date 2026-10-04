@@ -8,8 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signInWithAddress } from "@/lib/auth.functions";
+import { z } from "zod";
+import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
   head: () => ({
     meta: [
       { title: "Sign in — 3ʙɪ Mail" },
@@ -27,17 +30,22 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<"in" | "up">(search.mode ?? "in");
+  const goIn = () => {
+    if (localStorage.getItem(PENDING_DOMAIN_KEY)) navigate({ to: "/welcome" });
+    else navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
+      if (data.session) goIn();
     });
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
+      if (session) goIn();
     });
     return () => data.subscription.unsubscribe();
   }, [navigate]);
@@ -103,6 +111,11 @@ function AuthPage() {
             <p className="text-sm text-muted-foreground">
               {mode === "in" ? "Sign in to your mailbox." : "Start using your own domain for mail."}
             </p>
+            {search.domain && (
+              <p className="mt-3 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
+                Setting up <span className="font-semibold text-primary">{search.domain}</span> — next you'll get its DNS records.
+              </p>
+            )}
           </div>
           <Button type="button" variant="outline" className="w-full" onClick={google}>
             Continue with Google

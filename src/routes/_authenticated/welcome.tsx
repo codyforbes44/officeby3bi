@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Globe, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
 import { toast } from "sonner";
 import { addDomain } from "@/lib/mail.functions";
 import { Button } from "@/components/ui/button";
@@ -28,12 +29,17 @@ function Welcome() {
   const add = useServerFn(addDomain);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const d = localStorage.getItem(PENDING_DOMAIN_KEY);
+    if (d) setName(d);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
       const r: any = await add({ data: { name } });
+      localStorage.removeItem(PENDING_DOMAIN_KEY);
       qc.invalidateQueries({ queryKey: ["domains"] });
       toast.success("Domain added — copy these records to your domain provider.");
       navigate({ to: "/domains", search: { d: r?.id } });
@@ -47,6 +53,13 @@ function Welcome() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8">
+        <ol className="mb-6 flex gap-2 text-xs" aria-label="Setup steps">
+          {["Domain", "DNS records", "First address"].map((t, i) => (
+            <li key={t} className={`flex-1 rounded-full border px-2 py-1 text-center ${i === 0 ? "border-primary bg-primary/15 font-semibold text-primary" : "border-border text-muted-foreground"}`}>
+              {i + 1}. {t}
+            </li>
+          ))}
+        </ol>
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
           <Globe className="h-6 w-6" />
         </div>
@@ -67,6 +80,7 @@ function Welcome() {
           className="mt-6 text-sm text-muted-foreground underline hover:text-foreground"
           onClick={() => {
             localStorage.setItem(SKIP_KEY, "1");
+            localStorage.removeItem(PENDING_DOMAIN_KEY);
             navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
           }}
         >

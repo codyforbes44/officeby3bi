@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
+import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 
@@ -35,6 +36,11 @@ const AuthenticatedDomainsRoute = AuthenticatedDomainsRouteImport.update({
   path: '/domains',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMailFolderRoute = AuthenticatedMailFolderRouteImport.update({
   id: '/mail/$folder',
   path: '/mail/$folder',
@@ -50,6 +56,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/domains': typeof AuthenticatedDomainsRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
 }
@@ -57,6 +64,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/domains': typeof AuthenticatedDomainsRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
 }
@@ -66,21 +74,34 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
+  '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/domains' | '/mail/$folder' | '/api/public/inbound'
+    | '/'
+    | '/auth'
+    | '/domains'
+    | '/welcome'
+    | '/mail/$folder'
+    | '/api/public/inbound'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/domains' | '/mail/$folder' | '/api/public/inbound'
+  to:
+    | '/'
+    | '/auth'
+    | '/domains'
+    | '/welcome'
+    | '/mail/$folder'
+    | '/api/public/inbound'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/domains'
+    | '/_authenticated/welcome'
     | '/_authenticated/mail/$folder'
     | '/api/public/inbound'
   fileRoutesById: FileRoutesById
@@ -122,6 +143,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDomainsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/welcome': {
+      id: '/_authenticated/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mail/$folder': {
       id: '/_authenticated/mail/$folder'
       path: '/mail/$folder'
@@ -141,11 +169,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDomainsRoute: typeof AuthenticatedDomainsRoute
+  AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedMailFolderRoute: typeof AuthenticatedMailFolderRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDomainsRoute: AuthenticatedDomainsRoute,
+  AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedMailFolderRoute: AuthenticatedMailFolderRoute,
 }
 

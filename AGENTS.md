@@ -14,3 +14,5 @@
 - Inbound mail arrives at `/api/public/inbound` (Svix-signed Resend `email.received` webhook, `RESEND_WEBHOOK_SECRET`) and is routed to the owner of the matching `mailboxes.address`.
 - Mailbox reads/updates happen client-side through RLS-scoped tables; anything needing secrets (send, domains, AI) is a `requireSupabaseAuth` server function in `src/lib/mail.functions.ts`.
 - Email HTML is rendered only inside a script-less sandboxed iframe to isolate untrusted content.
+
+- Layout is mobile-first: base classes target phones, `md:` adds the two-pane list/reader, `lg:` adds the persistent sidebar (Sheet drawer below lg); open email/domain lives in the URL search (`?id=`, `?d=`) so phone back navigation works.

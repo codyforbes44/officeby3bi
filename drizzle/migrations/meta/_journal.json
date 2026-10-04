@@ -36,6 +36,13 @@
       "when": 1791128893407,
       "tag": "0004_email_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791130172860,
+      "tag": "0005_email_alias_tracking",
+      "breakpoints": true
     }
   ]
 }

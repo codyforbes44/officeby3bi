@@ -12,6 +12,20 @@ import { SetPasswordButton } from "./SetPasswordButton";
 import { NotifyButton } from "./NotifyButton";
 import { useLiveMail, useUnreadBadge } from "./useLiveMail";
 import { createContext, useContext } from "react";
+import { ShieldCheck } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { isAdmin } from "@/lib/admin.functions";
+
+function AdminLink({ className }: { className: string }) {
+  const check = useServerFn(isAdmin);
+  const { data } = useQuery({ queryKey: ["admin", "me"], queryFn: () => check(), staleTime: 5 * 60_000 });
+  if (!data?.admin) return null;
+  return (
+    <Link to="/admin" className={className} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+      <ShieldCheck className="h-4 w-4" aria-hidden /> Admin
+    </Link>
+  );
+}
 
 export const FOLDERS = [
   { id: "inbox", label: "Inbox", icon: Inbox },
@@ -189,6 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
         </Link>
+        <AdminLink className={navItem} />
         <NotifyButton className={`${navItem} w-full`} />
         <SetPasswordButton className={`${navItem} w-full`} />
         <InstallAppButton className={`${navItem} w-full`} />

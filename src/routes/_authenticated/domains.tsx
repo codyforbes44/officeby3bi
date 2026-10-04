@@ -129,7 +129,7 @@ function DomainCard({ d }: { d: DomainRow }) {
   async function addBox(e: React.FormEvent) {
     e.preventDefault();
     const l = local.trim().toLowerCase();
-    if (!/^[a-z0-9._+-]+$/.test(l)) return toast.error("Use letters, numbers, dots, dashes or underscores.");
+    if (!/^[a-z0-9._+-]+$/.test(l)) return void toast.error("Use letters, numbers, dots, dashes or underscores.");
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("mailboxes").insert({
       owner_id: u.user!.id,
@@ -137,7 +137,7 @@ function DomainCard({ d }: { d: DomainRow }) {
       address: `${l}@${d.name}`,
       display_name: display.trim() || null,
     });
-    if (error) return toast.error(error.code === "23505" ? "That address already exists." : error.message);
+    if (error) return void toast.error(error.code === "23505" ? "That address already exists." : error.message);
     setLocal("");
     setDisplay("");
     qc.invalidateQueries({ queryKey: ["mailboxes"] });
@@ -145,7 +145,7 @@ function DomainCard({ d }: { d: DomainRow }) {
 
   async function removeBox(id: string) {
     const { error } = await supabase.from("mailboxes").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["mailboxes"] });
   }
 

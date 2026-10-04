@@ -11,13 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export type ComposeInit = {
-  to?: string;
-  cc?: string;
-  subject?: string;
-  body?: string;
-  inReplyTo?: string;
-  draftId?: string;
-  mailboxId?: string | null;
+  to?: string | undefined;
+  cc?: string | undefined;
+  subject?: string | undefined;
+  body?: string | undefined;
+  inReplyTo?: string | undefined;
+  draftId?: string | undefined;
+  mailboxId?: string | null | undefined;
 };
 
 const splitAddrs = (s: string) =>
@@ -54,8 +54,8 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
 
   async function doSend() {
     const toList = splitAddrs(to);
-    if (!toList.length) return toast.error("Add at least one recipient.");
-    if (!selected) return toast.error("Add a verified address first.");
+    if (!toList.length) return void toast.error("Add at least one recipient.");
+    if (!selected) return void toast.error("Add a verified address first.");
     setBusy("send");
     try {
       await send({
@@ -90,7 +90,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       ? await supabase.from("emails").update(row).eq("id", init.draftId)
       : await supabase.from("emails").insert(row);
     setBusy(null);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Draft saved");
     qc.invalidateQueries({ queryKey: ["emails"] });
     onClose();

@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { Loader2, Sparkles, X } from "lucide-react";
@@ -37,6 +37,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const [subject, setSubject] = useState(init.subject ?? "");
   const [body, setBody] = useState(init.body ?? "");
   const [mailboxId, setMailboxId] = useState<string>(init.mailboxId ?? "");
+  const [aliasPick, setAliasPick] = useState<string | null>(null); // null = auto, "" = main address
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState<"send" | "ai" | "draft" | null>(null);
 
@@ -44,13 +45,32 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const { data: profile } = useProfile();
   const verified = boxes.filter((b) => b.domains?.status === "verified");
   const isV = (id?: string | null) => !!id && verified.some((b) => b.id === id);
-  const matched = verified.find((b) => init.matchAddresses?.some((a) => a.toLowerCase().includes(b.address.toLowerCase())))?.id;
+  const { data: aliases = [] } = useQuery({
+    queryKey: ["aliases", "compose"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("mailbox_aliases").select("id,address,mailbox_id,domains(name,status)").order("address");
+      if (error) throw error;
+      return data as unknown as { id: string; address: string; mailbox_id: string; domains: { name: string; status: string } | null }[];
+    },
+  });
+  const vAliases = aliases.filter((a) => a.domains?.status === "verified" && verified.some((b) => b.id === a.mailbox_id));
+  const lowerMatch = (init.matchAddresses ?? []).map((a) => a.toLowerCase());
+  const matchedAlias = vAliases.find((a) => lowerMatch.some((m) => m.includes(a.address)));
+  const matched = matchedAlias?.mailbox_id ?? verified.find((b) => init.matchAddresses?.some((a) => a.toLowerCase().includes(b.address.toLowerCase())))?.id;
   const selected =
     (isV(mailboxId) ? mailboxId : "") ||
     matched ||
     (isV(profile?.default_mailbox_id) ? profile!.default_mailbox_id! : "") ||
     verified[0]?.id ||
     "";
+  const aliasId =
+    aliasPick !== null
+      ? aliasPick
+      : !isV(mailboxId) || mailboxId === matchedAlias?.mailbox_id
+        ? (matchedAlias && matchedAlias.mailbox_id === selected ? matchedAlias.id : "")
+        : "";
+  const fromValue = aliasId ? `a:${aliasId}` : `m:${selected}`;
+  const fromAddress = aliasId ? vAliases.find((a) => a.id === aliasId)?.address : boxes.find((b) => b.id === selected)?.address;
   const groups = verified.reduce<Record<string, typeof verified>>((acc, b) => {
     const k = b.domains?.name ?? "";
     (acc[k] ??= []).push(b);
@@ -64,7 +84,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
     setBusy("send");
     try {
       await send({
-        data: { mailboxId: selected, to: toList, cc: splitAddrs(cc), subject, text: body, inReplyTo: init.inReplyTo, draftId: init.draftId },
+        data: { mailboxId: selected, aliasId: aliasId || undefined, to: toList, cc: splitAddrs(cc), subject, text: body, inReplyTo: init.inReplyTo, draftId: init.draftId },
       });
       toast.success("Sent");
       qc.invalidateQueries({ queryKey: ["emails"] });
@@ -83,7 +103,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       owner_id: u.user!.id,
       mailbox_id: selected || null,
       folder: "drafts" as const,
-      from_address: boxes.find((b) => b.id === selected)?.address ?? "",
+      from_address: fromAddress ?? "",
       to_addresses: splitAddrs(to),
       cc_addresses: splitAddrs(cc),
       subject,
@@ -132,19 +152,41 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
           </p>
         ) : (
           <select
-            value={selected}
-            onChange={(e) => setMailboxId(e.target.value)}
+            value={fromValue}
+            onChange={(e) => {
+              const [kind, id = ""] = e.target.value.split(":");
+              if (kind === "a") {
+                const al = vAliases.find((a) => a.id === id);
+                if (al) setMailboxId(al.mailbox_id);
+                setAliasPick(id);
+              } else {
+                setMailboxId(id);
+                setAliasPick("");
+              }
+            }}
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
             {Object.entries(groups).map(([domain, list]) => (
               <optgroup key={domain} label={domain}>
                 {list.map((b) => (
-                  <option key={b.id} value={b.id}>
+                  <option key={b.id} value={`m:${b.id}`}>
                     From: {b.display_name ? `${b.display_name} <${b.address}>` : b.address}
                   </option>
                 ))}
               </optgroup>
             ))}
+            {vAliases.length > 0 && (
+              <optgroup label="Aliases">
+                {vAliases.map((a) => {
+                  const owner = verified.find((b) => b.id === a.mailbox_id);
+                  return (
+                    <option key={a.id} value={`a:${a.id}`}>
+                      From: {owner?.display_name ? `${owner.display_name} <${a.address}>` : a.address} (alias of {owner?.address})
+                    </option>
+                  );
+                })}
+              </optgroup>
+            )}
           </select>
         )}
         <Input placeholder="To" value={to} onChange={(e) => setTo(e.target.value)} />

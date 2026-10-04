@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DomainStart } from "@/components/landing/DomainStart";
+import { SiteFooter } from "@/components/landing/SiteFooter";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -164,12 +165,7 @@ function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-border/60 pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-          <span>© {new Date().getFullYear()} 3ʙɪ Mail</span>
-          <span className="sm:ml-auto"><Link to="/auth" className="hover:text-foreground">Sign in</Link></span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

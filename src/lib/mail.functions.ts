@@ -80,6 +80,17 @@ export const sendEmail = createServerFn({ method: "POST" })
         text: z.string().max(200000),
         inReplyTo: z.string().max(500).optional(),
         draftId: z.string().uuid().optional(),
+        attachments: z
+          .array(
+            z.object({
+              path: z.string().min(1).max(1024),
+              filename: z.string().min(1).max(255),
+              contentType: z.string().max(255).nullable().optional(),
+              size: z.number().int().min(0).max(10 * 1024 * 1024),
+            }),
+          )
+          .max(20)
+          .default([]),
       })
       .parse(d),
   )

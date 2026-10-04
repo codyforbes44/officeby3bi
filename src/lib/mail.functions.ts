@@ -26,10 +26,15 @@ export const addDomain = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.code === "23505" ? "That domain is already added." : error.message);
     try {
-      const created = await resendFetch<ResendDomain>("/domains", {
-        method: "POST",
-        body: JSON.stringify({ name: data.name, capabilities: { sending: "enabled", receiving: "enabled" } }),
-      });
+      // Reuse the domain if it already exists in the connected Resend account.
+      const list = await resendFetch<{ data: ResendDomain[] }>("/domains");
+      const existing = list.data?.find((x) => x.name === data.name);
+      const created = existing
+        ? await resendFetch<ResendDomain>(`/domains/${existing.id}`)
+        : await resendFetch<ResendDomain>("/domains", {
+            method: "POST",
+            body: JSON.stringify({ name: data.name, capabilities: { sending: "enabled", receiving: "enabled" } }),
+          });
       await syncDomain(supabase, row, created);
     } catch (e) {
       await supabase.from("domains").delete().eq("id", row.id);
@@ -56,8 +61,7 @@ export const deleteDomain = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: row } = await supabase.from("domains").select("provider_id").eq("id", data.id).single();
-    if (row?.provider_id) await resendFetch(`/domains/${row.provider_id}`, { method: "DELETE" }).catch(() => null);
+    // Only unlink from the app; the domain stays in the Resend account so other uses aren't broken.
     const { error } = await supabase.from("domains").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };

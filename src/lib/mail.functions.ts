@@ -151,12 +151,12 @@ export const aiAssist = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("AI is not configured");
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [{ role: "user", content: `${AI_PROMPTS[data.mode]}\n\n${data.input}` }],
+        model: "openai/gpt-6-astra",
+        input: `${AI_PROMPTS[data.mode]}\n\n${data.input}`,
       }),
     });
     if (res.status === 429) throw new Error("AI is busy right now. Try again in a moment.");
@@ -166,5 +166,13 @@ export const aiAssist = createServerFn({ method: "POST" })
       throw new Error("AI request failed");
     }
     const json = await res.json();
-    return { text: (json.choices?.[0]?.message?.content as string) ?? "" };
+    let text: string = json.output_text ?? "";
+    if (!text && Array.isArray(json.output)) {
+      text = json.output
+        .flatMap((o: any) => (Array.isArray(o.content) ? o.content : []))
+        .filter((c: any) => c.type === "output_text")
+        .map((c: any) => c.text)
+        .join("");
+    }
+    return { text };
   });

@@ -115,6 +115,48 @@ export type Database = {
           },
         ]
       }
+      mailbox_aliases: {
+        Row: {
+          address: string
+          created_at: string
+          domain_id: string
+          id: string
+          mailbox_id: string
+          owner_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          domain_id: string
+          id?: string
+          mailbox_id: string
+          owner_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          domain_id?: string
+          id?: string
+          mailbox_id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mailbox_aliases_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "domains"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mailbox_aliases_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mailboxes: {
         Row: {
           address: string

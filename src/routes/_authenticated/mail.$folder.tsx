@@ -93,18 +93,6 @@ function MailPage() {
 
   useEffect(() => setSelected(new Set()), [folder, mailbox]);
 
-  useEffect(() => {
-    const ch = supabase
-      .channel("emails-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "emails" }, () => {
-        qc.invalidateQueries({ queryKey: ["emails"] });
-        qc.invalidateQueries({ queryKey: ["unread"] });
-      })
-      .subscribe();
-    return () => {
-      supabase.removeChannel(ch);
-    };
-  }, [qc]);
 
   const { data: emails = [], isLoading } = useQuery({
     queryKey: ["emails", folder, mailbox ?? "all"],

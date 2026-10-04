@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -20,6 +21,7 @@ import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
+import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
@@ -42,6 +44,11 @@ const AcceptableUseRoute = AcceptableUseRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationsRoute = IntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -79,6 +86,12 @@ const AuthenticatedMailFolderRoute = AuthenticatedMailFolderRouteImport.update({
   path: '/mail/$folder',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsIntegrationsRoute =
+  AuthenticatedSettingsIntegrationsRouteImport.update({
+    id: '/settings/integrations',
+    path: '/settings/integrations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSettingsSendersRoute =
   AuthenticatedSettingsSendersRouteImport.update({
     id: '/settings/senders',
@@ -105,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
+  '/integrations': typeof IntegrationsRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -112,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
+  '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
@@ -121,6 +136,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
+  '/integrations': typeof IntegrationsRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -128,6 +144,7 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
+  '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
@@ -139,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
+  '/integrations': typeof IntegrationsRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -146,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
+  '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
@@ -157,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/auth'
+    | '/integrations'
     | '/privacy'
     | '/terms'
     | '/admin'
@@ -164,6 +184,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/mail/$folder'
+    | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/inbound'
     | '/api/public/mcp'
@@ -173,6 +194,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/auth'
+    | '/integrations'
     | '/privacy'
     | '/terms'
     | '/admin'
@@ -180,6 +202,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/mail/$folder'
+    | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/inbound'
     | '/api/public/mcp'
@@ -190,6 +213,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/acceptable-use'
     | '/auth'
+    | '/integrations'
     | '/privacy'
     | '/terms'
     | '/_authenticated/admin'
@@ -197,6 +221,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/_authenticated/mail/$folder'
+    | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
     | '/api/public/inbound'
     | '/api/public/mcp'
@@ -208,6 +233,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AcceptableUseRoute: typeof AcceptableUseRoute
   AuthRoute: typeof AuthRoute
+  IntegrationsRoute: typeof IntegrationsRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
@@ -243,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integrations': {
+      id: '/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof IntegrationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -294,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMailFolderRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/integrations': {
+      id: '/_authenticated/settings/integrations'
+      path: '/settings/integrations'
+      fullPath: '/settings/integrations'
+      preLoaderRoute: typeof AuthenticatedSettingsIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/settings/senders': {
       id: '/_authenticated/settings/senders'
       path: '/settings/senders'
@@ -331,6 +371,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedMailFolderRoute: typeof AuthenticatedMailFolderRoute
+  AuthenticatedSettingsIntegrationsRoute: typeof AuthenticatedSettingsIntegrationsRoute
   AuthenticatedSettingsSendersRoute: typeof AuthenticatedSettingsSendersRoute
 }
 
@@ -340,6 +381,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedMailFolderRoute: AuthenticatedMailFolderRoute,
+  AuthenticatedSettingsIntegrationsRoute:
+    AuthenticatedSettingsIntegrationsRoute,
   AuthenticatedSettingsSendersRoute: AuthenticatedSettingsSendersRoute,
 }
 
@@ -351,6 +394,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AcceptableUseRoute: AcceptableUseRoute,
   AuthRoute: AuthRoute,
+  IntegrationsRoute: IntegrationsRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,

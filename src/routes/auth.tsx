@@ -1,0 +1,131 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Sign in — 3ʙɪ Mail" },
+      { name: "description", content: "Sign in or create your 3ʙɪ Mail account." },
+      { property: "og:title", content: "Sign in — 3ʙɪ Mail" },
+      { property: "og:description", content: "Sign in or create your 3ʙɪ Mail account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
+    });
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session) navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [navigate]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (mode === "in") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        if (!data.session) toast.success("Check your inbox to confirm your email.");
+      }
+    } catch (err: any) {
+      toast.error(err.message ?? "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function google() {
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
+    if (result.error) toast.error(result.error.message ?? "Google sign-in failed");
+  }
+
+  return (
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex">
+        <span className="font-display text-2xl font-bold text-primary">3ʙɪ Mail</span>
+        <div>
+          <h1 className="font-display text-5xl font-semibold leading-tight text-foreground">
+            Your domain.
+            <br />
+            Your inbox.
+          </h1>
+          <p className="mt-4 max-w-md text-muted-foreground">
+            Bring any domain, add a few records, and send and receive mail at addresses you own — with AI that
+            summarizes and drafts for you.
+          </p>
+        </div>
+        <span className="text-xs text-muted-foreground">© 3ʙɪ</span>
+      </div>
+      <div className="flex items-center justify-center p-6">
+        <form onSubmit={submit} className="w-full max-w-sm space-y-5">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create account"}</h2>
+            <p className="text-sm text-muted-foreground">
+              {mode === "in" ? "Sign in to your mailbox." : "Start using your own domain for mail."}
+            </p>
+          </div>
+          <Button type="button" variant="outline" className="w-full" onClick={google}>
+            Continue with Google
+          </Button>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="h-px flex-1 bg-border" />
+            or
+            <div className="h-px flex-1 bg-border" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={busy}>
+            {mode === "in" ? "Sign in" : "Sign up"}
+          </Button>
+          <button
+            type="button"
+            className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
+            onClick={() => setMode(mode === "in" ? "up" : "in")}
+          >
+            {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

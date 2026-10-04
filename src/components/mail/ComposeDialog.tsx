@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Loader2, Sparkles, X } from "lucide-react";
+import { Loader2, Paperclip, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +20,13 @@ export type ComposeInit = {
   draftId?: string | undefined;
   mailboxId?: string | null | undefined;
   matchAddresses?: string[] | undefined;
+  attachments?: ComposeAttachment[] | undefined;
 };
+
+export type ComposeAttachment = { path: string; filename: string; contentType: string | null; size: number };
+
+const MAX_TOTAL = 10 * 1024 * 1024;
+export const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 
 const splitAddrs = (s: string) =>
   s
@@ -40,10 +46,36 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const [aliasPick, setAliasPick] = useState<string | null>(null); // null = auto, "" = main address
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState<"send" | "ai" | "draft" | null>(null);
+  const [files, setFiles] = useState<ComposeAttachment[]>(init.attachments ?? []);
+  const [uploading, setUploading] = useState(0);
+
+  async function addFiles(list: File[] | null) {
+    if (!list?.length) return;
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    let total = files.reduce((n, f) => n + f.size, 0);
+    for (const file of list) {
+      if (total + file.size > MAX_TOTAL) {
+        toast.error(`${file.name} is too big — attachments can be 10 MB in total.`);
+        continue;
+      }
+      total += file.size;
+      const safe = file.name.replace(/[\\/]/g, "_").slice(0, 200);
+      const path = `${u.user.id}/outgoing/${crypto.randomUUID()}-${safe}`;
+      setUploading((n) => n + 1);
+      const { error } = await supabase.storage.from("attachments").upload(path, file, { contentType: file.type || "application/octet-stream" });
+      setUploading((n) => n - 1);
+      if (error) {
+        toast.error(`Couldn't attach ${file.name}: ${error.message}`);
+        continue;
+      }
+      setFiles((f) => [...f, { path, filename: safe, contentType: file.type || null, size: file.size }]);
+    }
+  }
 
   const { data: boxes = [] } = useMailboxes();
   const { data: profile } = useProfile();
-  const verified = boxes.filter((b) => b.domains?.status === "verified");
+  const verified = boxes.filter((b) => ["verified", "partially_verified"].includes(b.domains?.status ?? ""));
   const isV = (id?: string | null) => !!id && verified.some((b) => b.id === id);
   const { data: aliases = [] } = useQuery({
     queryKey: ["aliases", "compose"],
@@ -53,7 +85,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       return data as unknown as { id: string; address: string; mailbox_id: string; domains: { name: string; status: string } | null }[];
     },
   });
-  const vAliases = aliases.filter((a) => a.domains?.status === "verified" && verified.some((b) => b.id === a.mailbox_id));
+  const vAliases = aliases.filter((a) => ["verified", "partially_verified"].includes(a.domains?.status ?? "") && verified.some((b) => b.id === a.mailbox_id));
   const lowerMatch = (init.matchAddresses ?? []).map((a) => a.toLowerCase());
   const matchedAlias = vAliases.find((a) => lowerMatch.some((m) => m.includes(a.address)));
   const matched = matchedAlias?.mailbox_id ?? verified.find((b) => init.matchAddresses?.some((a) => a.toLowerCase().includes(b.address.toLowerCase())))?.id;
@@ -84,7 +116,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
     setBusy("send");
     try {
       await send({
-        data: { mailboxId: selected, aliasId: aliasId || undefined, to: toList, cc: splitAddrs(cc), subject, text: body, inReplyTo: init.inReplyTo, draftId: init.draftId },
+        data: { mailboxId: selected, aliasId: aliasId || undefined, to: toList, cc: splitAddrs(cc), subject, text: body, inReplyTo: init.inReplyTo, draftId: init.draftId, attachments: files },
       });
       toast.success("Sent");
       qc.invalidateQueries({ queryKey: ["emails"] });
@@ -111,9 +143,17 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       snippet: body.slice(0, 160),
       read: true,
     };
-    const { error } = init.draftId
-      ? await supabase.from("emails").update(row).eq("id", init.draftId)
-      : await supabase.from("emails").insert(row);
+    const res = init.draftId
+      ? await supabase.from("emails").update(row).eq("id", init.draftId).select("id").single()
+      : await supabase.from("emails").insert(row).select("id").single();
+    const error = res.error;
+    if (!error && res.data) {
+      await supabase.from("email_attachments").delete().eq("email_id", res.data.id);
+      if (files.length)
+        await supabase.from("email_attachments").insert(
+          files.map((f) => ({ email_id: res.data.id, owner_id: u.user!.id, filename: f.filename, content_type: f.contentType, size: f.size, storage_path: f.path })),
+        );
+    }
     setBusy(null);
     if (error) return void toast.error(error.message);
     toast.success("Draft saved");
@@ -202,6 +242,30 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
         <Input placeholder="Cc" value={cc} onChange={(e) => setCc(e.target.value)} />
         <Input placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
         <Textarea rows={10} placeholder="Write your message…" value={body} onChange={(e) => setBody(e.target.value)} />
+        {(files.length > 0 || uploading > 0) && (
+          <ul className="flex flex-wrap gap-2" aria-label="Attachments">
+            {files.map((f) => (
+              <li key={f.path} className="flex max-w-full items-center gap-1 rounded-md border border-border bg-muted px-2 py-1 text-xs">
+                <Paperclip className="h-3 w-3 shrink-0" />
+                <span className="truncate">{f.filename}</span>
+                <span className="text-muted-foreground">{fmtSize(f.size)}</span>
+                <button
+                  type="button"
+                  className="grid h-7 w-7 place-items-center rounded text-muted-foreground hover:text-foreground"
+                  aria-label={`Remove ${f.filename}`}
+                  onClick={() => setFiles((l) => l.filter((x) => x.path !== f.path))}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </li>
+            ))}
+            {uploading > 0 && (
+              <li className="flex items-center gap-1 px-2 py-1 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" /> Uploading…
+              </li>
+            )}
+          </ul>
+        )}
         <div className="flex gap-2">
           <Input
             placeholder="Ask AI to draft… e.g. 'decline the meeting politely'"
@@ -214,11 +278,25 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
           </Button>
         </div>
       </div>
-      <div className="flex justify-between border-t border-border px-4 py-3">
-        <Button variant="ghost" onClick={saveDraft} disabled={busy !== null}>
-          Save draft
-        </Button>
-        <Button onClick={doSend} disabled={busy !== null}>
+      <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-3">
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" onClick={saveDraft} disabled={busy !== null || uploading > 0}>
+            Save draft
+          </Button>
+          <label className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-md px-3 text-sm hover:bg-accent" aria-label="Attach files">
+            <Paperclip className="h-4 w-4" /> <span className="hidden sm:inline">Attach</span>
+            <input
+              type="file"
+              multiple
+              className="sr-only"
+              onChange={(e) => {
+                void addFiles(e.target.files ? Array.from(e.target.files) : null);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
+        <Button onClick={doSend} disabled={busy !== null || uploading > 0}>
           {busy === "send" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Send
         </Button>
       </div>

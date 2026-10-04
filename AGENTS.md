@@ -17,3 +17,5 @@
 
 - Layout is mobile-first: base classes target phones, `md:` adds the two-pane list/reader, `lg:` adds the persistent sidebar (Sheet drawer below lg); open email/domain lives in the URL search (`?id=`, `?d=`) so phone back navigation works.
 - Per-user Gmail (read-only) uses the google_mail App User Connector; the encrypted per-user connection key lives in service-role-only `app_user_connections`, and all Gmail calls run in `src/lib/gmail.functions.ts` server fns.
+- Attachments live in the private `attachments` storage bucket under `{owner_id}/...` with rows in `email_attachments`; outgoing files upload client-side and the send server fn reads them with the user's session, inbound files are copied from Resend by the webhook — keeps files owner-scoped by storage RLS.
+- Domains with status `verified` or `partially_verified` can send (partial = only the incoming-mail record is missing); "Check records" only asks Resend to re-verify when not already verified, since a re-check flips status to pending.

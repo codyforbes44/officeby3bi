@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resendFetch, type ResendDomain } from "./resend.server";
 
+// "partially_verified" = sending records OK, only the incoming-mail record is missing.
+const SENDABLE = new Set(["verified", "partially_verified"]);
 const domainRe = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
 async function syncDomain(supabase: any, row: { id: string; name: string }, d: ResendDomain) {
@@ -50,8 +52,12 @@ export const verifyDomain = createServerFn({ method: "POST" })
     const { supabase } = context;
     const { data: row } = await supabase.from("domains").select("id,name,provider_id").eq("id", data.id).single();
     if (!row?.provider_id) throw new Error("Domain not found");
-    await resendFetch(`/domains/${row.provider_id}/verify`, { method: "POST" }).catch(() => null);
-    const d = await resendFetch<ResendDomain>(`/domains/${row.provider_id}`);
+    // Only ask Resend to re-check when not already verified; a re-check briefly flips status to "pending" and pauses sending.
+    let d = await resendFetch<ResendDomain>(`/domains/${row.provider_id}`);
+    if (d.status !== "verified") {
+      await resendFetch(`/domains/${row.provider_id}/verify`, { method: "POST" }).catch(() => null);
+      d = await resendFetch<ResendDomain>(`/domains/${row.provider_id}`);
+    }
     await syncDomain(supabase, row, d);
     return { status: d.status };
   });
@@ -80,6 +86,17 @@ export const sendEmail = createServerFn({ method: "POST" })
         text: z.string().max(200000),
         inReplyTo: z.string().max(500).optional(),
         draftId: z.string().uuid().optional(),
+        attachments: z
+          .array(
+            z.object({
+              path: z.string().min(1).max(1024),
+              filename: z.string().min(1).max(255),
+              contentType: z.string().max(255).nullable().optional(),
+              size: z.number().int().min(0).max(10 * 1024 * 1024),
+            }),
+          )
+          .max(20)
+          .default([]),
       })
       .parse(d),
   )
@@ -91,7 +108,7 @@ export const sendEmail = createServerFn({ method: "POST" })
       .eq("id", data.mailboxId)
       .single();
     if (!mb) throw new Error("Choose an address to send from.");
-    if ((mb as any).domains?.status !== "verified") throw new Error("This domain isn't verified yet.");
+    if (!SENDABLE.has((mb as any).domains?.status)) throw new Error("This domain isn't verified yet.");
     let fromAddress = mb.address;
     if (data.aliasId) {
       const { data: al } = await supabase
@@ -100,12 +117,22 @@ export const sendEmail = createServerFn({ method: "POST" })
         .eq("id", data.aliasId)
         .single();
       if (!al || al.mailbox_id !== mb.id) throw new Error("That alias doesn't belong to this address.");
-      if ((al as any).domains?.status !== "verified") throw new Error("The alias's domain isn't verified yet.");
+      if (!SENDABLE.has((al as any).domains?.status)) throw new Error("The alias's domain isn't verified yet.");
       fromAddress = al.address;
     }
     const from = mb.display_name ? `${mb.display_name} <${fromAddress}>` : fromAddress;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
     const html = `<div style="font-family:sans-serif;white-space:pre-wrap">${esc(data.text)}</div>`;
+    const total = data.attachments.reduce((n, a) => n + a.size, 0);
+    if (total > 10 * 1024 * 1024) throw new Error("Attachments can be 10 MB in total at most.");
+    const files: { filename: string; content: string; content_type?: string }[] = [];
+    for (const a of data.attachments) {
+      if (!a.path.startsWith(`${userId}/`)) throw new Error("Attachment not found.");
+      const { data: blob, error } = await supabase.storage.from("attachments").download(a.path);
+      if (error || !blob) throw new Error(`Couldn't read attachment ${a.filename}.`);
+      const buf = Buffer.from(await blob.arrayBuffer());
+      files.push({ filename: a.filename, content: buf.toString("base64"), ...(a.contentType ? { content_type: a.contentType } : {}) });
+    }
     const sent = await resendFetch<{ id: string }>("/emails", {
       method: "POST",
       body: JSON.stringify({
@@ -116,24 +143,41 @@ export const sendEmail = createServerFn({ method: "POST" })
         text: data.text,
         html,
         headers: data.inReplyTo ? { "In-Reply-To": data.inReplyTo, References: data.inReplyTo } : undefined,
+        attachments: files.length ? files : undefined,
       }),
     });
-    await supabase.from("emails").insert({
-      owner_id: userId,
-      mailbox_id: mb.id,
-      folder: "sent",
-      from_address: fromAddress,
-      from_name: mb.display_name,
-      to_addresses: data.to,
-      cc_addresses: data.cc,
-      subject: data.subject || "(no subject)",
-      text_body: data.text,
-      html,
-      snippet: data.text.slice(0, 160),
-      read: true,
-      message_id: sent.id,
-      in_reply_to: data.inReplyTo ?? null,
-    });
+    const { data: row } = await supabase
+      .from("emails")
+      .insert({
+        owner_id: userId,
+        mailbox_id: mb.id,
+        folder: "sent",
+        from_address: fromAddress,
+        from_name: mb.display_name,
+        to_addresses: data.to,
+        cc_addresses: data.cc,
+        subject: data.subject || "(no subject)",
+        text_body: data.text,
+        html,
+        snippet: data.text.slice(0, 160),
+        read: true,
+        message_id: sent.id,
+        in_reply_to: data.inReplyTo ?? null,
+      })
+      .select("id")
+      .single();
+    if (row && data.attachments.length) {
+      await supabase.from("email_attachments").insert(
+        data.attachments.map((a) => ({
+          email_id: row.id,
+          owner_id: userId,
+          filename: a.filename,
+          content_type: a.contentType ?? null,
+          size: a.size,
+          storage_path: a.path,
+        })),
+      );
+    }
     if (data.draftId) await supabase.from("emails").delete().eq("id", data.draftId);
     return { ok: true };
   });

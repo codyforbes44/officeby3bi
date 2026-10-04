@@ -12,6 +12,8 @@ import {
   MoreVertical,
   Reply,
   Search,
+  Paperclip,
+  Download,
   Sparkles,
   Trash2,
   Undo2,
@@ -22,6 +24,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { aiAssist } from "@/lib/mail.functions";
 import { AppShell, FOLDERS, useCompose, type FolderId } from "@/components/mail/AppShell";
+import { fmtSize } from "@/components/mail/ComposeDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -138,8 +141,9 @@ function MailPage() {
     setSelected(new Set());
   }
 
-  function open(e: EmailRow) {
+  async function open(e: EmailRow) {
     if (e.folder === "drafts") {
+      const attachments = await loadAttachments(e.id);
       compose({
         to: e.to_addresses.join(", "),
         cc: e.cc_addresses.join(", "),
@@ -147,6 +151,7 @@ function MailPage() {
         body: e.text_body ?? "",
         draftId: e.id,
         mailboxId: e.mailbox_id,
+        attachments: attachments.map((a) => ({ path: a.storage_path, filename: a.filename, contentType: a.content_type, size: a.size })),
       });
       return;
     }
@@ -279,6 +284,17 @@ function MailPage() {
   );
 }
 
+type AttachmentRow = { id: string; filename: string; content_type: string | null; size: number; storage_path: string };
+async function loadAttachments(emailId: string): Promise<AttachmentRow[]> {
+  const { data, error } = await supabase
+    .from("email_attachments")
+    .select("id,filename,content_type,size,storage_path")
+    .eq("email_id", emailId)
+    .order("created_at");
+  if (error) throw error;
+  return data ?? [];
+}
+
 function EmailDetail({
   email,
   onBack,
@@ -294,6 +310,12 @@ function EmailDetail({
   const ai = useServerFn(aiAssist);
   const [insights, setInsights] = useState<{ details: string; reply: string } | null>(null);
   const [busy, setBusy] = useState<"sum" | "reply" | null>(null);
+  const { data: attachments = [] } = useQuery({ queryKey: ["attachments", email.id], queryFn: () => loadAttachments(email.id) });
+  async function download(a: AttachmentRow) {
+    const { data, error } = await supabase.storage.from("attachments").createSignedUrl(a.storage_path, 60, { download: a.filename });
+    if (error || !data) return void toast.error("Couldn't open that attachment.");
+    window.open(data.signedUrl, "_blank", "noopener");
+  }
   const plain = email.text_body || (email.html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const quoted = `\n\nOn ${new Date(email.created_at).toLocaleString()}, ${email.from_address} wrote:\n${plain
     .split("\n")
@@ -365,6 +387,7 @@ function EmailDetail({
               subject: email.subject.startsWith("Fwd:") ? email.subject : `Fwd: ${email.subject}`,
               body: `\n\n---------- Forwarded message ----------\nFrom: ${email.from_address}\nSubject: ${email.subject}\n\n${plain}`,
               mailboxId: email.mailbox_id,
+              attachments: attachments.map((a) => ({ path: a.storage_path, filename: a.filename, contentType: a.content_type, size: a.size })),
             })
           }
         >
@@ -451,6 +474,24 @@ function EmailDetail({
               </div>
             )}
           </div>
+        )}
+        {attachments.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Attachments">
+            {attachments.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => download(a)}
+                  className="flex min-h-11 max-w-full items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-left text-sm hover:border-primary"
+                >
+                  <Paperclip className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">{a.filename}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{fmtSize(a.size)}</span>
+                  <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
         <div className="mt-6">
           {email.html ? (

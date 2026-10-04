@@ -93,21 +93,67 @@ export const Route = createFileRoute("/api/public/inbound")({
         const boxes = [...byId.values()];
 
         const snippet = (text ?? html?.replace(/<[^>]+>/g, " ") ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+
+        // Download attachments once; stored per owner below.
+        type Att = { filename: string; content_type: string | null; bytes: Uint8Array };
+        const atts: Att[] = [];
+        if (boxes.length && d.email_id && (Array.isArray(d.attachments) ? d.attachments.length : true)) {
+          try {
+            const { resendFetch } = await import("@/lib/resend.server");
+            const list = await resendFetch<{ data?: { filename?: string; content_type?: string; download_url?: string }[] }>(
+              `/emails/receiving/${d.email_id}/attachments`,
+            );
+            for (const a of list.data ?? []) {
+              if (!a.download_url) continue;
+              const r = await fetch(a.download_url);
+              if (!r.ok) continue;
+              const bytes = new Uint8Array(await r.arrayBuffer());
+              if (bytes.byteLength > 10 * 1024 * 1024) continue;
+              atts.push({ filename: (a.filename || "attachment").replace(/[\\/]/g, "_").slice(0, 200), content_type: a.content_type ?? null, bytes });
+            }
+          } catch (e) {
+            console.error("Failed to fetch inbound attachments", e);
+          }
+        }
+
         for (const mb of boxes) {
-          await supabaseAdmin.from("emails").insert({
-            owner_id: mb.owner_id,
-            mailbox_id: mb.id,
-            folder: "inbox",
-            from_address: from.address,
-            from_name: from.name,
-            to_addresses: toList,
-            cc_addresses: ccList,
-            subject: String(d.subject ?? "(no subject)").slice(0, 998),
-            html,
-            text_body: text,
-            snippet,
-            message_id: d.message_id ?? d.email_id ?? null,
-          });
+          const { data: row } = await supabaseAdmin
+            .from("emails")
+            .insert({
+              owner_id: mb.owner_id,
+              mailbox_id: mb.id,
+              folder: "inbox",
+              from_address: from.address,
+              from_name: from.name,
+              to_addresses: toList,
+              cc_addresses: ccList,
+              subject: String(d.subject ?? "(no subject)").slice(0, 998),
+              html,
+              text_body: text,
+              snippet,
+              message_id: d.message_id ?? d.email_id ?? null,
+            })
+            .select("id")
+            .single();
+          if (!row) continue;
+          for (const a of atts) {
+            const path = `${mb.owner_id}/inbound/${row.id}/${crypto.randomUUID()}-${a.filename}`;
+            const { error } = await supabaseAdmin.storage
+              .from("attachments")
+              .upload(path, a.bytes, { contentType: a.content_type ?? "application/octet-stream" });
+            if (error) {
+              console.error("Attachment upload failed", error.message);
+              continue;
+            }
+            await supabaseAdmin.from("email_attachments").insert({
+              email_id: row.id,
+              owner_id: mb.owner_id,
+              filename: a.filename,
+              content_type: a.content_type,
+              size: a.bytes.byteLength,
+              storage_path: path,
+            });
+          }
         }
         return new Response("ok");
       },

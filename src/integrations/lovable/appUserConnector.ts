@@ -26,7 +26,7 @@ export interface AppUserOAuthAuthorizeParams {
   appUserId: string;
   clientAPIKey: string;
   returnUrl: string;
-  connectionAPIKey?: string;
+  connectionAPIKey?: string | undefined;
   credentialsConfiguration?: Record<string, unknown>;
 }
 
@@ -84,7 +84,7 @@ export interface CallAsAppUserParams {
   connectorId: string;
   /** Path under the connector, e.g. "/gmail/v1/users/me/profile". Leading slash optional. */
   path: string;
-  init?: RequestInit;
+  init?: RequestInit | undefined;
   /** Scopes this call needs; a grant missing one is answered 401 credential_scopes_stale. */
   requiredScopes?: string[];
 }

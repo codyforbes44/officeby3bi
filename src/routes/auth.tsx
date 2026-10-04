@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://inbox.3bi.io/og.jpg" },
       { name: "twitter:image", content: "https://inbox.3bi.io/og.jpg" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

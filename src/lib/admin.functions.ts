@@ -29,20 +29,20 @@ export const adminOverview = createServerFn({ method: "GET" })
       return c ?? 0;
     };
     const since = new Date(Date.now() - 7 * 864e5).toISOString();
-    const { data: users } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    return {
-      users: users?.users.length ?? 0,
-      domains: await count("domains"),
-      verifiedDomains: await count("domains", (q) => q.in("status", ["verified", "partially_verified"])),
-      mailboxes: await count("mailboxes"),
-      aliases: await count("mailbox_aliases"),
-      emails: await count("emails"),
-      received7d: await count("emails", (q) => q.eq("folder", "inbox").gte("created_at", since)),
-      sent7d: await count("emails", (q) => q.eq("folder", "sent").gte("created_at", since)),
-      bounced: await count("emails", (q) => q.in("delivery_status", ["bounced", "failed", "complained"])),
-      attachments: await count("email_attachments"),
-      gmailConnections: await count("app_user_connections"),
-    };
+    const [users, domains, verifiedDomains, mailboxes, aliases, emails, received7d, sent7d, bounced, attachments, gmailConnections] = await Promise.all([
+      db.auth.admin.listUsers({ page: 1, perPage: 1000 }).then((r: any) => r.data?.users.length ?? 0),
+      count("domains"),
+      count("domains", (q) => q.in("status", ["verified", "partially_verified"])),
+      count("mailboxes"),
+      count("mailbox_aliases"),
+      count("emails"),
+      count("emails", (q) => q.eq("folder", "inbox").gte("created_at", since)),
+      count("emails", (q) => q.eq("folder", "sent").gte("created_at", since)),
+      count("emails", (q) => q.in("delivery_status", ["bounced", "failed", "complained"])),
+      count("email_attachments"),
+      count("app_user_connections"),
+    ]);
+    return { users, domains, verifiedDomains, mailboxes, aliases, emails, received7d, sent7d, bounced, attachments, gmailConnections };
   });
 
 export const adminListUsers = createServerFn({ method: "GET" })

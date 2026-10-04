@@ -7,6 +7,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { signInWithAddress } from "@/lib/auth.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -47,7 +48,13 @@ function AuthPage() {
     try {
       if (mode === "in") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          // Fall back to signing in with one of your own mail addresses (e.g. c@3bi.io).
+          const r = await signInWithAddress({ data: { email, password } }).catch(() => null);
+          if (!r?.ok) throw error;
+          const { error: e2 } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
+          if (e2) throw e2;
+        }
       } else {
         const { data, error } = await supabase.auth.signUp({
           email,

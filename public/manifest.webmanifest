@@ -1,13 +1,28 @@
 {
+  "id": "/",
   "name": "3ʙɪ Mail",
   "short_name": "3ʙɪ Mail",
-  "description": "Email on your own domain, with AI help.",
+  "description": "Send and receive email on your own domain, with AI help.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/mail/inbox",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
   "background_color": "#14161c",
   "theme_color": "#14161c",
+  "categories": ["productivity", "business", "utilities"],
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/favicon.png", "sizes": "64x64", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Inbox", "url": "/mail/inbox", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sent", "url": "/mail/sent", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Domains & addresses", "short_name": "Domains", "url": "/domains", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

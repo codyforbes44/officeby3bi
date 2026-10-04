@@ -5,7 +5,7 @@ export const Route = createFileRoute("/privacy")({
   head: () => legalHead("/privacy", "Privacy Policy", "How 3ʙɪ Mail collects, uses and protects your data and email."),
   component: () => (
     <LegalPage title="Privacy Policy" updated="October 4, 2026">
-      <p>This policy explains what 3ʙɪ Mail ("we") collects when you use the service at inbox.3bi.io, and how it is used.</p>
+      <p>This policy explains what 3ʙɪ Mail ("we") collects when you use the service at 3bi.io, and how it is used.</p>
       <h2>What we collect</h2>
       <ul>
         <li>Account details: your email address and, if you use Google sign-in, your name and profile picture.</li>

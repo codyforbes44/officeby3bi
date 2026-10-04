@@ -27,7 +27,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
 }
 
 export function legalHead(path: string, title: string, description: string) {
-  const url = `https://inbox.3bi.io${path}`;
+  const url = `https://3bi.io${path}`;
   return {
     meta: [
       { title: `${title} — 3ʙɪ Mail` },

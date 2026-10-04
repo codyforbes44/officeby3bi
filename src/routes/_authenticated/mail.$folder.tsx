@@ -4,6 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   Archive,
   ArrowLeft,
+  AtSign,
+  History,
+  Send,
   Forward,
   Inbox as InboxIcon,
   Loader2,
@@ -66,6 +69,7 @@ type EmailRow = {
   message_id: string | null;
   mailbox_id: string | null;
   delivery_status: string | null;
+  alias_id: string | null;
   created_at: string;
 };
 
@@ -83,6 +87,7 @@ function MailPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const compose = useCompose();
+  const aliasMap = useAliasMap();
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -266,7 +271,12 @@ function MailPage() {
                       </span>
                     )}
                   </div>
-                  <div className="truncate text-xs text-muted-foreground">{e.snippet}</div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {e.alias_id && aliasMap.get(e.alias_id) && (
+                      <span className="mr-1 rounded bg-primary/15 px-1 font-medium text-primary">via {aliasMap.get(e.alias_id)}</span>
+                    )}
+                    {e.snippet}
+                  </div>
                 </button>
               </li>
             ))
@@ -295,6 +305,87 @@ async function loadAttachments(emailId: string): Promise<AttachmentRow[]> {
   return data ?? [];
 }
 
+/** Map of alias id → alias address for the signed-in user. */
+function useAliasMap() {
+  const { data } = useQuery({
+    queryKey: ["aliases", "map"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("mailbox_aliases").select("id,address");
+      if (error) throw error;
+      return new Map((data ?? []).map((a) => [a.id, a.address] as const));
+    },
+  });
+  return data ?? new Map<string, string>();
+}
+
+/** Every message exchanged with one contact (received from them, or sent to them), newest first. */
+function SenderHistory({ email }: { email: EmailRow }) {
+  const navigate = useNavigate();
+  const aliases = useAliasMap();
+  const outgoing = email.folder === "sent" || email.folder === "drafts";
+  const contact = (outgoing ? email.to_addresses[0] : email.from_address)?.toLowerCase();
+  const { data: rows = [], isLoading } = useQuery({
+    queryKey: ["history", contact],
+    enabled: !!contact,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("emails")
+        .select("id,folder,subject,snippet,created_at,from_address,alias_id")
+        .or(`from_address.eq.${contact},to_addresses.cs.{${contact}}`)
+        .neq("folder", "drafts")
+        .order("created_at", { ascending: false })
+        .limit(25);
+      if (error) throw error;
+      return data;
+    },
+  });
+  if (!contact) return null;
+  const others = rows.filter((r) => r.id !== email.id);
+  return (
+    <section aria-label={`History with ${contact}`} className="mt-8 border-t border-border pt-5">
+      <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-semibold">
+        <History className="h-4 w-4 text-primary" aria-hidden /> History with {contact}
+        <span className="font-normal text-muted-foreground">· {rows.length} message{rows.length === 1 ? "" : "s"}</span>
+      </h3>
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : others.length === 0 ? (
+        <p className="text-sm text-muted-foreground">This is your first message with them.</p>
+      ) : (
+        <ul className="space-y-1">
+          {others.map((r) => {
+            const out = r.folder === "sent";
+            const via = r.alias_id ? aliases.get(r.alias_id) : null;
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/mail/$folder", params: { folder: r.folder as FolderId }, search: { id: r.id } })}
+                  className="flex min-h-11 w-full items-start gap-3 rounded-md px-2 py-2 text-left hover:bg-muted"
+                >
+                  {out ? (
+                    <Send className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-label="You sent" />
+                  ) : (
+                    <InboxIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-label="Received" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm">{r.subject || "(no subject)"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {via ? `via ${via} · ` : ""}
+                      {r.snippet}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{fmtDate(r.created_at)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function EmailDetail({
   email,
   onBack,
@@ -306,6 +397,8 @@ function EmailDetail({
   onMove: (f: FolderId) => void;
   onDelete: () => void;
 }) {
+  const aliasMap = useAliasMap();
+  const via = email.alias_id ? aliasMap.get(email.alias_id) : null;
   const compose = useCompose();
   const ai = useServerFn(aiAssist);
   const [insights, setInsights] = useState<{ details: string; reply: string } | null>(null);
@@ -449,6 +542,12 @@ function EmailDetail({
               {email.cc_addresses.length > 0 && `, cc ${email.cc_addresses.join(", ")}`} ·{" "}
               {new Date(email.created_at).toLocaleString()}
             </div>
+            {via && (
+              <div className="mt-1 inline-flex items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 text-xs font-medium text-primary">
+                <AtSign className="h-3 w-3" aria-hidden />
+                {email.folder === "sent" ? "Sent from alias" : "Received via alias"} {via}
+              </div>
+            )}
           </div>
         </div>
         {insights && (
@@ -506,6 +605,7 @@ function EmailDetail({
             <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{email.text_body}</pre>
           )}
         </div>
+        <SenderHistory email={email} />
       </div>
     </div>
   );

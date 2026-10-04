@@ -124,15 +124,20 @@ export type Database = {
           html: string | null
           id: string
           in_reply_to: string | null
+          list_id: string | null
+          list_unsubscribe: string | null
+          list_unsubscribe_post: boolean
           mailbox_id: string | null
           message_id: string | null
           owner_id: string
           read: boolean
           snippet: string | null
+          spam_reason: string | null
           starred: boolean
           subject: string
           text_body: string | null
           to_addresses: string[]
+          unsubscribed_at: string | null
         }
         Insert: {
           alias_id?: string | null
@@ -145,15 +150,20 @@ export type Database = {
           html?: string | null
           id?: string
           in_reply_to?: string | null
+          list_id?: string | null
+          list_unsubscribe?: string | null
+          list_unsubscribe_post?: boolean
           mailbox_id?: string | null
           message_id?: string | null
           owner_id: string
           read?: boolean
           snippet?: string | null
+          spam_reason?: string | null
           starred?: boolean
           subject?: string
           text_body?: string | null
           to_addresses?: string[]
+          unsubscribed_at?: string | null
         }
         Update: {
           alias_id?: string | null
@@ -166,15 +176,20 @@ export type Database = {
           html?: string | null
           id?: string
           in_reply_to?: string | null
+          list_id?: string | null
+          list_unsubscribe?: string | null
+          list_unsubscribe_post?: boolean
           mailbox_id?: string | null
           message_id?: string | null
           owner_id?: string
           read?: boolean
           snippet?: string | null
+          spam_reason?: string | null
           starred?: boolean
           subject?: string
           text_body?: string | null
           to_addresses?: string[]
+          unsubscribed_at?: string | null
         }
         Relationships: [
           {
@@ -294,6 +309,30 @@ export type Database = {
         }
         Relationships: []
       }
+      sender_rules: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          owner_id: string
+          pattern: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          owner_id: string
+          pattern: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          owner_id?: string
+          pattern?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -324,10 +363,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      purge_old_spam: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
-      mail_folder: "inbox" | "sent" | "drafts" | "archive" | "trash"
+      mail_folder: "inbox" | "sent" | "drafts" | "archive" | "trash" | "spam"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -456,7 +496,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
-      mail_folder: ["inbox", "sent", "drafts", "archive", "trash"],
+      mail_folder: ["inbox", "sent", "drafts", "archive", "trash", "spam"],
     },
   },
 } as const

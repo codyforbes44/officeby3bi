@@ -43,6 +43,13 @@
       "when": 1791130172860,
       "tag": "0005_email_alias_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791135462136,
+      "tag": "0006_spam_and_unsubscribe",
+      "breakpoints": true
     }
   ]
 }

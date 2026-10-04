@@ -20,6 +20,7 @@ import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
+import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth.gmail.return'
 
@@ -77,6 +78,12 @@ const AuthenticatedMailFolderRoute = AuthenticatedMailFolderRouteImport.update({
   path: '/mail/$folder',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsSendersRoute =
+  AuthenticatedSettingsSendersRouteImport.update({
+    id: '/settings/senders',
+    path: '/settings/senders',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   id: '/api/public/inbound',
   path: '/api/public/inbound',
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
+  '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
 }
@@ -113,6 +121,7 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
+  '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
 }
@@ -129,6 +138,7 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
+  '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
 }
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/mail/$folder'
+    | '/settings/senders'
     | '/api/public/inbound'
     | '/oauth/gmail/return'
   fileRoutesByTo: FileRoutesByTo
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/mail/$folder'
+    | '/settings/senders'
     | '/api/public/inbound'
     | '/oauth/gmail/return'
   id:
@@ -174,6 +186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/_authenticated/mail/$folder'
+    | '/_authenticated/settings/senders'
     | '/api/public/inbound'
     | '/oauth/gmail/return'
   fileRoutesById: FileRoutesById
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMailFolderRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings/senders': {
+      id: '/_authenticated/settings/senders'
+      path: '/settings/senders'
+      fullPath: '/settings/senders'
+      preLoaderRoute: typeof AuthenticatedSettingsSendersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/inbound': {
       id: '/api/public/inbound'
       path: '/api/public/inbound'
@@ -291,6 +311,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedMailFolderRoute: typeof AuthenticatedMailFolderRoute
+  AuthenticatedSettingsSendersRoute: typeof AuthenticatedSettingsSendersRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -299,6 +320,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedMailFolderRoute: AuthenticatedMailFolderRoute,
+  AuthenticatedSettingsSendersRoute: AuthenticatedSettingsSendersRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

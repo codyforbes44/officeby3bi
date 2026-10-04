@@ -20,12 +20,15 @@ import {
   Sparkles,
   Trash2,
   Undo2,
+  ShieldAlert,
+  ShieldCheck,
+  BellOff,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { aiAssist } from "@/lib/mail.functions";
+import { aiAssist, emptySpam, notSpam, reportSpam, unsubscribe } from "@/lib/mail.functions";
 import { AppShell, FOLDERS, useCompose, type FolderId } from "@/components/mail/AppShell";
 import { fmtSize } from "@/components/mail/ComposeDialog";
 import { Button } from "@/components/ui/button";
@@ -71,6 +74,11 @@ type EmailRow = {
   delivery_status: string | null;
   alias_id: string | null;
   created_at: string;
+  spam_reason: string | null;
+  list_unsubscribe: string | null;
+  list_unsubscribe_post: boolean;
+  list_id: string | null;
+  unsubscribed_at: string | null;
 };
 
 function fmtDate(s: string) {
@@ -152,6 +160,36 @@ function MailPage() {
     navigate({ to: "/mail/$folder", params: { folder }, search: { id: e.id, ...(mailbox ? { mailbox } : {}) } });
   }
 
+  const reportFn = useServerFn(reportSpam);
+  const notSpamFn = useServerFn(notSpam);
+  const emptyFn = useServerFn(emptySpam);
+  async function spamAction(ids: string[], spam: boolean) {
+    try {
+      if (spam) await reportFn({ data: { ids, block: true } });
+      else await notSpamFn({ data: { ids } });
+      toast.success(spam ? "Reported as spam. Sender blocked." : "Moved to Inbox. Sender trusted.");
+      qc.invalidateQueries({ queryKey: ["emails"] });
+      qc.invalidateQueries({ queryKey: ["unread"] });
+      qc.invalidateQueries({ queryKey: ["sender_rules"] });
+      if (current && ids.includes(current.id)) closeEmail();
+      setSelected(new Set());
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Something went wrong");
+    }
+  }
+  async function empty() {
+    if (!confirm("Delete all spam forever?")) return;
+    try {
+      const { count } = await emptyFn();
+      toast.success(`Deleted ${count} spam email${count === 1 ? "" : "s"}`);
+      qc.invalidateQueries({ queryKey: ["emails"] });
+      qc.invalidateQueries({ queryKey: ["unread"] });
+      closeEmail();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Something went wrong");
+    }
+  }
+
   const sel = [...selected];
   const label = FOLDERS.find((f) => f.id === folder)!.label;
 
@@ -164,7 +202,17 @@ function MailPage() {
         className={`${current ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
       >
         <div className="border-b border-border p-3 sm:p-4">
-          <h1 className="mb-3 font-display text-xl font-semibold">{label}</h1>
+          <div className="mb-3 flex items-center gap-2">
+            <h1 className="mr-auto font-display text-xl font-semibold">{label}</h1>
+            {folder === "spam" && emails.length > 0 && (
+              <Button size="sm" variant="outline" className="h-11 md:h-9" onClick={empty}>
+                <Trash2 className="mr-1 h-4 w-4" /> Empty spam
+              </Button>
+            )}
+          </div>
+          {folder === "spam" && (
+            <p className="mb-3 text-xs text-muted-foreground">Spam is deleted automatically after 30 days.</p>
+          )}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input type="search" aria-label="Search mail" className="h-11 pl-9 md:h-9" placeholder="Search mail" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -179,6 +227,15 @@ function MailPage() {
             <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Mark unread" title="Mark unread" onClick={() => update(sel, { read: false })}>
               <Mail className="h-4 w-4" />
             </Button>
+            {folder === "spam" ? (
+              <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Not spam" title="Not spam" onClick={() => spamAction(sel, false)}>
+                <ShieldCheck className="h-4 w-4" />
+              </Button>
+            ) : folder === "inbox" || folder === "archive" ? (
+              <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Report spam" title="Report spam" onClick={() => spamAction(sel, true)}>
+                <ShieldAlert className="h-4 w-4" />
+              </Button>
+            ) : null}
             {folder !== "archive" && (
               <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Archive" title="Archive" onClick={() => move(sel, "archive")}>
                 <Archive className="h-4 w-4" />
@@ -273,7 +330,7 @@ function MailPage() {
       </section>
       <section aria-label="Message" className={`${current ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {current ? (
-          <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} />
+          <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} onSpam={(spam) => spamAction([current.id], spam)} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}
@@ -379,12 +436,40 @@ function EmailDetail({
   onBack,
   onMove,
   onDelete,
+  onSpam,
 }: {
   email: EmailRow;
   onBack: () => void;
   onMove: (f: FolderId) => void;
   onDelete: () => void;
+  onSpam: (spam: boolean) => void;
 }) {
+  const qc = useQueryClient();
+  const unsubFn = useServerFn(unsubscribe);
+  const [unsubBusy, setUnsubBusy] = useState(false);
+  const isSpam = email.folder === "spam";
+  const canSpam = email.folder === "inbox" || email.folder === "archive";
+  async function doUnsubscribe() {
+    setUnsubBusy(true);
+    try {
+      const r = await unsubFn({ data: { emailId: email.id } });
+      if (r.method === "link" && r.url) {
+        window.open(r.url, "_blank", "noopener,noreferrer");
+        toast.success("Opened the sender's unsubscribe page. Finish there.");
+      } else {
+        toast.success(r.method === "one_click" ? "Unsubscribed." : "Unsubscribe request sent.", {
+          description: "Still getting mail? Report it as spam to block the sender.",
+          action: canSpam ? { label: "Block sender", onClick: () => onSpam(true) } : undefined,
+        });
+      }
+      qc.invalidateQueries({ queryKey: ["emails"] });
+      qc.invalidateQueries({ queryKey: ["subscriptions"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't unsubscribe");
+    } finally {
+      setUnsubBusy(false);
+    }
+  }
   const aliasMap = useAliasMap();
   const via = email.alias_id ? aliasMap.get(email.alias_id) : null;
   const compose = useCompose();
@@ -482,6 +567,15 @@ function EmailDetail({
           {busy === "reply" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Smart reply
         </Button>
         <div className="ml-auto flex gap-1">
+          {isSpam ? (
+            <Button variant="ghost" size="sm" className="h-11 px-2 md:h-9" aria-label="Not spam" title="Not spam" onClick={() => onSpam(false)}>
+              <ShieldCheck className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Not spam</span>
+            </Button>
+          ) : canSpam ? (
+            <Button variant="ghost" size="icon" className={ib} aria-label="Report spam" title="Report spam" onClick={() => onSpam(true)}>
+              <ShieldAlert className="h-4 w-4" />
+            </Button>
+          ) : null}
           {email.folder === "trash" || email.folder === "archive" ? (
             <Button variant="ghost" size="icon" className={ib} aria-label="Move to inbox" title="Move to inbox" onClick={() => onMove("inbox")}>
               <Undo2 className="h-4 w-4" />
@@ -515,6 +609,35 @@ function EmailDetail({
         </div>
       </div>
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-24 sm:px-6 md:px-8 md:py-6 lg:pb-6">
+        {isSpam && (
+          <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
+            <div>
+              <div className="font-semibold">
+                {email.spam_reason === "virus"
+                  ? "This email carried a virus. Its attachments were removed."
+                  : email.spam_reason === "blocked"
+                    ? "You blocked this sender."
+                    : email.spam_reason === "auth"
+                      ? "This email failed sender checks and may be forged."
+                      : "This looks like spam."}
+              </div>
+              <div className="text-muted-foreground">Links in this email are turned off. Don't reply or share personal details.</div>
+            </div>
+          </div>
+        )}
+        {!isSpam && email.list_unsubscribe && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/50 p-3 text-sm">
+            <BellOff className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="mr-auto">
+              {email.unsubscribed_at ? `You unsubscribed on ${new Date(email.unsubscribed_at).toLocaleDateString()}.` : "This is from a mailing list."}
+            </span>
+            <Button size="sm" variant="outline" className="h-11 md:h-9" onClick={doUnsubscribe} disabled={unsubBusy}>
+              {unsubBusy && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+              {email.unsubscribed_at ? "Unsubscribe again" : "Unsubscribe"}
+            </Button>
+          </div>
+        )}
         <h2 className="break-words font-display text-xl font-semibold md:text-2xl">{email.subject || "(no subject)"}</h2>
         <div className="mt-3 flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground" aria-hidden>
@@ -585,8 +708,8 @@ function EmailDetail({
             // Sandboxed iframe: no scripts, isolated from the app.
             <iframe
               title="Email body"
-              sandbox="allow-popups allow-popups-to-escape-sandbox"
-              srcDoc={`<base target="_blank"><style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px}</style>${email.html}`}
+              sandbox={isSpam ? "" : "allow-popups allow-popups-to-escape-sandbox"}
+              srcDoc={`${isSpam ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style>a{pointer-events:none;color:inherit}</style>' : '<base target="_blank">'}<style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px}</style>${email.html}`}
               className="h-[70vh] w-full rounded-lg border border-border bg-card"
             />
           ) : (

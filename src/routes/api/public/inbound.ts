@@ -59,16 +59,28 @@ export const Route = createFileRoute("/api/public/inbound")({
 
         let html: string | null = d.html ?? null;
         let text: string | null = d.text ?? null;
-        if (!html && !text && d.email_id) {
+        let headers: Record<string, string> = {};
+        if (d.email_id) {
           try {
             const { resendFetch } = await import("@/lib/resend.server");
-            const full = await resendFetch<{ html?: string; text?: string }>(`/emails/receiving/${d.email_id}`);
-            html = full.html ?? null;
-            text = full.text ?? null;
+            const full = await resendFetch<{ html?: string; text?: string; headers?: Record<string, string> }>(`/emails/receiving/${d.email_id}`);
+            if (!html && !text) {
+              html = full.html ?? null;
+              text = full.text ?? null;
+            }
+            for (const [k, v] of Object.entries(full.headers ?? {})) headers[k.toLowerCase()] = String(v);
           } catch (e) {
-            console.error("Failed to fetch inbound body", e);
+            console.error("Failed to fetch inbound details", e);
           }
         }
+        const hdr = (k: string) => headers[k] ?? "";
+        const virus = /^fail/i.test(hdr("x-ses-virus-verdict"));
+        const spamVerdict = /^fail/i.test(hdr("x-ses-spam-verdict"));
+        const auth = hdr("authentication-results").toLowerCase();
+        const authFail = /dmarc=fail/.test(auth) || (/spf=fail/.test(auth) && /dkim=fail/.test(auth));
+        const listUnsub = hdr("list-unsubscribe").slice(0, 2000) || null;
+        const listUnsubPost = /one-click/i.test(hdr("list-unsubscribe-post"));
+        const listId = hdr("list-id").slice(0, 500) || null;
 
         const toList: string[] = (Array.isArray(d.to) ? d.to : [d.to]).filter(Boolean).map((t: string) => parseAddr(t).address);
         const ccList: string[] = (Array.isArray(d.cc) ? d.cc : []).map((t: string) => parseAddr(t).address);
@@ -95,6 +107,22 @@ export const Route = createFileRoute("/api/public/inbound")({
 
         const snippet = (text ?? html?.replace(/<[^>]+>/g, " ") ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
 
+        // Spam routing per owner: allow > block > virus > spam verdict > failed authentication > inbox.
+        const owners = [...new Set(boxes.map((b) => b.owner_id))];
+        const { data: rules } = owners.length
+          ? await supabaseAdmin.from("sender_rules").select("owner_id,pattern,kind").in("owner_id", owners)
+          : { data: [] as { owner_id: string; pattern: string; kind: string }[] };
+        const fromDomain = "@" + (from.address.split("@")[1] ?? "");
+        function verdict(ownerId: string): string | null {
+          const mine = (rules ?? []).filter((r) => r.owner_id === ownerId && (r.pattern === from.address || r.pattern === fromDomain));
+          if (mine.some((r) => r.kind === "allow")) return null;
+          if (mine.some((r) => r.kind === "block")) return "blocked";
+          if (virus) return "virus";
+          if (spamVerdict) return "spam";
+          if (authFail) return "auth";
+          return null;
+        }
+
         // Download attachments once; stored per owner below.
         type Att = { filename: string; content_type: string | null; bytes: Uint8Array };
         const atts: Att[] = [];
@@ -118,12 +146,17 @@ export const Route = createFileRoute("/api/public/inbound")({
         }
 
         for (const mb of boxes) {
+          const spamReason = verdict(mb.owner_id);
           const { data: row } = await supabaseAdmin
             .from("emails")
             .insert({
               owner_id: mb.owner_id,
               mailbox_id: mb.id,
-              folder: "inbox",
+              folder: spamReason ? "spam" : "inbox",
+              spam_reason: spamReason,
+              list_unsubscribe: listUnsub,
+              list_unsubscribe_post: listUnsubPost,
+              list_id: listId,
               from_address: from.address,
               from_name: from.name,
               to_addresses: toList,
@@ -138,6 +171,7 @@ export const Route = createFileRoute("/api/public/inbound")({
             .select("id")
             .single();
           if (!row) continue;
+          if (spamReason === "virus") continue; // never store files from infected mail
           for (const a of atts) {
             const path = `${mb.owner_id}/inbound/${row.id}/${crypto.randomUUID()}-${a.filename}`;
             const { error } = await supabaseAdmin.storage

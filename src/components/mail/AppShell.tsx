@@ -12,7 +12,7 @@ import { SetPasswordButton } from "./SetPasswordButton";
 import { NotifyButton } from "./NotifyButton";
 import { useLiveMail, useUnreadBadge } from "./useLiveMail";
 import { createContext, useContext } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldAlert, ShieldBan, ShieldCheck } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
 
@@ -32,6 +32,7 @@ export const FOLDERS = [
   { id: "sent", label: "Sent", icon: Send },
   { id: "drafts", label: "Drafts", icon: FileText },
   { id: "archive", label: "Archive", icon: Archive },
+  { id: "spam", label: "Spam", icon: ShieldAlert },
   { id: "trash", label: "Trash", icon: Trash2 },
 ] as const;
 export type FolderId = (typeof FOLDERS)[number]["id"];
@@ -78,6 +79,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     queryFn: async () => {
       const { data } = await supabase.from("emails").select("mailbox_id").eq("folder", "inbox").eq("read", false).limit(5000);
       return data ?? [];
+    },
+  });
+  const { data: spamUnread = 0 } = useQuery({
+    queryKey: ["unread", "spam"],
+    queryFn: async () => {
+      const { count } = await supabase.from("emails").select("id", { count: "exact", head: true }).eq("folder", "spam").eq("read", false);
+      return count ?? 0;
     },
   });
   const unreadBy = useMemo(() => {
@@ -153,6 +161,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {activeMailbox ? unreadBy.get(activeMailbox) ?? 0 : unreadRows.length}
               </span>
             )}
+            {f.id === "spam" && spamUnread > 0 && (
+              <span className="text-xs font-semibold text-muted-foreground" aria-label={`${spamUnread} unread spam`}>{spamUnread}</span>
+            )}
           </Link>
         ))}
       </nav>
@@ -202,6 +213,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
         <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
+        </Link>
+        <Link to="/settings/senders" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+          <ShieldBan className="h-4 w-4" aria-hidden /> Spam & senders
         </Link>
         <AdminLink className={navItem} />
         <NotifyButton className={`${navItem} w-full`} />

@@ -29,7 +29,7 @@ export const adminOverview = createServerFn({ method: "GET" })
       return c ?? 0;
     };
     const since = new Date(Date.now() - 7 * 864e5).toISOString();
-    const [users, domains, verifiedDomains, mailboxes, aliases, emails, received7d, sent7d, bounced, attachments, gmailConnections] = await Promise.all([
+    const [users, domains, verifiedDomains, mailboxes, aliases, emails, received7d, sent7d, bounced, attachments, gmailConnections, spam, unsubscribed] = await Promise.all([
       db.auth.admin.listUsers({ page: 1, perPage: 1000 }).then((r: any) => r.data?.users.length ?? 0),
       count("domains"),
       count("domains", (q) => q.in("status", ["verified", "partially_verified"])),
@@ -41,8 +41,10 @@ export const adminOverview = createServerFn({ method: "GET" })
       count("emails", (q) => q.in("delivery_status", ["bounced", "failed", "complained"])),
       count("email_attachments"),
       count("app_user_connections"),
+      count("emails", (q) => q.eq("folder", "spam")),
+      count("emails", (q) => q.not("unsubscribed_at", "is", null)),
     ]);
-    return { users, domains, verifiedDomains, mailboxes, aliases, emails, received7d, sent7d, bounced, attachments, gmailConnections };
+    return { users, domains, verifiedDomains, mailboxes, aliases, emails, received7d, sent7d, bounced, attachments, gmailConnections, spam, unsubscribed };
   });
 
 export const adminListUsers = createServerFn({ method: "GET" })

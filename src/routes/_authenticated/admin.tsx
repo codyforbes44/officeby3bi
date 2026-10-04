@@ -151,6 +151,8 @@ function Overview() {
     ["Bounced / failed", data.bounced, "emails"],
     ["Attachments", data.attachments, "emails"],
     ["Gmail connections", data.gmailConnections, "users"],
+    ["Spam caught", data.spam, "emails"],
+    ["Unsubscribed emails", data.unsubscribed, "emails"],
   ];
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
@@ -316,7 +318,7 @@ function Emails() {
         <Input placeholder="Search subject or sender" value={q} onChange={(e) => setQ(e.target.value)} className="sm:max-w-sm" aria-label="Search emails" />
         <select value={folder} onChange={(e) => setFolder(e.target.value)} aria-label="Folder"
           className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-          {["all", "inbox", "sent", "drafts", "archive", "trash"].map((f) => <option key={f} value={f}>{f === "all" ? "All folders" : f.charAt(0).toUpperCase() + f.slice(1)}</option>)}
+          {["all", "inbox", "sent", "drafts", "archive", "spam", "trash"].map((f) => <option key={f} value={f}>{f === "all" ? "All folders" : f.charAt(0).toUpperCase() + f.slice(1)}</option>)}
         </select>
         <Button type="submit" variant="outline">Search</Button>
       </form>

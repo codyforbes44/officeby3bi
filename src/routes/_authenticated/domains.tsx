@@ -131,6 +131,14 @@ function DomainCard({ d }: { d: DomainRow }) {
   const [local, setLocal] = useState("");
   const [display, setDisplay] = useState("");
   const verified = d.status === "verified";
+  const { data: profile } = useProfile();
+  async function makeDefault(id: string) {
+    if (!profile) return;
+    const { error } = await supabase.from("profiles").update({ default_mailbox_id: id }).eq("id", profile.id);
+    if (error) return void toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["profile"] });
+    toast.success("Default sending address updated");
+  }
 
   const { data: boxes = [] } = useQuery({
     queryKey: ["mailboxes", d.id],
@@ -172,6 +180,7 @@ function DomainCard({ d }: { d: DomainRow }) {
     setLocal("");
     setDisplay("");
     qc.invalidateQueries({ queryKey: ["mailboxes"] });
+    qc.invalidateQueries({ queryKey: ["domains"] });
   }
 
   async function removeBox(id: string) {
@@ -198,6 +207,7 @@ function DomainCard({ d }: { d: DomainRow }) {
               try {
                 await del({ data: { id: d.id } });
                 qc.invalidateQueries({ queryKey: ["domains"] });
+                qc.invalidateQueries({ queryKey: ["mailboxes"] });
               } catch (e: any) {
                 toast.error(e.message);
               }
@@ -255,6 +265,13 @@ function DomainCard({ d }: { d: DomainRow }) {
             <div key={b.id} className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm">
               <span className="font-mono">{b.address}</span>
               {b.display_name && <span className="text-muted-foreground">({b.display_name})</span>}
+              {profile?.default_mailbox_id === b.id ? (
+                <span className="ml-2 flex items-center gap-1 text-xs text-primary"><Star className="h-3 w-3 fill-current" /> Default</span>
+              ) : (
+                <button className="ml-2 text-xs text-muted-foreground hover:text-primary" onClick={() => makeDefault(b.id)}>
+                  Make default
+                </button>
+              )}
               <button className="ml-auto text-muted-foreground hover:text-destructive" onClick={() => removeBox(b.id)} aria-label="Remove">
                 <Trash2 className="h-4 w-4" />
               </button>

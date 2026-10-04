@@ -49,12 +49,12 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const [files, setFiles] = useState<ComposeAttachment[]>(init.attachments ?? []);
   const [uploading, setUploading] = useState(0);
 
-  async function addFiles(list: FileList | null) {
+  async function addFiles(list: File[] | null) {
     if (!list?.length) return;
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
     let total = files.reduce((n, f) => n + f.size, 0);
-    for (const file of Array.from(list)) {
+    for (const file of list) {
       if (total + file.size > MAX_TOTAL) {
         toast.error(`${file.name} is too big — attachments can be 10 MB in total.`);
         continue;
@@ -290,7 +290,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
               multiple
               className="sr-only"
               onChange={(e) => {
-                void addFiles(e.target.files);
+                void addFiles(e.target.files ? Array.from(e.target.files) : null);
                 e.target.value = "";
               }}
             />

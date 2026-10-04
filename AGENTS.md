@@ -21,3 +21,4 @@
 - Domains with status `verified` or `partially_verified` can send (partial = only the incoming-mail record is missing); "Check records" only asks Resend to re-verify when not already verified, since a re-check flips status to pending.
 - `emails.alias_id` records the alias a message was sent from or delivered through (set by sendEmail and the inbound webhook); the reader shows it plus a per-contact history so conversations through aliases stay traceable.
 - `/` is a public SSR marketing page (no redirect); its domain field stores a pending domain in localStorage and routes through /auth to /welcome, so onboarding survives the Google OAuth round-trip. Installed app start_url stays /mail/inbox.
+- Admin features live in `src/lib/admin.functions.ts`: each server fn checks `has_role(admin)` with the caller's session before loading the service-role client; the `/admin` page and menu link are UI only — the server check is the security boundary.

@@ -16,6 +16,7 @@ import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
+import { Route as OauthGmailReturnRouteImport } from './routes/oauth.gmail.return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,6 +52,11 @@ const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   path: '/api/public/inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OauthGmailReturnRoute = OauthGmailReturnRouteImport.update({
+  id: '/oauth/gmail/return',
+  path: '/oauth/gmail/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/oauth/gmail/return': typeof OauthGmailReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/oauth/gmail/return': typeof OauthGmailReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/oauth/gmail/return': typeof OauthGmailReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/mail/$folder'
     | '/api/public/inbound'
+    | '/oauth/gmail/return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/mail/$folder'
     | '/api/public/inbound'
+    | '/oauth/gmail/return'
   id:
     | '__root__'
     | '/'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '/_authenticated/welcome'
     | '/_authenticated/mail/$folder'
     | '/api/public/inbound'
+    | '/oauth/gmail/return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -111,6 +123,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
+  OauthGmailReturnRoute: typeof OauthGmailReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInboundRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/gmail/return': {
+      id: '/oauth/gmail/return'
+      path: '/oauth/gmail/return'
+      fullPath: '/oauth/gmail/return'
+      preLoaderRoute: typeof OauthGmailReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -187,6 +207,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
+  OauthGmailReturnRoute: OauthGmailReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

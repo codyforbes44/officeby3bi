@@ -26,10 +26,15 @@ export const addDomain = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.code === "23505" ? "That domain is already added." : error.message);
     try {
-      const created = await resendFetch<ResendDomain>("/domains", {
-        method: "POST",
-        body: JSON.stringify({ name: data.name, capabilities: { sending: "enabled", receiving: "enabled" } }),
-      });
+      // Reuse the domain if it already exists in the connected Resend account.
+      const list = await resendFetch<{ data: ResendDomain[] }>("/domains");
+      const existing = list.data?.find((x) => x.name === data.name);
+      const created = existing
+        ? await resendFetch<ResendDomain>(`/domains/${existing.id}`)
+        : await resendFetch<ResendDomain>("/domains", {
+            method: "POST",
+            body: JSON.stringify({ name: data.name, capabilities: { sending: "enabled", receiving: "enabled" } }),
+          });
       await syncDomain(supabase, row, created);
     } catch (e) {
       await supabase.from("domains").delete().eq("id", row.id);

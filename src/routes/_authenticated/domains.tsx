@@ -305,3 +305,92 @@ function DomainCard({ d }: { d: DomainRow }) {
     </div>
   );
 }
+
+function AliasSection({ d }: { d: { id: string; name: string } }) {
+  const qc = useQueryClient();
+  const [local, setLocal] = useState("");
+  const [target, setTarget] = useState("");
+  const { data: allBoxes = [] } = useQuery({
+    queryKey: ["mailboxes", "all-for-alias"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("mailboxes").select("id,address").order("address");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const { data: aliases = [] } = useQuery({
+    queryKey: ["aliases", d.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("mailbox_aliases")
+        .select("id,address,mailboxes(address)")
+        .eq("domain_id", d.id)
+        .order("address");
+      if (error) throw error;
+      return data as unknown as { id: string; address: string; mailboxes: { address: string } | null }[];
+    },
+  });
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    const l = local.trim().toLowerCase();
+    const mb = target || allBoxes[0]?.id;
+    if (!/^[a-z0-9._+-]+$/.test(l)) return void toast.error("Use letters, numbers, dots, dashes or underscores.");
+    if (!mb) return void toast.error("Create an address first, then add aliases for it.");
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase.from("mailbox_aliases").insert({
+      owner_id: u.user!.id,
+      mailbox_id: mb,
+      domain_id: d.id,
+      address: `${l}@${d.name}`,
+    });
+    if (error) return void toast.error(error.code === "23505" ? "That address is already in use." : error.message);
+    setLocal("");
+    toast.success("Alias added");
+    qc.invalidateQueries({ queryKey: ["aliases"] });
+  }
+
+  async function remove(id: string) {
+    const { error } = await supabase.from("mailbox_aliases").delete().eq("id", id);
+    if (error) return void toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["aliases"] });
+  }
+
+  return (
+    <div className="border-t border-border p-5">
+      <h3 className="text-sm font-semibold">Aliases</h3>
+      <p className="mb-3 text-xs text-muted-foreground">Extra addresses that deliver into an existing inbox — no separate account needed.</p>
+      <div className="space-y-2">
+        {aliases.map((a) => (
+          <div key={a.id} className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm">
+            <span className="font-mono">{a.address}</span>
+            <span className="text-muted-foreground">→ {a.mailboxes?.address ?? "?"}</span>
+            <button className="ml-auto text-muted-foreground hover:text-destructive" onClick={() => remove(a.id)} aria-label="Remove alias">
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+      <form onSubmit={add} className="mt-3 flex flex-wrap gap-2">
+        <div className="flex min-w-[200px] flex-1 items-center rounded-md border border-input">
+          <input className="h-9 flex-1 bg-transparent px-3 text-sm outline-none" placeholder="sales" value={local} onChange={(e) => setLocal(e.target.value)} aria-label="Alias name" />
+          <span className="pr-3 text-sm text-muted-foreground">@{d.name}</span>
+        </div>
+        <select
+          className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+          value={target || allBoxes[0]?.id || ""}
+          onChange={(e) => setTarget(e.target.value)}
+          aria-label="Deliver to"
+        >
+          {allBoxes.length === 0 && <option value="">No addresses yet</option>}
+          {allBoxes.map((b) => (
+            <option key={b.id} value={b.id}>Deliver to {b.address}</option>
+          ))}
+        </select>
+        <Button type="submit" variant="secondary" disabled={!local || allBoxes.length === 0}>
+          Add alias
+        </Button>
+      </form>
+    </div>
+  );
+}

@@ -20,6 +20,7 @@ async function runMuse(prompt: string): Promise<string> {
     const body = await res.text();
     console.error(`Muse request failed [${res.status}]: ${body}`);
     if (res.status === 401 || res.status === 403) throw new Error(`Meta Muse rejected the request (${res.status}). Check the Muse API key.`);
+    if (res.status === 402) throw new Error("Meta Muse billing isn't set up on your Meta account yet. Add a payment method with Meta, or switch back to 3ʙɪ AI.");
     if (res.status === 429) throw new Error("Meta Muse is busy right now. Try again in a moment.");
     throw new Error(`Meta Muse request failed (${res.status}).`);
   }

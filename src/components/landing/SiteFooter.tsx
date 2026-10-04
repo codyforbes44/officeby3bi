@@ -18,6 +18,8 @@ export function SiteFooter() {
           <ul className="space-y-2 text-muted-foreground">
             <li><Link to="/auth" search={{ mode: "up" }} className="hover:text-foreground">Get started</Link></li>
             <li><Link to="/auth" className="hover:text-foreground">Sign in</Link></li>
+            <li><Link to="/integrations" hash="mcp" className="hover:text-foreground">MCP server</Link></li>
+            <li><Link to="/integrations" hash="muse" className="hover:text-foreground">Meta Muse</Link></li>
           </ul>
         </nav>
         <nav aria-label="Legal" className="space-y-2">

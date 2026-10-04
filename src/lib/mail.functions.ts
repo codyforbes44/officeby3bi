@@ -73,6 +73,7 @@ export const sendEmail = createServerFn({ method: "POST" })
     z
       .object({
         mailboxId: z.string().uuid(),
+        aliasId: z.string().uuid().optional(),
         to: z.array(z.string().email()).min(1).max(50),
         cc: z.array(z.string().email()).max(50).default([]),
         subject: z.string().max(998),
@@ -91,7 +92,18 @@ export const sendEmail = createServerFn({ method: "POST" })
       .single();
     if (!mb) throw new Error("Choose an address to send from.");
     if ((mb as any).domains?.status !== "verified") throw new Error("This domain isn't verified yet.");
-    const from = mb.display_name ? `${mb.display_name} <${mb.address}>` : mb.address;
+    let fromAddress = mb.address;
+    if (data.aliasId) {
+      const { data: al } = await supabase
+        .from("mailbox_aliases")
+        .select("address,mailbox_id,domains(status)")
+        .eq("id", data.aliasId)
+        .single();
+      if (!al || al.mailbox_id !== mb.id) throw new Error("That alias doesn't belong to this address.");
+      if ((al as any).domains?.status !== "verified") throw new Error("The alias's domain isn't verified yet.");
+      fromAddress = al.address;
+    }
+    const from = mb.display_name ? `${mb.display_name} <${fromAddress}>` : fromAddress;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
     const html = `<div style="font-family:sans-serif;white-space:pre-wrap">${esc(data.text)}</div>`;
     const sent = await resendFetch<{ id: string }>("/emails", {
@@ -110,7 +122,7 @@ export const sendEmail = createServerFn({ method: "POST" })
       owner_id: userId,
       mailbox_id: mb.id,
       folder: "sent",
-      from_address: mb.address,
+      from_address: fromAddress,
       from_name: mb.display_name,
       to_addresses: data.to,
       cc_addresses: data.cc,

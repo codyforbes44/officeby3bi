@@ -230,13 +230,41 @@ function DomainCard({ d }: { d: DomainRow }) {
           </Button>
         </div>
       </div>
-      <div className="overflow-x-auto p-5">
+      <div className="p-4 sm:p-5">
         <h3 className="mb-2 text-sm font-semibold">Records to add at your domain provider</h3>
         {d.status.includes("failed") && (
           <p className="mb-3 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
             {d.status === "failed" ? "None of the records were found." : "Some records weren't found."} Add the rows marked with a clock at your domain provider exactly as shown, then click Check records.
           </p>
         )}
+        <ul className="space-y-3 md:hidden">
+          {d.records.map((r, i) => (
+            <li key={i} className="rounded-lg border border-border p-3 text-sm">
+              <div className="mb-2 flex items-center gap-2">
+                <span className="font-semibold">{r.record}</span>
+                <span className="rounded bg-muted px-1.5 font-mono text-xs">{r.type}</span>
+                {r.priority != null && <span className="text-xs text-muted-foreground">Priority {r.priority}</span>}
+                <span className="ml-auto">
+                  {r.status === "verified" ? <CheckCircle2 className="h-4 w-4 text-primary" aria-label="Found" /> : <Clock className="h-4 w-4 text-muted-foreground" aria-label="Not found yet" />}
+                </span>
+              </div>
+              {(["name", "value"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => copy(r[k])}
+                  aria-label={`Copy ${k}`}
+                  className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-md bg-muted px-3 py-2 text-left"
+                >
+                  <span className="w-12 shrink-0 text-xs uppercase text-muted-foreground">{k}</span>
+                  <span className="min-w-0 flex-1 break-all font-mono text-xs">{r[k]}</span>
+                  <Copy className="h-4 w-4 shrink-0 text-primary" />
+                </button>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase text-muted-foreground">
             <tr>
@@ -275,6 +303,7 @@ function DomainCard({ d }: { d: DomainRow }) {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
       <div className="border-t border-border p-5">
         <h3 className="mb-3 text-sm font-semibold">Addresses</h3>

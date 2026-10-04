@@ -3,11 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Archive,
+  ArrowLeft,
   Forward,
   Inbox as InboxIcon,
   Loader2,
   MailOpen,
   Mail,
+  MoreVertical,
   Reply,
   Search,
   Sparkles,
@@ -23,6 +25,8 @@ import { AppShell, FOLDERS, useCompose, type FolderId } from "@/components/mail/
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
   validateSearch: z.object({ id: z.string().optional(), mailbox: z.string().optional() }),
@@ -277,10 +281,12 @@ function MailPage() {
 
 function EmailDetail({
   email,
+  onBack,
   onMove,
   onDelete,
 }: {
   email: EmailRow;
+  onBack: () => void;
   onMove: (f: FolderId) => void;
   onDelete: () => void;
 }) {
@@ -331,21 +337,29 @@ function EmailDetail({
     }
   }
 
+  const ib = "h-11 w-11 md:h-9 md:w-9";
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-1 border-b border-border px-6 py-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            compose({ to: email.from_address, subject: reSubject, body: quoted, inReplyTo: email.message_id ?? undefined, mailboxId: email.mailbox_id, matchAddresses: [...email.to_addresses, ...email.cc_addresses] })
-          }
-        >
-          <Reply className="mr-1 h-4 w-4" /> Reply
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center gap-1 border-b border-border px-2 py-1 md:px-4 md:py-2" role="toolbar" aria-label="Message actions">
+        <Button variant="ghost" size="icon" className={`${ib} md:hidden`} aria-label="Back to list" onClick={onBack}>
+          <ArrowLeft className="h-5 w-5" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
+          className="h-11 px-2 md:h-9"
+          aria-label="Reply"
+          onClick={() =>
+            compose({ to: email.from_address, subject: reSubject, body: quoted, inReplyTo: email.message_id ?? undefined, mailboxId: email.mailbox_id, matchAddresses: [...email.to_addresses, ...email.cc_addresses] })
+          }
+        >
+          <Reply className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Reply</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-11 px-2 md:h-9"
+          aria-label="Forward"
           onClick={() =>
             compose({
               subject: email.subject.startsWith("Fwd:") ? email.subject : `Fwd: ${email.subject}`,
@@ -354,42 +368,55 @@ function EmailDetail({
             })
           }
         >
-          <Forward className="mr-1 h-4 w-4" /> Forward
+          <Forward className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Forward</span>
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => run("insights")} disabled={busy !== null}>
-          {busy === "sum" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Summarize & suggest reply
+        <Button variant="ghost" size="sm" className="h-11 px-2 md:h-9" aria-label="Summarize and suggest reply" onClick={() => run("insights")} disabled={busy !== null}>
+          {busy === "sum" ? <Loader2 className="h-4 w-4 animate-spin sm:mr-1" /> : <Sparkles className="h-4 w-4 sm:mr-1" />}
+          <span className="hidden sm:inline">Summarize</span>
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => run("reply")} disabled={busy !== null}>
+        <Button variant="ghost" size="sm" className="hidden h-9 px-2 xl:inline-flex" onClick={() => run("reply")} disabled={busy !== null}>
           {busy === "reply" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Smart reply
         </Button>
         <div className="ml-auto flex gap-1">
           {email.folder === "trash" || email.folder === "archive" ? (
-            <Button variant="ghost" size="icon" title="Move to inbox" onClick={() => onMove("inbox")}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Move to inbox" title="Move to inbox" onClick={() => onMove("inbox")}>
               <Undo2 className="h-4 w-4" />
             </Button>
           ) : (
-            <Button variant="ghost" size="icon" title="Archive" onClick={() => onMove("archive")}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Archive" title="Archive" onClick={() => onMove("archive")}>
               <Archive className="h-4 w-4" />
             </Button>
           )}
           {email.folder === "trash" ? (
-            <Button variant="ghost" size="icon" title="Delete forever" onClick={onDelete}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Delete forever" title="Delete forever" onClick={onDelete}>
               <Trash2 className="h-4 w-4 text-destructive" />
             </Button>
           ) : (
-            <Button variant="ghost" size="icon" title="Trash" onClick={() => onMove("trash")}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Move to trash" title="Trash" onClick={() => onMove("trash")}>
               <Trash2 className="h-4 w-4" />
             </Button>
           )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className={`${ib} xl:hidden`} aria-label="More actions">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => run("reply")} disabled={busy !== null}>
+                <Sparkles className="mr-2 h-4 w-4" /> Smart reply
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto px-8 py-6">
-        <h2 className="font-display text-2xl font-semibold">{email.subject}</h2>
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-24 sm:px-6 md:px-8 md:py-6 lg:pb-6">
+        <h2 className="break-words font-display text-xl font-semibold md:text-2xl">{email.subject || "(no subject)"}</h2>
         <div className="mt-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground" aria-hidden>
             {(email.from_name || email.from_address)[0]?.toUpperCase()}
           </div>
-          <div className="text-sm">
+          <div className="min-w-0 break-words text-sm">
             <div className="font-semibold">
               {email.from_name || email.from_address}{" "}
               {email.from_name && <span className="font-normal text-muted-foreground">&lt;{email.from_address}&gt;</span>}

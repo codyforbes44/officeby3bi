@@ -9,6 +9,8 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { ComposeDialog, type ComposeInit } from "./ComposeDialog";
 import { InstallAppButton } from "./InstallAppButton";
 import { SetPasswordButton } from "./SetPasswordButton";
+import { NotifyButton } from "./NotifyButton";
+import { useLiveMail, useUnreadBadge } from "./useLiveMail";
 import { createContext, useContext } from "react";
 
 export const FOLDERS = [
@@ -69,6 +71,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     for (const r of unreadRows) if (r.mailbox_id) m.set(r.mailbox_id, (m.get(r.mailbox_id) ?? 0) + 1);
     return m;
   }, [unreadRows]);
+  useLiveMail();
+  useUnreadBadge(unreadRows.length);
 
   const { data: boxes = [] } = useMailboxes();
   const { data: domainCount } = useQuery({
@@ -185,6 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
         </Link>
+        <NotifyButton className={`${navItem} w-full`} />
         <SetPasswordButton className={`${navItem} w-full`} />
         <InstallAppButton className={`${navItem} w-full`} />
       </div>
@@ -211,8 +216,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="relative h-11 w-11" aria-label={unreadRows.length ? `Open menu, ${unreadRows.length} unread` : "Open menu"}>
                 <Menu className="h-5 w-5" />
+                {unreadRows.length > 0 && (
+                  <span className="absolute right-1 top-1 min-w-4 rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
+                    {unreadRows.length > 99 ? "99+" : unreadRows.length}
+                  </span>
+                )}
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex w-[85vw] max-w-xs flex-col overflow-y-auto bg-sidebar p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">

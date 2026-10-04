@@ -16,12 +16,12 @@ export function SetPasswordButton({ className }: { className?: string }) {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 8) return toast.error("Use at least 8 characters.");
-    if (pw !== pw2) return toast.error("Passwords don't match.");
+    if (pw.length < 8) { toast.error("Use at least 8 characters."); return; }
+    if (pw !== pw2) { toast.error("Passwords don't match."); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: pw });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Password saved. You can now sign in with any of your addresses.");
     setPw("");
     setPw2("");

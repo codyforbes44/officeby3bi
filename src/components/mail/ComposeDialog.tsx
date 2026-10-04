@@ -75,7 +75,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
 
   const { data: boxes = [] } = useMailboxes();
   const { data: profile } = useProfile();
-  const verified = boxes.filter((b) => b.domains?.status === "verified");
+  const verified = boxes.filter((b) => ["verified", "partially_verified"].includes(b.domains?.status ?? ""));
   const isV = (id?: string | null) => !!id && verified.some((b) => b.id === id);
   const { data: aliases = [] } = useQuery({
     queryKey: ["aliases", "compose"],
@@ -85,7 +85,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       return data as unknown as { id: string; address: string; mailbox_id: string; domains: { name: string; status: string } | null }[];
     },
   });
-  const vAliases = aliases.filter((a) => a.domains?.status === "verified" && verified.some((b) => b.id === a.mailbox_id));
+  const vAliases = aliases.filter((a) => ["verified", "partially_verified"].includes(a.domains?.status ?? "") && verified.some((b) => b.id === a.mailbox_id));
   const lowerMatch = (init.matchAddresses ?? []).map((a) => a.toLowerCase());
   const matchedAlias = vAliases.find((a) => lowerMatch.some((m) => m.includes(a.address)));
   const matched = matchedAlias?.mailbox_id ?? verified.find((b) => init.matchAddresses?.some((a) => a.toLowerCase().includes(b.address.toLowerCase())))?.id;

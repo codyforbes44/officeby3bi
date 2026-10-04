@@ -1,0 +1,167 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
+import { Loader2, Sparkles, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { aiAssist, sendEmail } from "@/lib/mail.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+export type ComposeInit = {
+  to?: string;
+  cc?: string;
+  subject?: string;
+  body?: string;
+  inReplyTo?: string;
+  draftId?: string;
+  mailboxId?: string | null;
+};
+
+const splitAddrs = (s: string) =>
+  s
+    .split(/[,;\s]+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: () => void }) {
+  const qc = useQueryClient();
+  const send = useServerFn(sendEmail);
+  const ai = useServerFn(aiAssist);
+  const [to, setTo] = useState(init.to ?? "");
+  const [cc, setCc] = useState(init.cc ?? "");
+  const [subject, setSubject] = useState(init.subject ?? "");
+  const [body, setBody] = useState(init.body ?? "");
+  const [mailboxId, setMailboxId] = useState<string>(init.mailboxId ?? "");
+  const [prompt, setPrompt] = useState("");
+  const [busy, setBusy] = useState<"send" | "ai" | "draft" | null>(null);
+
+  const { data: boxes = [] } = useQuery({
+    queryKey: ["mailboxes"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("mailboxes")
+        .select("id,address,display_name,domains(status)")
+        .order("address");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const verified = boxes.filter((b: any) => b.domains?.status === "verified");
+  const selected = mailboxId || verified[0]?.id || "";
+
+  async function doSend() {
+    const toList = splitAddrs(to);
+    if (!toList.length) return toast.error("Add at least one recipient.");
+    if (!selected) return toast.error("Add a verified address first.");
+    setBusy("send");
+    try {
+      await send({
+        data: { mailboxId: selected, to: toList, cc: splitAddrs(cc), subject, text: body, inReplyTo: init.inReplyTo, draftId: init.draftId },
+      });
+      toast.success("Sent");
+      qc.invalidateQueries({ queryKey: ["emails"] });
+      onClose();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function saveDraft() {
+    setBusy("draft");
+    const { data: u } = await supabase.auth.getUser();
+    const row = {
+      owner_id: u.user!.id,
+      mailbox_id: selected || null,
+      folder: "drafts" as const,
+      from_address: boxes.find((b) => b.id === selected)?.address ?? "",
+      to_addresses: splitAddrs(to),
+      cc_addresses: splitAddrs(cc),
+      subject,
+      text_body: body,
+      snippet: body.slice(0, 160),
+      read: true,
+    };
+    const { error } = init.draftId
+      ? await supabase.from("emails").update(row).eq("id", init.draftId)
+      : await supabase.from("emails").insert(row);
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    toast.success("Draft saved");
+    qc.invalidateQueries({ queryKey: ["emails"] });
+    onClose();
+  }
+
+  async function aiDraft() {
+    if (!prompt.trim()) return;
+    setBusy("ai");
+    try {
+      const { text } = await ai({ data: { mode: "draft", input: prompt } });
+      setBody(text);
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50 flex w-[560px] max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-border bg-popover shadow-2xl">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <span className="font-display font-semibold">New message</span>
+        <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="space-y-2 p-4">
+        {verified.length === 0 ? (
+          <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+            You need a verified address to send.{" "}
+            <Link to="/domains" className="text-primary underline" onClick={onClose}>
+              Set up a domain
+            </Link>
+          </p>
+        ) : (
+          <select
+            value={selected}
+            onChange={(e) => setMailboxId(e.target.value)}
+            className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+          >
+            {verified.map((b) => (
+              <option key={b.id} value={b.id}>
+                From: {b.display_name ? `${b.display_name} <${b.address}>` : b.address}
+              </option>
+            ))}
+          </select>
+        )}
+        <Input placeholder="To" value={to} onChange={(e) => setTo(e.target.value)} />
+        <Input placeholder="Cc" value={cc} onChange={(e) => setCc(e.target.value)} />
+        <Input placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <Textarea rows={10} placeholder="Write your message…" value={body} onChange={(e) => setBody(e.target.value)} />
+        <div className="flex gap-2">
+          <Input
+            placeholder="Ask AI to draft… e.g. 'decline the meeting politely'"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), aiDraft())}
+          />
+          <Button variant="secondary" onClick={aiDraft} disabled={busy !== null}>
+            {busy === "ai" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          </Button>
+        </div>
+      </div>
+      <div className="flex justify-between border-t border-border px-4 py-3">
+        <Button variant="ghost" onClick={saveDraft} disabled={busy !== null}>
+          Save draft
+        </Button>
+        <Button onClick={doSend} disabled={busy !== null}>
+          {busy === "send" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Send
+        </Button>
+      </div>
+    </div>
+  );
+}

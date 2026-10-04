@@ -125,7 +125,7 @@ export const sendEmail = createServerFn({ method: "POST" })
       const { data: blob, error } = await supabase.storage.from("attachments").download(a.path);
       if (error || !blob) throw new Error(`Couldn't read attachment ${a.filename}.`);
       const buf = Buffer.from(await blob.arrayBuffer());
-      files.push({ filename: a.filename, content: buf.toString("base64"), content_type: a.contentType ?? undefined });
+      files.push({ filename: a.filename, content: buf.toString("base64"), ...(a.contentType ? { content_type: a.contentType } : {}) });
     }
     const sent = await resendFetch<{ id: string }>("/emails", {
       method: "POST",

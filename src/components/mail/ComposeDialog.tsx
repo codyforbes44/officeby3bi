@@ -63,7 +63,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       const safe = file.name.replace(/[\\/]/g, "_").slice(0, 200);
       const path = `${u.user.id}/outgoing/${crypto.randomUUID()}-${safe}`;
       setUploading((n) => n + 1);
-      const { error } = await supabase.storage.from("attachments").upload(path, file, { contentType: file.type || undefined });
+      const { error } = await supabase.storage.from("attachments").upload(path, file, { contentType: file.type || "application/octet-stream" });
       setUploading((n) => n - 1);
       if (error) {
         toast.error(`Couldn't attach ${file.name}: ${error.message}`);

@@ -25,7 +25,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
-  validateSearch: z.object({ id: z.string().optional() }),
+  validateSearch: z.object({ id: z.string().optional(), mailbox: z.string().optional() }),
   beforeLoad: ({ params }) => {
     if (!FOLDERS.some((f) => f.id === params.folder)) throw notFound();
   },
@@ -71,14 +71,14 @@ function fmtDate(s: string) {
 
 function MailPage() {
   const { folder } = Route.useParams() as { folder: FolderId };
-  const { id } = Route.useSearch();
+  const { id, mailbox } = Route.useSearch();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const compose = useCompose();
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  useEffect(() => setSelected(new Set()), [folder]);
+  useEffect(() => setSelected(new Set()), [folder, mailbox]);
 
   useEffect(() => {
     const ch = supabase
@@ -94,12 +94,11 @@ function MailPage() {
   }, [qc]);
 
   const { data: emails = [], isLoading } = useQuery({
-    queryKey: ["emails", folder],
+    queryKey: ["emails", folder, mailbox ?? "all"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("emails")
-        .select("*")
-        .eq("folder", folder)
+      let qb = supabase.from("emails").select("*").eq("folder", folder);
+      if (mailbox) qb = qb.eq("mailbox_id", mailbox);
+      const { data, error } = await qb
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) throw error;
@@ -130,7 +129,7 @@ function MailPage() {
   }
   async function move(ids: string[], to: FolderId) {
     await update(ids, { folder: to });
-    if (current && ids.includes(current.id)) navigate({ to: "/mail/$folder", params: { folder }, search: {} });
+    if (current && ids.includes(current.id)) navigate({ to: "/mail/$folder", params: { folder }, search: mailbox ? { mailbox } : {} });
     setSelected(new Set());
   }
 
@@ -147,7 +146,7 @@ function MailPage() {
       return;
     }
     if (!e.read) update([e.id], { read: true });
-    navigate({ to: "/mail/$folder", params: { folder }, search: { id: e.id } });
+    navigate({ to: "/mail/$folder", params: { folder }, search: { id: e.id, ...(mailbox ? { mailbox } : {}) } });
   }
 
   const sel = [...selected];
@@ -287,6 +286,7 @@ function EmailDetail({
           body: text + quoted,
           inReplyTo: email.message_id ?? undefined,
           mailboxId: email.mailbox_id,
+          matchAddresses: [...email.to_addresses, ...email.cc_addresses],
         });
     } catch (e: any) {
       toast.error(e.message);
@@ -302,7 +302,7 @@ function EmailDetail({
           variant="ghost"
           size="sm"
           onClick={() =>
-            compose({ to: email.from_address, subject: reSubject, body: quoted, inReplyTo: email.message_id ?? undefined, mailboxId: email.mailbox_id })
+            compose({ to: email.from_address, subject: reSubject, body: quoted, inReplyTo: email.message_id ?? undefined, mailboxId: email.mailbox_id, matchAddresses: [...email.to_addresses, ...email.cc_addresses] })
           }
         >
           <Reply className="mr-1 h-4 w-4" /> Reply

@@ -15,6 +15,8 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Sign in — 3ʙɪ Mail" },
       { property: "og:description", content: "Sign in or create your 3ʙɪ Mail account." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://inbox.3bi.io/og.jpg" },
+      { name: "twitter:image", content: "https://inbox.3bi.io/og.jpg" },
       { name: "twitter:card", content: "summary" },
     ],
   }),

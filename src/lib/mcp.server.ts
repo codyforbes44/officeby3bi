@@ -1,0 +1,244 @@
+import { createHash } from "crypto";
+import { z } from "zod";
+import { sendAsOwner } from "./send.server";
+
+export type Scope = "read" | "send" | "organize";
+export type KeyCtx = { ownerId: string; scopes: Scope[] };
+
+export async function authenticate(db: any, header: string | null): Promise<KeyCtx | null> {
+  const m = /^Bearer\s+(3bi_[A-Za-z0-9_-]{20,})$/.exec(header ?? "");
+  if (!m) return null;
+  const hash = createHash("sha256").update(m[1]!).digest("hex");
+  const { data } = await db.from("api_keys").select("id,owner_id,scopes,revoked_at").eq("key_hash", hash).maybeSingle();
+  if (!data || data.revoked_at) return null;
+  await db.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
+  return { ownerId: data.owner_id, scopes: data.scopes as Scope[] };
+}
+
+const ids = z.array(z.string().uuid()).min(1).max(100);
+const FOLDERS = ["inbox", "sent", "drafts", "archive", "trash", "spam"] as const;
+
+type Tool = { name: string; description: string; scope: Scope; schema: z.ZodTypeAny; inputSchema: object; run: (db: any, c: KeyCtx, a: any) => Promise<unknown> };
+
+const strip = (html: string) =>
+  html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\n{3,}/g, "\n\n").trim();
+
+const idsSchema = { type: "object", properties: { ids: { type: "array", items: { type: "string", format: "uuid" }, minItems: 1, maxItems: 100 } }, required: ["ids"], additionalProperties: false };
+
+export const TOOLS: Tool[] = [
+  {
+    name: "list_addresses",
+    description: "List the user's email addresses (mailboxes) and aliases they can send from, with domain verification status.",
+    scope: "read",
+    schema: z.object({}).passthrough(),
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    run: async (db, c) => {
+      const { data: mbs } = await db.from("mailboxes").select("id,address,display_name,domains(name,status)").eq("owner_id", c.ownerId);
+      const { data: als } = await db.from("mailbox_aliases").select("id,address,mailbox_id").eq("owner_id", c.ownerId);
+      return {
+        addresses: (mbs ?? []).map((m: any) => ({ id: m.id, address: m.address, display_name: m.display_name, domain_status: m.domains?.status, can_send: ["verified", "partially_verified"].includes(m.domains?.status) })),
+        aliases: als ?? [],
+      };
+    },
+  },
+  {
+    name: "list_emails",
+    description: "List emails in a folder, newest first. Optionally filter by address, unread state, or a search term (matches subject, sender, and snippet).",
+    scope: "read",
+    schema: z.object({
+      folder: z.enum(FOLDERS).default("inbox"),
+      mailbox_id: z.string().uuid().optional(),
+      query: z.string().max(200).optional(),
+      unread_only: z.boolean().default(false),
+      limit: z.number().int().min(1).max(100).default(25),
+      before: z.string().datetime().optional(),
+    }),
+    inputSchema: {
+      type: "object",
+      properties: {
+        folder: { type: "string", enum: FOLDERS, default: "inbox" },
+        mailbox_id: { type: "string", format: "uuid", description: "Only emails for this address (see list_addresses)" },
+        query: { type: "string", maxLength: 200 },
+        unread_only: { type: "boolean", default: false },
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 25 },
+        before: { type: "string", format: "date-time", description: "Pagination: return emails created before this time" },
+      },
+      additionalProperties: false,
+    },
+    run: async (db, c, a) => {
+      let q = db
+        .from("emails")
+        .select("id,folder,mailbox_id,from_address,from_name,to_addresses,subject,snippet,read,starred,created_at")
+        .eq("owner_id", c.ownerId)
+        .eq("folder", a.folder)
+        .order("created_at", { ascending: false })
+        .limit(a.limit);
+      if (a.mailbox_id) q = q.eq("mailbox_id", a.mailbox_id);
+      if (a.unread_only) q = q.eq("read", false);
+      if (a.before) q = q.lt("created_at", a.before);
+      if (a.query) {
+        const s = a.query.replace(/[%,()]/g, " ");
+        q = q.or(`subject.ilike.%${s}%,from_address.ilike.%${s}%,snippet.ilike.%${s}%`);
+      }
+      const { data, error } = await q;
+      if (error) throw new Error(error.message);
+      return { emails: data ?? [] };
+    },
+  },
+  {
+    name: "get_email",
+    description: "Open one email: headers, plain-text body, and attachment list.",
+    scope: "read",
+    schema: z.object({ id: z.string().uuid() }),
+    inputSchema: { type: "object", properties: { id: { type: "string", format: "uuid" } }, required: ["id"], additionalProperties: false },
+    run: async (db, c, a) => {
+      const { data: e } = await db
+        .from("emails")
+        .select("id,folder,mailbox_id,from_address,from_name,to_addresses,cc_addresses,subject,text_body,html,read,starred,created_at,message_id,spam_reason")
+        .eq("owner_id", c.ownerId)
+        .eq("id", a.id)
+        .maybeSingle();
+      if (!e) throw new Error("Email not found");
+      const { data: atts } = await db.from("email_attachments").select("filename,content_type,size").eq("owner_id", c.ownerId).eq("email_id", e.id);
+      const { html, text_body, ...rest } = e;
+      return { ...rest, body: (text_body || (html ? strip(html) : "")).slice(0, 100000), attachments: atts ?? [] };
+    },
+  },
+  {
+    name: "send_email",
+    description: "Send an email from one of the user's addresses (or one of its aliases). To reply, pass reply_to_email_id; the reply threads with the original.",
+    scope: "send",
+    schema: z.object({
+      from_mailbox_id: z.string().uuid(),
+      alias_id: z.string().uuid().optional(),
+      to: z.array(z.string().email()).min(1).max(50),
+      cc: z.array(z.string().email()).max(50).default([]),
+      subject: z.string().max(998),
+      text: z.string().min(1).max(200000),
+      reply_to_email_id: z.string().uuid().optional(),
+    }),
+    inputSchema: {
+      type: "object",
+      properties: {
+        from_mailbox_id: { type: "string", format: "uuid", description: "Address id from list_addresses" },
+        alias_id: { type: "string", format: "uuid", description: "Optional alias of that address to send from" },
+        to: { type: "array", items: { type: "string", format: "email" }, minItems: 1, maxItems: 50 },
+        cc: { type: "array", items: { type: "string", format: "email" }, maxItems: 50 },
+        subject: { type: "string", maxLength: 998 },
+        text: { type: "string", description: "Plain-text body" },
+        reply_to_email_id: { type: "string", format: "uuid" },
+      },
+      required: ["from_mailbox_id", "to", "subject", "text"],
+      additionalProperties: false,
+    },
+    run: async (db, c, a) => {
+      let inReplyTo: string | undefined;
+      if (a.reply_to_email_id) {
+        const { data: orig } = await db.from("emails").select("message_id").eq("owner_id", c.ownerId).eq("id", a.reply_to_email_id).maybeSingle();
+        if (!orig) throw new Error("Original email not found");
+        inReplyTo = orig.message_id ?? undefined;
+      }
+      return sendAsOwner(db, c.ownerId, {
+        mailboxId: a.from_mailbox_id,
+        aliasId: a.alias_id,
+        to: a.to,
+        cc: a.cc,
+        subject: a.subject,
+        text: a.text,
+        inReplyTo,
+        attachments: [],
+      });
+    },
+  },
+  {
+    name: "move_emails",
+    description: "Move emails to inbox, archive, or trash.",
+    scope: "organize",
+    schema: z.object({ ids, folder: z.enum(["inbox", "archive", "trash"]) }),
+    inputSchema: { ...idsSchema, properties: { ...idsSchema.properties, folder: { type: "string", enum: ["inbox", "archive", "trash"] } }, required: ["ids", "folder"] },
+    run: async (db, c, a) => {
+      const { data, error } = await db.from("emails").update({ folder: a.folder }).eq("owner_id", c.ownerId).in("id", a.ids).neq("folder", "drafts").select("id");
+      if (error) throw new Error(error.message);
+      return { moved: data?.length ?? 0 };
+    },
+  },
+  {
+    name: "mark_read",
+    description: "Mark emails as read or unread.",
+    scope: "organize",
+    schema: z.object({ ids, read: z.boolean().default(true) }),
+    inputSchema: { ...idsSchema, properties: { ...idsSchema.properties, read: { type: "boolean", default: true } } },
+    run: async (db, c, a) => {
+      const { data, error } = await db.from("emails").update({ read: a.read }).eq("owner_id", c.ownerId).in("id", a.ids).select("id");
+      if (error) throw new Error(error.message);
+      return { updated: data?.length ?? 0 };
+    },
+  },
+  {
+    name: "report_spam",
+    description: "Move emails to Spam. By default also blocks their senders so future mail goes to Spam.",
+    scope: "organize",
+    schema: z.object({ ids, block_sender: z.boolean().default(true) }),
+    inputSchema: { ...idsSchema, properties: { ...idsSchema.properties, block_sender: { type: "boolean", default: true } } },
+    run: async (db, c, a) => {
+      const { data: rows } = await db.from("emails").update({ folder: "spam", spam_reason: "reported" }).eq("owner_id", c.ownerId).in("id", a.ids).select("from_address");
+      const patterns = [...new Set((rows ?? []).map((r: any) => String(r.from_address).toLowerCase()).filter(Boolean))] as string[];
+      if (a.block_sender && patterns.length) {
+        await db.from("sender_rules").delete().eq("owner_id", c.ownerId).in("pattern", patterns).eq("kind", "allow");
+        await db.from("sender_rules").upsert(patterns.map((p) => ({ owner_id: c.ownerId, pattern: p, kind: "block" })), { onConflict: "owner_id,pattern" });
+      }
+      return { moved: rows?.length ?? 0, blocked: a.block_sender ? patterns : [] };
+    },
+  },
+  {
+    name: "not_spam",
+    description: "Move emails from Spam back to the Inbox and trust their senders.",
+    scope: "organize",
+    schema: z.object({ ids }),
+    inputSchema: idsSchema,
+    run: async (db, c, a) => {
+      const { data: rows } = await db.from("emails").update({ folder: "inbox", spam_reason: null }).eq("owner_id", c.ownerId).in("id", a.ids).select("from_address");
+      const patterns = [...new Set((rows ?? []).map((r: any) => String(r.from_address).toLowerCase()).filter(Boolean))] as string[];
+      if (patterns.length) {
+        await db.from("sender_rules").delete().eq("owner_id", c.ownerId).in("pattern", patterns).eq("kind", "block");
+        await db.from("sender_rules").upsert(patterns.map((p) => ({ owner_id: c.ownerId, pattern: p, kind: "allow" })), { onConflict: "owner_id,pattern" });
+      }
+      return { moved: rows?.length ?? 0 };
+    },
+  },
+];
+
+type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: any };
+
+export async function handleRpc(db: any, c: KeyCtx, msg: Rpc) {
+  const ok = (result: unknown) => ({ jsonrpc: "2.0", id: msg.id ?? null, result });
+  const err = (code: number, message: string) => ({ jsonrpc: "2.0", id: msg.id ?? null, error: { code, message } });
+  switch (msg.method) {
+    case "initialize":
+      return ok({
+        protocolVersion: typeof msg.params?.protocolVersion === "string" ? msg.params.protocolVersion : "2025-06-18",
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "3bi-mail", title: "3ʙɪ Mail", version: "1.0.0" },
+        instructions: "Read, send, and organize email on the user's own domains. Call list_addresses first to get address ids for sending.",
+      });
+    case "ping":
+      return ok({});
+    case "tools/list":
+      return ok({ tools: TOOLS.filter((t) => c.scopes.includes(t.scope)).map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) });
+    case "tools/call": {
+      const tool = TOOLS.find((t) => t.name === msg.params?.name);
+      if (!tool) return err(-32602, `Unknown tool: ${msg.params?.name}`);
+      if (!c.scopes.includes(tool.scope)) return ok({ isError: true, content: [{ type: "text", text: `This key doesn't have the "${tool.scope}" permission.` }] });
+      const parsed = tool.schema.safeParse(msg.params?.arguments ?? {});
+      if (!parsed.success) return ok({ isError: true, content: [{ type: "text", text: `Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` }] });
+      try {
+        const result = await tool.run(db, c, parsed.data);
+        return ok({ content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result });
+      } catch (e) {
+        return ok({ isError: true, content: [{ type: "text", text: e instanceof Error ? e.message : "Tool failed" }] });
+      }
+    }
+    default:
+      return err(-32601, `Method not found: ${msg.method}`);
+  }
+}

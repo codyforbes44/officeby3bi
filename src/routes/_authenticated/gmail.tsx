@@ -266,7 +266,7 @@ function GmailReader({ id, onBack }: { id: string; onBack: () => void }) {
     if (data && data.state !== "ok") toast.error("Gmail needs to be reconnected.");
   }, [data]);
 
-  const msg = data?.state === "ok" ? data : null;
+  const msg = data && "subject" in data ? data : null;
   const plain = msg ? msg.text || (msg.html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
 
   return (

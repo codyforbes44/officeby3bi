@@ -23,12 +23,22 @@ import {
   ShieldAlert,
   ShieldCheck,
   BellOff,
+  Tags,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { aiAssist, emptySpam, notSpam, reportSpam, unsubscribe } from "@/lib/mail.functions";
+import {
+  aiAssist,
+  applyMailOrganization,
+  emptySpam,
+  notSpam,
+  planMailOrganization,
+  reportSpam,
+  unsubscribe,
+  type OrganizationSuggestion,
+} from "@/lib/mail.functions";
 import { AppShell, FOLDERS, useCompose, type FolderId } from "@/components/mail/AppShell";
 import { fmtSize } from "@/components/mail/ComposeDialog";
 import { Button } from "@/components/ui/button";
@@ -36,6 +46,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
   validateSearch: z.object({ id: z.string().optional(), mailbox: z.string().optional() }),
@@ -98,6 +110,8 @@ function MailPage() {
   const aliasMap = useAliasMap();
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [organizerOpen, setOrganizerOpen] = useState(false);
+  const [category, setCategory] = useState<string | null>(null);
 
   useEffect(() => setSelected(new Set()), [folder, mailbox]);
 
@@ -115,13 +129,32 @@ function MailPage() {
     },
   });
 
+  const { data: categoryData } = useQuery({
+    queryKey: ["mail-categories"],
+    queryFn: async () => {
+      const [{ data: categories, error: categoriesError }, { data: assignments, error: assignmentsError }] = await Promise.all([
+        supabase.from("mail_categories").select("id,name").order("name"),
+        supabase.from("email_category_assignments").select("email_id,category_id"),
+      ]);
+      if (categoriesError) throw categoriesError;
+      if (assignmentsError) throw assignmentsError;
+      return { categories: categories ?? [], assignments: assignments ?? [] };
+    },
+  });
+  const categoryEmailIds = useMemo(() => {
+    if (!category) return null;
+    const categoryId = categoryData?.categories.find((item) => item.name === category)?.id;
+    return new Set((categoryData?.assignments ?? []).filter((item) => item.category_id === categoryId).map((item) => item.email_id));
+  }, [category, categoryData]);
+
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return emails;
-    return emails.filter((e) =>
+    const categoryFiltered = categoryEmailIds ? emails.filter((e) => categoryEmailIds.has(e.id)) : emails;
+    if (!t) return categoryFiltered;
+    return categoryFiltered.filter((e) =>
       [e.subject, e.from_address, e.from_name, e.snippet, ...e.to_addresses].some((v) => v?.toLowerCase().includes(t)),
     );
-  }, [emails, q]);
+  }, [emails, q, categoryEmailIds]);
 
   const current = emails.find((e) => e.id === id) ?? null;
 
@@ -204,6 +237,9 @@ function MailPage() {
         <div className="border-b border-border p-3 sm:p-4">
           <div className="mb-3 flex items-center gap-2">
             <h1 className="mr-auto font-display text-xl font-semibold">{label}</h1>
+            <Button size="sm" variant="outline" className="h-11 gap-1.5 px-2 md:h-9" onClick={() => setOrganizerOpen(true)} disabled={!emails.length}>
+              <Sparkles className="h-4 w-4" /> <span className="hidden xl:inline">Organize with Muse</span><span className="xl:hidden">Organize</span>
+            </Button>
             {folder === "spam" && emails.length > 0 && (
               <Button size="sm" variant="outline" className="h-11 md:h-9" onClick={empty}>
                 <Trash2 className="mr-1 h-4 w-4" /> Empty spam
@@ -217,10 +253,23 @@ function MailPage() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input type="search" aria-label="Search mail" className="h-11 pl-9 md:h-9" placeholder="Search mail" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
+          {(categoryData?.categories.length ?? 0) > 0 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Filter by category">
+              <Button size="sm" variant={category === null ? "secondary" : "ghost"} className="h-8 shrink-0" onClick={() => setCategory(null)}>All</Button>
+              {categoryData?.categories.map((item) => (
+                <Button key={item.id} size="sm" variant={category === item.name ? "secondary" : "ghost"} className="h-8 shrink-0 gap-1" onClick={() => setCategory(item.name)}>
+                  <Tags className="h-3.5 w-3.5" /> {item.name}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
         {sel.length > 0 && (
           <div className="flex items-center gap-1 border-b border-border bg-muted px-3 py-1 text-sm" role="toolbar" aria-label="Selected messages">
             <span className="mr-auto">{sel.length} selected</span>
+            <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Organize selected with Muse" title="Organize with Muse" onClick={() => setOrganizerOpen(true)}>
+              <Sparkles className="h-4 w-4" />
+            </Button>
             <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Mark read" title="Mark read" onClick={() => update(sel, { read: true })}>
               <MailOpen className="h-4 w-4" />
             </Button>
@@ -335,7 +384,164 @@ function MailPage() {
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}
       </section>
+      <MuseOrganizer
+        open={organizerOpen}
+        onOpenChange={setOrganizerOpen}
+        folder={folder}
+        mailboxId={mailbox}
+        ids={sel.length ? sel : undefined}
+        count={sel.length || emails.length}
+        onApplied={() => {
+          setSelected(new Set());
+          setCategory(null);
+          qc.invalidateQueries({ queryKey: ["emails"] });
+          qc.invalidateQueries({ queryKey: ["unread"] });
+          qc.invalidateQueries({ queryKey: ["mail-categories"] });
+          closeEmail();
+        }}
+      />
     </>
+  );
+}
+
+function MuseOrganizer({
+  open,
+  onOpenChange,
+  folder,
+  mailboxId,
+  ids,
+  count,
+  onApplied,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  folder: FolderId;
+  mailboxId?: string;
+  ids?: string[];
+  count: number;
+  onApplied: () => void;
+}) {
+  const plan = useServerFn(planMailOrganization);
+  const apply = useServerFn(applyMailOrganization);
+  const [mode, setMode] = useState<"cleanup" | "categorize" | "both">("both");
+  const [instructions, setInstructions] = useState("");
+  const [suggestions, setSuggestions] = useState<OrganizationSuggestion[] | null>(null);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const canMove = folder !== "sent" && folder !== "drafts";
+
+  useEffect(() => {
+    if (!open) {
+      setSuggestions(null);
+      setChecked(new Set());
+    }
+  }, [open]);
+
+  async function createPlan() {
+    setBusy(true);
+    try {
+      const result = await plan({ data: { folder, mailboxId, ids, mode: canMove ? mode : "categorize", instructions } });
+      setSuggestions(result.suggestions);
+      setChecked(new Set(result.suggestions.map((item) => item.emailId)));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Muse couldn't organize this folder");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyPlan() {
+    const approved = (suggestions ?? []).filter((item) => checked.has(item.emailId));
+    if (!approved.length) return;
+    setBusy(true);
+    try {
+      const result = await apply({ data: { suggestions: approved } });
+      toast.success(`Muse organized ${approved.length} message${approved.length === 1 ? "" : "s"}`, {
+        description: `${result.moved} moved · ${result.categorized} categorized`,
+      });
+      onOpenChange(false);
+      onApplied();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't apply the organization plan");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-hidden p-0">
+        <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
+          <DialogTitle className="flex items-center gap-2 font-display"><Sparkles className="h-5 w-5 text-primary" /> Organize with Meta Muse</DialogTitle>
+          <DialogDescription>{suggestions ? "Review every suggestion before applying it." : `Analyze ${count} message${count === 1 ? "" : "s"} in ${folder}. Nothing changes without your approval.`}</DialogDescription>
+        </DialogHeader>
+        {suggestions ? (
+          <div className="min-h-0 overflow-y-auto px-5 py-4">
+            {suggestions.length === 0 ? (
+              <div className="py-10 text-center text-sm text-muted-foreground">Muse found nothing useful to change.</div>
+            ) : (
+              <ul className="space-y-2">
+                {suggestions.map((item) => (
+                  <li key={item.emailId} className="flex gap-3 rounded-md border border-border p-3">
+                    <Checkbox
+                      className="mt-0.5 h-5 w-5"
+                      checked={checked.has(item.emailId)}
+                      aria-label={`Include ${item.subject}`}
+                      onCheckedChange={(value) => {
+                        const next = new Set(checked);
+                        value ? next.add(item.emailId) : next.delete(item.emailId);
+                        setChecked(next);
+                      }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold">{item.subject}</div>
+                      <div className="truncate text-xs text-muted-foreground">{item.fromAddress}</div>
+                      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                        {item.folder && <span className="rounded bg-primary/15 px-2 py-1 text-primary">Move to {item.folder}</span>}
+                        {item.category && <span className="rounded bg-muted px-2 py-1">Category: {item.category}</span>}
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">{item.reason}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-5 px-5 py-4">
+            <div>
+              <div className="mb-2 text-sm font-medium">What should Muse do?</div>
+              <div className="grid grid-cols-3 gap-2">
+                {(["cleanup", "categorize", "both"] as const).map((option) => (
+                  <Button key={option} type="button" variant={mode === option ? "default" : "outline"} className="h-11 capitalize" disabled={!canMove && option !== "categorize"} onClick={() => setMode(option)}>
+                    {option === "both" ? "Both" : option}
+                  </Button>
+                ))}
+              </div>
+              {!canMove && <p className="mt-2 text-xs text-muted-foreground">Sent and Drafts can be categorized, but Muse never moves them.</p>}
+            </div>
+            <div>
+              <label htmlFor="muse-instructions" className="mb-2 block text-sm font-medium">Instructions <span className="font-normal text-muted-foreground">(optional)</span></label>
+              <Textarea id="muse-instructions" value={instructions} maxLength={1000} onChange={(event) => setInstructions(event.target.value)} placeholder="For example: Archive receipts older than 30 days and group client messages by purpose." className="min-h-28" />
+            </div>
+          </div>
+        )}
+        <DialogFooter className="gap-2 border-t border-border px-5 py-4">
+          {suggestions ? (
+            <>
+              <Button variant="outline" onClick={() => setSuggestions(null)} disabled={busy}>Back</Button>
+              <Button onClick={applyPlan} disabled={busy || checked.size === 0}>
+                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Apply {checked.size || ""} suggestion{checked.size === 1 ? "" : "s"}
+              </Button>
+            </>
+          ) : (
+            <Button onClick={createPlan} disabled={busy || count === 0}>
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review Muse's plan
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -13,7 +13,10 @@ export function NotifyButton({ className }: { className?: string }) {
   if (state === "unsupported") return null;
 
   const click = async () => {
-    if (state === "blocked") return toast("Notifications are blocked", { description: "Allow them for this site in your browser settings." });
+    if (state === "blocked") {
+      toast("Notifications are blocked", { description: "Allow them for this site in your browser settings." });
+      return;
+    }
     if (state === "on") {
       localStorage.setItem("3bi-notify", "off");
       toast("Email notifications off");

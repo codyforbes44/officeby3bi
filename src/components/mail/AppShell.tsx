@@ -1,7 +1,7 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, AtSign, FileText, Globe, Inbox, LogOut, Menu, PenSquare, Send, Trash2 } from "lucide-react";
+import { Archive, AtSign, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -91,6 +91,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [boxes]);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isGoogleUser, setIsGoogleUser] = useState(false);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      const providers = (data.user?.app_metadata?.["providers"] as string[] | undefined) ?? [];
+      setIsGoogleUser(providers.includes("google") || data.user?.app_metadata?.["provider"] === "google");
+    });
+  }, []);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => setMenuOpen(false), [pathname, activeMailbox]);
   const openCompose = (init?: ComposeInit) => {
@@ -167,7 +174,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
 
-      <div className="mt-6 border-t border-sidebar-border pt-4">
+      <div className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
+        {isGoogleUser && (
+          <Link to="/gmail" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+            <Mail className="h-4 w-4" aria-hidden /> Gmail
+          </Link>
+        )}
         <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
         </Link>

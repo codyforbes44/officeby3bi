@@ -1,0 +1,40 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+
+export const Route = createFileRoute("/oauth/gmail/return")({
+  head: () => ({
+    meta: [
+      { title: "Connecting Gmail — 3ʙɪ Mail" },
+      { name: "description", content: "Finishing your Gmail connection." },
+      { property: "og:title", content: "Connecting Gmail — 3ʙɪ Mail" },
+      { property: "og:description", content: "Finishing your Gmail connection." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: OAuthReturn,
+});
+
+function OAuthReturn() {
+  const [message, setMessage] = useState("Finishing connection…");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const notify = (type: "appUserConnectorOAuthComplete" | "appUserConnectorOAuthFailed", code?: string) => {
+      window.opener?.postMessage({ type, connectorId: "google_mail", code: code ?? null }, window.location.origin);
+      window.close();
+    };
+    if (params.get("success") !== "true") {
+      setMessage(params.get("error") ?? "Gmail connection didn't complete.");
+      notify("appUserConnectorOAuthFailed");
+      return;
+    }
+    const code = params.get("code");
+    if (!code) {
+      if (params.get("offline_access_allowed") === "false") return notify("appUserConnectorOAuthComplete");
+      setMessage("Connection finished without a code.");
+      notify("appUserConnectorOAuthFailed");
+      return;
+    }
+    notify("appUserConnectorOAuthComplete", code);
+  }, []);
+  return <p className="p-8 text-center text-sm text-muted-foreground">{message}</p>;
+}

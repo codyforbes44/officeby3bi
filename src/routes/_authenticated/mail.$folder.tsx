@@ -505,10 +505,11 @@ function EmailDetail({
     setBusy(mode === "insights" ? "sum" : "reply");
     try {
       const header = `From: ${email.from_name ? `${email.from_name} <${email.from_address}>` : email.from_address}\nSubject: ${email.subject}\nDate: ${new Date(email.created_at).toLocaleString()}\n\n`;
-      const { text } = await ai({ data: { mode, input: header + plain.slice(0, 30000) } });
+      const { text, provider } = await ai({ data: { mode, input: header + plain.slice(0, 30000) } });
       if (mode === "insights") {
         const [d = "", r = ""] = text.split("===REPLY===");
-        setInsights({ details: d.replace(/^\s*\**KEY DETAILS\**:?\s*/i, "").trim(), reply: r.trim() });
+        const by = provider === "muse" ? "\n\nWritten by Meta Muse" : "";
+        setInsights({ details: d.replace(/^\s*\**KEY DETAILS\**:?\s*/i, "").trim() + by, reply: r.trim() });
       } else
         compose({
           to: email.from_address,

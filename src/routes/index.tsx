@@ -1,4 +1,3 @@
-import logoIcon from "@/assets/logo-icon.png";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AtSign, Bell, Download, Globe, Inbox, Paperclip, Shield, Sparkles, Mail, Check } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -50,10 +49,6 @@ const FAQ = [
 ];
 
 function Home() {
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-  }, []);
 
   return (
     <div className="min-h-dvh bg-background text-foreground">

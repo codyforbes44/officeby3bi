@@ -5,14 +5,14 @@ export const SENDABLE = new Set(["verified", "partially_verified"]);
 
 export type SendInput = {
   mailboxId: string;
-  aliasId?: string;
+  aliasId?: string | undefined;
   to: string[];
   cc: string[];
   subject: string;
   text: string;
-  inReplyTo?: string;
-  draftId?: string;
-  attachments: { path: string; filename: string; contentType?: string | null; size: number }[];
+  inReplyTo?: string | undefined;
+  draftId?: string | undefined;
+  attachments: { path: string; filename: string; contentType?: string | null | undefined; size: number }[];
 };
 
 /**

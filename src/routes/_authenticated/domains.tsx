@@ -301,6 +301,7 @@ function DomainCard({ d }: { d: DomainRow }) {
         </form>
         {!verified && <p className="mt-2 text-xs text-muted-foreground">You can create addresses now; sending starts once the domain is verified.</p>}
       </div>
+      <AliasSection d={d} />
     </div>
   );
 }

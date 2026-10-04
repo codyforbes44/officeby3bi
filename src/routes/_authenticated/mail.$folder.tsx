@@ -331,7 +331,7 @@ function SenderHistory({ email }: { email: EmailRow }) {
       const { data, error } = await supabase
         .from("emails")
         .select("id,folder,subject,snippet,created_at,from_address,alias_id")
-        .or(`from_address.eq.${contact},to_addresses.cs.{${contact}}`)
+        .or(`from_address.eq."${contact}",to_addresses.cs.{"${contact}"}`)
         .neq("folder", "drafts")
         .order("created_at", { ascending: false })
         .limit(25);

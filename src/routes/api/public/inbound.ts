@@ -82,13 +82,14 @@ export const Route = createFileRoute("/api/public/inbound")({
           .in("address", recipients);
         const { data: aliased } = await supabaseAdmin
           .from("mailbox_aliases")
-          .select("mailboxes(id, owner_id, address)")
+          .select("id, mailboxes(id, owner_id, address)")
           .in("address", recipients);
-        const byId = new Map<string, { id: string; owner_id: string }>();
-        for (const mb of direct ?? []) byId.set(mb.id, mb);
+        const byId = new Map<string, { id: string; owner_id: string; alias_id?: string | null }>();
+        for (const mb of direct ?? []) byId.set(mb.id, { ...mb, alias_id: null });
         for (const a of aliased ?? []) {
           const mb = (a as any).mailboxes;
-          if (mb) byId.set(mb.id, mb);
+          // Delivered via an alias (only when the real address wasn't also a recipient).
+          if (mb && !byId.has(mb.id)) byId.set(mb.id, { ...mb, alias_id: (a as any).id });
         }
         const boxes = [...byId.values()];
 
@@ -132,6 +133,7 @@ export const Route = createFileRoute("/api/public/inbound")({
               text_body: text,
               snippet,
               message_id: d.message_id ?? d.email_id ?? null,
+              alias_id: mb.alias_id ?? null,
             })
             .select("id")
             .single();

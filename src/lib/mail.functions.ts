@@ -163,6 +163,7 @@ export const sendEmail = createServerFn({ method: "POST" })
         read: true,
         message_id: sent.id,
         in_reply_to: data.inReplyTo ?? null,
+        alias_id: data.aliasId ?? null,
       })
       .select("id")
       .single();

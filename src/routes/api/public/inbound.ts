@@ -48,7 +48,7 @@ export const Route = createFileRoute("/api/public/inbound")({
             const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
             await supabaseAdmin
               .from("emails")
-              .update({ delivery_status: STATUS[event.type] })
+              .update({ delivery_status: STATUS[event.type] ?? null })
               .eq("folder", "sent")
               .eq("message_id", emailId);
           }

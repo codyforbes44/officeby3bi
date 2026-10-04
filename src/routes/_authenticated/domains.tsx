@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Copy, Loader2, Plus, RefreshCw, Trash2, Clock, Star } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Copy, Loader2, Plus, RefreshCw, Trash2, Clock, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -61,6 +61,7 @@ function DomainsPage() {
     },
   });
   const current = domains.find((d) => d.id === selectedId) ?? domains[0];
+  const showDetail = !!selectedId && !!current;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -90,11 +91,11 @@ function DomainsPage() {
   );
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <aside className="flex w-72 shrink-0 flex-col overflow-y-auto border-r border-border p-4">
+    <div className="flex min-w-0 flex-1 overflow-hidden">
+      <aside className={`${showDetail ? "hidden md:flex" : "flex"} w-full flex-col overflow-y-auto border-r border-border p-4 pb-24 md:w-72 md:shrink-0 lg:pb-4`}>
         <h1 className="font-display text-xl font-semibold">Domains</h1>
         <p className="mb-4 text-xs text-muted-foreground">{domains.length} connected</p>
-        <Button variant={showAdd ? "secondary" : "default"} className="mb-4 justify-start gap-2" onClick={() => setShowAdd((v) => !v)}>
+        <Button variant={showAdd ? "secondary" : "default"} className="mb-4 h-11 justify-start gap-2 md:h-9" onClick={() => setShowAdd((v) => !v)}>
           <Plus className="h-4 w-4" /> Add another domain
         </Button>
         {(showAdd || (!isLoading && domains.length === 0)) && <div className="mb-4">{addForm}</div>}
@@ -106,7 +107,8 @@ function DomainsPage() {
               <button
                 key={d.id}
                 onClick={() => navigate({ search: { d: d.id } })}
-                className={`w-full rounded-lg px-3 py-2 text-left hover:bg-accent ${current?.id === d.id ? "bg-accent" : ""}`}
+                aria-current={current?.id === d.id ? "true" : undefined}
+                className={`min-h-11 w-full rounded-lg px-3 py-2 text-left hover:bg-accent ${current?.id === d.id ? "md:bg-accent" : ""}`}
               >
                 <div className="truncate text-sm font-semibold">{d.name}</div>
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
@@ -118,7 +120,12 @@ function DomainsPage() {
           })}
         </div>
       </aside>
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className={`${showDetail ? "block" : "hidden md:block"} min-w-0 flex-1 overflow-y-auto p-3 pb-24 sm:p-6 lg:p-8`}>
+        {showDetail && (
+          <Button variant="ghost" className="mb-2 h-11 gap-1 px-2 md:hidden" onClick={() => navigate({ search: {} })}>
+            <ArrowLeft className="h-4 w-4" /> All domains
+          </Button>
+        )}
         {current ? (
           <DomainCard key={current.id} d={current} />
         ) : (
@@ -197,8 +204,8 @@ function DomainCard({ d }: { d: DomainRow }) {
 
   return (
     <div className="rounded-xl border border-border bg-card">
-      <div className="flex items-center gap-3 border-b border-border p-5">
-        <h2 className="font-display text-lg font-semibold">{d.name}</h2>
+      <div className="flex flex-wrap items-center gap-3 border-b border-border p-4 sm:p-5">
+        <h2 className="min-w-0 break-all font-display text-lg font-semibold">{d.name}</h2>
         <Badge variant={verified ? "default" : d.status.includes("failed") ? "destructive" : "secondary"}>{statusLabel(d.status)}</Badge>
         <div className="ml-auto flex gap-2">
           <Button size="sm" variant="secondary" onClick={check} disabled={checking}>

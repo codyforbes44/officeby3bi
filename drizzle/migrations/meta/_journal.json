@@ -29,6 +29,13 @@
       "when": 1791128441500,
       "tag": "0003_app_user_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791128893407,
+      "tag": "0004_email_attachments",
+      "breakpoints": true
     }
   ]
 }

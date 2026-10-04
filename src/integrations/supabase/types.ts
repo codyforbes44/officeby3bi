@@ -71,6 +71,47 @@ export type Database = {
         }
         Relationships: []
       }
+      email_attachments: {
+        Row: {
+          content_type: string | null
+          created_at: string
+          email_id: string
+          filename: string
+          id: string
+          owner_id: string
+          size: number
+          storage_path: string
+        }
+        Insert: {
+          content_type?: string | null
+          created_at?: string
+          email_id: string
+          filename: string
+          id?: string
+          owner_id: string
+          size?: number
+          storage_path: string
+        }
+        Update: {
+          content_type?: string | null
+          created_at?: string
+          email_id?: string
+          filename?: string
+          id?: string
+          owner_id?: string
+          size?: number
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_attachments_email_id_fkey"
+            columns: ["email_id"]
+            isOneToOne: false
+            referencedRelation: "emails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emails: {
         Row: {
           cc_addresses: string[]

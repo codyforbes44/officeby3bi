@@ -535,7 +535,7 @@ function MuseOrganizer({
               </Button>
             </>
           ) : (
-            <Button onClick={createPlan} disabled={busy || count === 0}>
+            <Button onClick={() => void createPlan()} disabled={busy || count === 0}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review Muse's plan
             </Button>
           )}

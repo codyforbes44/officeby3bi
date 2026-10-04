@@ -426,7 +426,7 @@ function GmailMuseOrganizer({
               </Button>
             </>
           ) : (
-            <Button onClick={createPlan} disabled={busy || messages.length === 0}>
+            <Button onClick={() => void createPlan()} disabled={busy || messages.length === 0}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review Muse's plan
             </Button>
           )}

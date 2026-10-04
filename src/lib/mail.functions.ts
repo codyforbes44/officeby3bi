@@ -101,85 +101,8 @@ export const sendEmail = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: mb } = await supabase
-      .from("mailboxes")
-      .select("id,address,display_name,domains(status)")
-      .eq("id", data.mailboxId)
-      .single();
-    if (!mb) throw new Error("Choose an address to send from.");
-    if (!SENDABLE.has((mb as any).domains?.status)) throw new Error("This domain isn't verified yet.");
-    let fromAddress = mb.address;
-    if (data.aliasId) {
-      const { data: al } = await supabase
-        .from("mailbox_aliases")
-        .select("address,mailbox_id,domains(status)")
-        .eq("id", data.aliasId)
-        .single();
-      if (!al || al.mailbox_id !== mb.id) throw new Error("That alias doesn't belong to this address.");
-      if (!SENDABLE.has((al as any).domains?.status)) throw new Error("The alias's domain isn't verified yet.");
-      fromAddress = al.address;
-    }
-    const from = mb.display_name ? `${mb.display_name} <${fromAddress}>` : fromAddress;
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-    const html = `<div style="font-family:sans-serif;white-space:pre-wrap">${esc(data.text)}</div>`;
-    const total = data.attachments.reduce((n, a) => n + a.size, 0);
-    if (total > 10 * 1024 * 1024) throw new Error("Attachments can be 10 MB in total at most.");
-    const files: { filename: string; content: string; content_type?: string }[] = [];
-    for (const a of data.attachments) {
-      if (!a.path.startsWith(`${userId}/`)) throw new Error("Attachment not found.");
-      const { data: blob, error } = await supabase.storage.from("attachments").download(a.path);
-      if (error || !blob) throw new Error(`Couldn't read attachment ${a.filename}.`);
-      const buf = Buffer.from(await blob.arrayBuffer());
-      files.push({ filename: a.filename, content: buf.toString("base64"), ...(a.contentType ? { content_type: a.contentType } : {}) });
-    }
-    const sent = await resendFetch<{ id: string }>("/emails", {
-      method: "POST",
-      body: JSON.stringify({
-        from,
-        to: data.to,
-        cc: data.cc.length ? data.cc : undefined,
-        subject: data.subject || "(no subject)",
-        text: data.text,
-        html,
-        headers: data.inReplyTo ? { "In-Reply-To": data.inReplyTo, References: data.inReplyTo } : undefined,
-        attachments: files.length ? files : undefined,
-      }),
-    });
-    const { data: row } = await supabase
-      .from("emails")
-      .insert({
-        owner_id: userId,
-        mailbox_id: mb.id,
-        folder: "sent",
-        from_address: fromAddress,
-        from_name: mb.display_name,
-        to_addresses: data.to,
-        cc_addresses: data.cc,
-        subject: data.subject || "(no subject)",
-        text_body: data.text,
-        html,
-        snippet: data.text.slice(0, 160),
-        read: true,
-        message_id: sent.id,
-        in_reply_to: data.inReplyTo ?? null,
-        alias_id: data.aliasId ?? null,
-      })
-      .select("id")
-      .single();
-    if (row && data.attachments.length) {
-      await supabase.from("email_attachments").insert(
-        data.attachments.map((a) => ({
-          email_id: row.id,
-          owner_id: userId,
-          filename: a.filename,
-          content_type: a.contentType ?? null,
-          size: a.size,
-          storage_path: a.path,
-        })),
-      );
-    }
-    if (data.draftId) await supabase.from("emails").delete().eq("id", data.draftId);
+    const { sendAsOwner } = await import("./send.server");
+    await sendAsOwner(context.supabase, context.userId, data);
     return { ok: true };
   });
 
@@ -196,60 +119,21 @@ export const aiAssist = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ mode: z.enum(["summarize", "reply", "draft", "insights"]), input: z.string().min(1).max(40000) }).parse(d),
   )
-  .handler(async ({ data }) => {
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("AI is not configured");
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
-      method: "POST",
-      headers: {
-        "Lovable-API-Key": key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        "X-Lovable-AIG-SDK": "fetch",
-      },
-      body: JSON.stringify({
-        model: "openai/gpt-6-astra",
-        input: `${AI_PROMPTS[data.mode]}\n\n${data.input}`,
-        reasoning: { effort: "low" },
-        store: false,
-        stream: true,
-      }),
-    });
-    if (res.status === 429) throw new Error("AI is busy right now. Try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits are used up. Add credits to keep using AI.");
-    if (res.status === 403) throw new Error("AI isn't available for this workspace right now.");
-    if (!res.ok || !res.body) {
-      console.error("AI error", res.status, await res.text());
-      throw new Error("AI request failed");
-    }
-    // Consume the SSE stream server-side and return the final text.
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = "";
-    let text = "";
-    let failed: string | null = null;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim();
-        buf = buf.slice(i + 1);
-        if (!line.startsWith("data:")) continue;
-        const payload = line.slice(5).trim();
-        if (!payload || payload === "[DONE]") continue;
-        try {
-          const ev = JSON.parse(payload);
-          if (ev.type === "response.output_text.delta") text += ev.delta ?? "";
-          else if (ev.type === "response.failed" || ev.type === "error")
-            failed = ev.response?.error?.message ?? ev.message ?? "AI request failed";
-        } catch {}
-      }
-    }
-    if (failed) throw new Error(failed);
-    if (!text.trim()) throw new Error("The AI didn't return an answer for this email.");
-    return { text: text.trim() };
+  .handler(async ({ data, context }) => {
+    const { runAi } = await import("./ai.server");
+    const { data: prof } = await context.supabase.from("profiles").select("ai_provider").eq("id", context.userId).maybeSingle();
+    const provider = prof?.ai_provider === "muse" ? "muse" : "lovable";
+    const text = await runAi(provider, `${AI_PROMPTS[data.mode]}\n\n${data.input}`);
+    return { text, provider };
+  });
+
+export const setAiProvider = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ provider: z.enum(["lovable", "muse"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("profiles").update({ ai_provider: data.provider }).eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 // ---------- Spam & unsubscribe ----------

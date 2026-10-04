@@ -20,7 +20,13 @@ export type ComposeInit = {
   draftId?: string | undefined;
   mailboxId?: string | null | undefined;
   matchAddresses?: string[] | undefined;
+  attachments?: ComposeAttachment[] | undefined;
 };
+
+export type ComposeAttachment = { path: string; filename: string; contentType: string | null; size: number };
+
+const MAX_TOTAL = 10 * 1024 * 1024;
+export const fmtSize = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 
 const splitAddrs = (s: string) =>
   s
@@ -40,6 +46,32 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const [aliasPick, setAliasPick] = useState<string | null>(null); // null = auto, "" = main address
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState<"send" | "ai" | "draft" | null>(null);
+  const [files, setFiles] = useState<ComposeAttachment[]>(init.attachments ?? []);
+  const [uploading, setUploading] = useState(0);
+
+  async function addFiles(list: FileList | null) {
+    if (!list?.length) return;
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    let total = files.reduce((n, f) => n + f.size, 0);
+    for (const file of Array.from(list)) {
+      if (total + file.size > MAX_TOTAL) {
+        toast.error(`${file.name} is too big — attachments can be 10 MB in total.`);
+        continue;
+      }
+      total += file.size;
+      const safe = file.name.replace(/[\\/]/g, "_").slice(0, 200);
+      const path = `${u.user.id}/outgoing/${crypto.randomUUID()}-${safe}`;
+      setUploading((n) => n + 1);
+      const { error } = await supabase.storage.from("attachments").upload(path, file, { contentType: file.type || undefined });
+      setUploading((n) => n - 1);
+      if (error) {
+        toast.error(`Couldn't attach ${file.name}: ${error.message}`);
+        continue;
+      }
+      setFiles((f) => [...f, { path, filename: safe, contentType: file.type || null, size: file.size }]);
+    }
+  }
 
   const { data: boxes = [] } = useMailboxes();
   const { data: profile } = useProfile();

@@ -114,6 +114,7 @@ export type Database = {
       }
       emails: {
         Row: {
+          alias_id: string | null
           cc_addresses: string[]
           created_at: string
           delivery_status: string | null
@@ -134,6 +135,7 @@ export type Database = {
           to_addresses: string[]
         }
         Insert: {
+          alias_id?: string | null
           cc_addresses?: string[]
           created_at?: string
           delivery_status?: string | null
@@ -154,6 +156,7 @@ export type Database = {
           to_addresses?: string[]
         }
         Update: {
+          alias_id?: string | null
           cc_addresses?: string[]
           created_at?: string
           delivery_status?: string | null
@@ -174,6 +177,13 @@ export type Database = {
           to_addresses?: string[]
         }
         Relationships: [
+          {
+            foreignKeyName: "emails_alias_id_fkey"
+            columns: ["alias_id"]
+            isOneToOne: false
+            referencedRelation: "mailbox_aliases"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "emails_mailbox_id_fkey"
             columns: ["mailbox_id"]

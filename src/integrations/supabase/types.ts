@@ -148,6 +148,42 @@ export type Database = {
           },
         ]
       }
+      email_category_assignments: {
+        Row: {
+          category_id: string
+          created_at: string
+          email_id: string
+          owner_id: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          email_id: string
+          owner_id: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          email_id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_category_assignments_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "mail_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_category_assignments_email_id_fkey"
+            columns: ["email_id"]
+            isOneToOne: false
+            referencedRelation: "emails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emails: {
         Row: {
           alias_id: string | null
@@ -243,6 +279,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mail_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
       }
       mailbox_aliases: {
         Row: {
@@ -395,6 +452,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_mail_organization: {
+        Args: { _categories: Json; _moves: Json }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

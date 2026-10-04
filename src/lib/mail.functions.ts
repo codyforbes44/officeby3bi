@@ -136,6 +136,124 @@ export const setAiProvider = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+// ---------- Muse mailbox organizer ----------
+
+const organizationFolder = z.enum(["inbox", "archive", "spam", "trash"]);
+const organizationSuggestion = z.object({
+  emailId: z.string().uuid(),
+  folder: organizationFolder.nullable().default(null),
+  category: z.string().trim().min(1).max(40).nullable().default(null),
+  reason: z.string().trim().min(1).max(240),
+});
+
+export type OrganizationSuggestion = z.infer<typeof organizationSuggestion> & {
+  subject: string;
+  fromAddress: string;
+  currentFolder: string;
+};
+
+function extractJsonArray(text: string) {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1];
+  const source = fenced ?? text.slice(text.indexOf("["), text.lastIndexOf("]") + 1);
+  if (!source) throw new Error("Meta Muse returned an unreadable organization plan. Try again.");
+  try {
+    return JSON.parse(source);
+  } catch {
+    throw new Error("Meta Muse returned an unreadable organization plan. Try again.");
+  }
+}
+
+export const planMailOrganization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      folder: z.enum(["inbox", "sent", "drafts", "archive", "spam", "trash"]),
+      mailboxId: z.string().uuid().optional(),
+      ids: z.array(z.string().uuid()).min(1).max(200).optional(),
+      mode: z.enum(["cleanup", "categorize", "both"]),
+      instructions: z.string().trim().max(1000).default(""),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    let query = context.supabase
+      .from("emails")
+      .select("id,folder,from_address,from_name,to_addresses,subject,snippet,created_at,read")
+      .eq("folder", data.folder)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (data.mailboxId) query = query.eq("mailbox_id", data.mailboxId);
+    if (data.ids) query = query.in("id", data.ids);
+    const { data: rows, error } = await query;
+    if (error) throw new Error(error.message);
+    if (!rows?.length) throw new Error("There are no messages to organize here.");
+
+    const allowMoves = data.mode !== "categorize" && data.folder !== "sent" && data.folder !== "drafts";
+    const allowCategories = data.mode !== "cleanup";
+    const messages = rows.map((row) => ({
+      id: row.id,
+      folder: row.folder,
+      from: row.from_name ? `${row.from_name} <${row.from_address}>` : row.from_address,
+      to: row.to_addresses,
+      subject: row.subject,
+      date: row.created_at,
+      read: row.read,
+      snippet: (row.snippet ?? "").slice(0, 500),
+    }));
+    const prompt = `You organize an email mailbox. Return ONLY a JSON array. Each item must be {"emailId":"uuid","folder":"inbox|archive|spam|trash" or null,"category":"short reusable category" or null,"reason":"brief reason"}.
+
+Rules:
+- Include only messages where a useful change is warranted. Never invent IDs.
+- Folder moves allowed: ${allowMoves ? "yes" : "no; folder must be null"}.
+- Categories allowed: ${allowCategories ? "yes; use a small consistent set such as Work, Receipts, Newsletters, Personal, Travel" : "no; category must be null"}.
+- Do not move legitimate mail to Trash unless the user's instruction clearly requests it.
+- Use Spam only for clearly unwanted or deceptive mail.
+- Do not suggest the current folder as a destination.
+${data.instructions ? `- User instructions: ${data.instructions}` : ""}
+
+Messages:
+${JSON.stringify(messages)}`;
+    const { runAi } = await import("./ai.server");
+    const raw = await runAi("muse", prompt);
+    const parsed = z.array(organizationSuggestion).max(200).safeParse(extractJsonArray(raw));
+    if (!parsed.success) throw new Error("Meta Muse returned an invalid organization plan. Try again.");
+    const byId = new Map(rows.map((row) => [row.id, row] as const));
+    const suggestions: OrganizationSuggestion[] = [];
+    for (const item of parsed.data) {
+      const row = byId.get(item.emailId);
+      if (!row) continue;
+      const folder = allowMoves && item.folder !== row.folder ? item.folder : null;
+      const category = allowCategories ? item.category : null;
+      if (!folder && !category) continue;
+      suggestions.push({
+        ...item,
+        folder,
+        category,
+        subject: row.subject || "(no subject)",
+        fromAddress: row.from_address,
+        currentFolder: row.folder,
+      });
+    }
+    return { suggestions };
+  });
+
+export const applyMailOrganization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ suggestions: z.array(organizationSuggestion).min(1).max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const moves = data.suggestions
+      .filter((item) => item.folder)
+      .map((item) => ({ email_id: item.emailId, folder: item.folder }));
+    const categories = data.suggestions
+      .filter((item) => item.category)
+      .map((item) => ({ email_id: item.emailId, category: item.category }));
+    const { data: result, error } = await context.supabase.rpc("apply_mail_organization", {
+      _moves: moves,
+      _categories: categories,
+    });
+    if (error) throw new Error(error.message);
+    return result as { moved: number; categorized: number };
+  });
+
 // ---------- Spam & unsubscribe ----------
 
 function senderPattern(address: string) {

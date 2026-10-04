@@ -57,6 +57,13 @@
       "when": 1791136223089,
       "tag": "0007_api_keys_and_ai_provider",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791137825756,
+      "tag": "0008_add_mail_categories_and_organizer",
+      "breakpoints": true
     }
   ]
 }

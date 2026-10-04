@@ -56,24 +56,7 @@ function Home() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
-            <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
-            <span><span className="text-primary">3ʙɪ</span> Mail</span>
-          </Link>
-          <nav className="ml-auto flex items-center gap-1 sm:gap-2">
-            {signedIn ? (
-              <Button asChild><Link to="/mail/$folder" params={{ folder: "inbox" }}>Open inbox</Link></Button>
-            ) : (
-              <>
-                <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>
-                <Button asChild><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main>
         <section className="relative overflow-hidden">

@@ -138,8 +138,9 @@ function MailPage() {
     setSelected(new Set());
   }
 
-  function open(e: EmailRow) {
+  async function open(e: EmailRow) {
     if (e.folder === "drafts") {
+      const attachments = await loadAttachments(e.id);
       compose({
         to: e.to_addresses.join(", "),
         cc: e.cc_addresses.join(", "),
@@ -147,6 +148,7 @@ function MailPage() {
         body: e.text_body ?? "",
         draftId: e.id,
         mailboxId: e.mailbox_id,
+        attachments: attachments.map((a) => ({ path: a.storage_path, filename: a.filename, contentType: a.content_type, size: a.size })),
       });
       return;
     }
@@ -279,6 +281,17 @@ function MailPage() {
   );
 }
 
+type AttachmentRow = { id: string; filename: string; content_type: string | null; size: number; storage_path: string };
+async function loadAttachments(emailId: string): Promise<AttachmentRow[]> {
+  const { data, error } = await supabase
+    .from("email_attachments")
+    .select("id,filename,content_type,size,storage_path")
+    .eq("email_id", emailId)
+    .order("created_at");
+  if (error) throw error;
+  return data ?? [];
+}
+
 function EmailDetail({
   email,
   onBack,
@@ -294,6 +307,12 @@ function EmailDetail({
   const ai = useServerFn(aiAssist);
   const [insights, setInsights] = useState<{ details: string; reply: string } | null>(null);
   const [busy, setBusy] = useState<"sum" | "reply" | null>(null);
+  const { data: attachments = [] } = useQuery({ queryKey: ["attachments", email.id], queryFn: () => loadAttachments(email.id) });
+  async function download(a: AttachmentRow) {
+    const { data, error } = await supabase.storage.from("attachments").createSignedUrl(a.storage_path, 60, { download: a.filename });
+    if (error || !data) return void toast.error("Couldn't open that attachment.");
+    window.open(data.signedUrl, "_blank", "noopener");
+  }
   const plain = email.text_body || (email.html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const quoted = `\n\nOn ${new Date(email.created_at).toLocaleString()}, ${email.from_address} wrote:\n${plain
     .split("\n")

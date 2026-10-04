@@ -3,11 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Archive,
+  ArrowLeft,
   Forward,
   Inbox as InboxIcon,
   Loader2,
   MailOpen,
   Mail,
+  MoreVertical,
   Reply,
   Search,
   Sparkles,
@@ -23,6 +25,8 @@ import { AppShell, FOLDERS, useCompose, type FolderId } from "@/components/mail/
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
   validateSearch: z.object({ id: z.string().optional(), mailbox: z.string().optional() }),
@@ -153,27 +157,32 @@ function MailPage() {
   const sel = [...selected];
   const label = FOLDERS.find((f) => f.id === folder)!.label;
 
+  const closeEmail = () => navigate({ to: "/mail/$folder", params: { folder }, search: mailbox ? { mailbox } : {} });
+
   return (
     <>
-      <section className="flex w-[400px] shrink-0 flex-col border-r border-border">
-        <div className="border-b border-border p-4">
+      <section
+        aria-label={`${label} messages`}
+        className={`${current ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
+      >
+        <div className="border-b border-border p-3 sm:p-4">
           <h1 className="mb-3 font-display text-xl font-semibold">{label}</h1>
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search mail" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type="search" aria-label="Search mail" className="h-11 pl-9 md:h-9" placeholder="Search mail" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {sel.length > 0 && (
-          <div className="flex items-center gap-1 border-b border-border bg-muted px-3 py-2 text-sm">
+          <div className="flex items-center gap-1 border-b border-border bg-muted px-3 py-1 text-sm" role="toolbar" aria-label="Selected messages">
             <span className="mr-auto">{sel.length} selected</span>
-            <Button size="icon" variant="ghost" title="Mark read" onClick={() => update(sel, { read: true })}>
+            <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Mark read" title="Mark read" onClick={() => update(sel, { read: true })}>
               <MailOpen className="h-4 w-4" />
             </Button>
-            <Button size="icon" variant="ghost" title="Mark unread" onClick={() => update(sel, { read: false })}>
+            <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Mark unread" title="Mark unread" onClick={() => update(sel, { read: false })}>
               <Mail className="h-4 w-4" />
             </Button>
             {folder !== "archive" && (
-              <Button size="icon" variant="ghost" title="Archive" onClick={() => move(sel, "archive")}>
+              <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Archive" title="Archive" onClick={() => move(sel, "archive")}>
                 <Archive className="h-4 w-4" />
               </Button>
             )}
@@ -181,6 +190,8 @@ function MailPage() {
               <Button
                 size="icon"
                 variant="ghost"
+                className="h-11 w-11 md:h-9 md:w-9"
+                aria-label="Delete forever"
                 title="Delete forever"
                 onClick={() => {
                   destroy(sel);
@@ -190,33 +201,36 @@ function MailPage() {
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             ) : (
-              <Button size="icon" variant="ghost" title="Trash" onClick={() => move(sel, "trash")}>
+              <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Move to trash" title="Trash" onClick={() => move(sel, "trash")}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             )}
           </div>
         )}
-        <div className="flex-1 overflow-y-auto">
+        <ul className="flex-1 overflow-y-auto overscroll-contain pb-24 lg:pb-0">
           {isLoading ? (
-            <div className="flex justify-center p-8">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
+            Array.from({ length: 8 }).map((_, i) => (
+              <li key={i} className="space-y-2 border-b border-border px-4 py-4" aria-hidden>
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-3 w-3/4" />
+                <Skeleton className="h-3 w-full" />
+              </li>
+            ))
           ) : filtered.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              <InboxIcon className="mx-auto mb-3 h-8 w-8 opacity-50" />
-              Nothing in {label.toLowerCase()}.
-            </div>
+            <li className="p-10 text-center text-sm text-muted-foreground">
+              <InboxIcon className="mx-auto mb-3 h-8 w-8 opacity-50" aria-hidden />
+              {q ? "No messages match your search." : `No mail in ${label}.`}
+            </li>
           ) : (
             filtered.map((e) => (
-              <div
+              <li
                 key={e.id}
-                onClick={() => open(e)}
-                className={`flex cursor-pointer gap-3 border-b border-border px-4 py-3 hover:bg-accent ${
-                  e.id === id ? "bg-accent" : ""
-                }`}
+                className={`flex gap-3 border-b border-border px-3 py-3 hover:bg-accent sm:px-4 ${e.id === id ? "bg-accent" : ""}`}
               >
-                <div onClick={(ev) => ev.stopPropagation()} className="pt-1">
+                <div className="-m-2 flex items-start p-2 pt-3">
                   <Checkbox
+                    aria-label={`Select ${e.subject || "message"}`}
+                    className="h-5 w-5"
                     checked={selected.has(e.id)}
                     onCheckedChange={(c) => {
                       const n = new Set(selected);
@@ -225,9 +239,9 @@ function MailPage() {
                     }}
                   />
                 </div>
-                <div className="min-w-0 flex-1">
+                <button type="button" onClick={() => open(e)} className="min-w-0 flex-1 text-left focus-visible:outline-none" aria-current={e.id === id ? "true" : undefined}>
                   <div className="flex items-baseline gap-2">
-                    {!e.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                    {!e.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
                     <span className={`truncate text-sm ${e.read ? "text-muted-foreground" : "font-semibold"}`}>
                       {folder === "sent" || folder === "drafts"
                         ? `To: ${e.to_addresses.join(", ") || "—"}`
@@ -236,7 +250,7 @@ function MailPage() {
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">{fmtDate(e.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className={`truncate text-sm ${e.read ? "" : "font-semibold"}`}>{e.subject}</div>
+                    <div className={`truncate text-sm ${e.read ? "" : "font-semibold"}`}>{e.subject || "(no subject)"}</div>
                     {e.folder === "sent" && e.delivery_status && (
                       <span
                         className={`ml-auto shrink-0 rounded px-1.5 text-[10px] font-semibold uppercase ${
@@ -248,15 +262,15 @@ function MailPage() {
                     )}
                   </div>
                   <div className="truncate text-xs text-muted-foreground">{e.snippet}</div>
-                </div>
-              </div>
+                </button>
+              </li>
             ))
           )}
-        </div>
+        </ul>
       </section>
-      <section className="min-w-0 flex-1">
+      <section aria-label="Message" className={`${current ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {current ? (
-          <EmailDetail key={current.id} email={current} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} />
+          <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}
@@ -267,10 +281,12 @@ function MailPage() {
 
 function EmailDetail({
   email,
+  onBack,
   onMove,
   onDelete,
 }: {
   email: EmailRow;
+  onBack: () => void;
   onMove: (f: FolderId) => void;
   onDelete: () => void;
 }) {
@@ -321,21 +337,29 @@ function EmailDetail({
     }
   }
 
+  const ib = "h-11 w-11 md:h-9 md:w-9";
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-1 border-b border-border px-6 py-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            compose({ to: email.from_address, subject: reSubject, body: quoted, inReplyTo: email.message_id ?? undefined, mailboxId: email.mailbox_id, matchAddresses: [...email.to_addresses, ...email.cc_addresses] })
-          }
-        >
-          <Reply className="mr-1 h-4 w-4" /> Reply
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center gap-1 border-b border-border px-2 py-1 md:px-4 md:py-2" role="toolbar" aria-label="Message actions">
+        <Button variant="ghost" size="icon" className={`${ib} md:hidden`} aria-label="Back to list" onClick={onBack}>
+          <ArrowLeft className="h-5 w-5" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
+          className="h-11 px-2 md:h-9"
+          aria-label="Reply"
+          onClick={() =>
+            compose({ to: email.from_address, subject: reSubject, body: quoted, inReplyTo: email.message_id ?? undefined, mailboxId: email.mailbox_id, matchAddresses: [...email.to_addresses, ...email.cc_addresses] })
+          }
+        >
+          <Reply className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Reply</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-11 px-2 md:h-9"
+          aria-label="Forward"
           onClick={() =>
             compose({
               subject: email.subject.startsWith("Fwd:") ? email.subject : `Fwd: ${email.subject}`,
@@ -344,42 +368,55 @@ function EmailDetail({
             })
           }
         >
-          <Forward className="mr-1 h-4 w-4" /> Forward
+          <Forward className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Forward</span>
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => run("insights")} disabled={busy !== null}>
-          {busy === "sum" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Summarize & suggest reply
+        <Button variant="ghost" size="sm" className="h-11 px-2 md:h-9" aria-label="Summarize and suggest reply" onClick={() => run("insights")} disabled={busy !== null}>
+          {busy === "sum" ? <Loader2 className="h-4 w-4 animate-spin sm:mr-1" /> : <Sparkles className="h-4 w-4 sm:mr-1" />}
+          <span className="hidden sm:inline">Summarize</span>
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => run("reply")} disabled={busy !== null}>
+        <Button variant="ghost" size="sm" className="hidden h-9 px-2 xl:inline-flex" onClick={() => run("reply")} disabled={busy !== null}>
           {busy === "reply" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Smart reply
         </Button>
         <div className="ml-auto flex gap-1">
           {email.folder === "trash" || email.folder === "archive" ? (
-            <Button variant="ghost" size="icon" title="Move to inbox" onClick={() => onMove("inbox")}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Move to inbox" title="Move to inbox" onClick={() => onMove("inbox")}>
               <Undo2 className="h-4 w-4" />
             </Button>
           ) : (
-            <Button variant="ghost" size="icon" title="Archive" onClick={() => onMove("archive")}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Archive" title="Archive" onClick={() => onMove("archive")}>
               <Archive className="h-4 w-4" />
             </Button>
           )}
           {email.folder === "trash" ? (
-            <Button variant="ghost" size="icon" title="Delete forever" onClick={onDelete}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Delete forever" title="Delete forever" onClick={onDelete}>
               <Trash2 className="h-4 w-4 text-destructive" />
             </Button>
           ) : (
-            <Button variant="ghost" size="icon" title="Trash" onClick={() => onMove("trash")}>
+            <Button variant="ghost" size="icon" className={ib} aria-label="Move to trash" title="Trash" onClick={() => onMove("trash")}>
               <Trash2 className="h-4 w-4" />
             </Button>
           )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className={`${ib} xl:hidden`} aria-label="More actions">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => run("reply")} disabled={busy !== null}>
+                <Sparkles className="mr-2 h-4 w-4" /> Smart reply
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto px-8 py-6">
-        <h2 className="font-display text-2xl font-semibold">{email.subject}</h2>
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-24 sm:px-6 md:px-8 md:py-6 lg:pb-6">
+        <h2 className="break-words font-display text-xl font-semibold md:text-2xl">{email.subject || "(no subject)"}</h2>
         <div className="mt-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground" aria-hidden>
             {(email.from_name || email.from_address)[0]?.toUpperCase()}
           </div>
-          <div className="text-sm">
+          <div className="min-w-0 break-words text-sm">
             <div className="font-semibold">
               {email.from_name || email.from_address}{" "}
               {email.from_name && <span className="font-normal text-muted-foreground">&lt;{email.from_address}&gt;</span>}

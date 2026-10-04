@@ -1,0 +1,13 @@
+{
+  "name": "3ʙɪ Mail",
+  "short_name": "3ʙɪ Mail",
+  "description": "Email on your own domain, with AI help.",
+  "start_url": "/mail/inbox",
+  "display": "standalone",
+  "background_color": "#14161c",
+  "theme_color": "#14161c",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "64x64", "type": "image/png" }
+  ]
+}

@@ -135,14 +135,23 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex w-[560px] max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-border bg-popover shadow-2xl">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <span className="font-display font-semibold">New message</span>
-        <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">
-          <X className="h-4 w-4" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="compose-title"
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      className="fixed inset-0 z-50 flex flex-col bg-popover pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:inset-auto sm:bottom-4 sm:right-4 sm:max-h-[calc(100dvh-2rem)] sm:w-[560px] sm:max-w-[calc(100vw-2rem)] sm:rounded-xl sm:border sm:border-border sm:p-0 sm:shadow-2xl"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-border px-2 py-1 sm:px-4 sm:py-2">
+        <button onClick={onClose} className="grid h-11 w-11 place-items-center rounded-md text-muted-foreground hover:text-foreground sm:order-last sm:h-9 sm:w-9" aria-label="Close">
+          <X className="h-5 w-5 sm:h-4 sm:w-4" />
         </button>
+        <span id="compose-title" className="mr-auto font-display font-semibold sm:mr-0">New message</span>
+        <Button className="h-10 sm:hidden" onClick={doSend} disabled={busy !== null}>
+          {busy === "send" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Send
+        </Button>
       </div>
-      <div className="space-y-2 p-4">
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 sm:p-4">
         {verified.length === 0 ? (
           <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
             You need a verified address to send.{" "}

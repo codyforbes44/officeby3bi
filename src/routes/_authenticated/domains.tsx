@@ -32,6 +32,12 @@ export const Route = createFileRoute("/_authenticated/domains")({
 type Rec = { record: string; name: string; type: string; value: string; priority?: number; status?: string };
 type DomainRow = { id: string; name: string; status: string; records: Rec[] };
 
+function statusLabel(s: string) {
+  return (
+    { verified: "Verified", failed: "Records not found", partially_failed: "Some records missing", pending: "Checking records", not_started: "Waiting for records", temporary_failure: "Temporary problem" } as Record<string, string>
+  )[s] ?? s.replace(/_/g, " ");
+}
+
 function copy(v: string) {
   navigator.clipboard.writeText(v);
   toast.success("Copied");
@@ -105,7 +111,7 @@ function DomainsPage() {
                 <div className="truncate text-sm font-semibold">{d.name}</div>
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                   <span className={`h-2 w-2 rounded-full ${v ? "bg-primary" : "bg-muted-foreground"}`} />
-                  {v ? "Verified" : "Waiting for records"} · {d.mailboxes?.[0]?.count ?? 0} addresses
+                  {statusLabel(d.status)} · {d.mailboxes?.[0]?.count ?? 0} addresses
                 </div>
               </button>
             );
@@ -193,7 +199,7 @@ function DomainCard({ d }: { d: DomainRow }) {
     <div className="rounded-xl border border-border bg-card">
       <div className="flex items-center gap-3 border-b border-border p-5">
         <h2 className="font-display text-lg font-semibold">{d.name}</h2>
-        <Badge variant={verified ? "default" : "secondary"}>{verified ? "Verified" : d.status.replace(/_/g, " ")}</Badge>
+        <Badge variant={verified ? "default" : d.status.includes("failed") ? "destructive" : "secondary"}>{statusLabel(d.status)}</Badge>
         <div className="ml-auto flex gap-2">
           <Button size="sm" variant="secondary" onClick={check} disabled={checking}>
             {checking ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />} Check records
@@ -219,6 +225,11 @@ function DomainCard({ d }: { d: DomainRow }) {
       </div>
       <div className="overflow-x-auto p-5">
         <h3 className="mb-2 text-sm font-semibold">Records to add at your domain provider</h3>
+        {d.status.includes("failed") && (
+          <p className="mb-3 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            {d.status === "failed" ? "None of the records were found." : "Some records weren't found."} Add the rows marked with a clock at your domain provider exactly as shown, then click Check records.
+          </p>
+        )}
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase text-muted-foreground">
             <tr>

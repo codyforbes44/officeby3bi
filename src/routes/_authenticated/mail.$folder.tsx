@@ -58,6 +58,7 @@ type EmailRow = {
   read: boolean;
   message_id: string | null;
   mailbox_id: string | null;
+  delivery_status: string | null;
   created_at: string;
 };
 
@@ -234,7 +235,18 @@ function MailPage() {
                     </span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">{fmtDate(e.created_at)}</span>
                   </div>
-                  <div className={`truncate text-sm ${e.read ? "" : "font-semibold"}`}>{e.subject}</div>
+                  <div className="flex items-center gap-2">
+                    <div className={`truncate text-sm ${e.read ? "" : "font-semibold"}`}>{e.subject}</div>
+                    {e.folder === "sent" && e.delivery_status && (
+                      <span
+                        className={`ml-auto shrink-0 rounded px-1.5 text-[10px] font-semibold uppercase ${
+                          e.delivery_status === "delivered" ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"
+                        }`}
+                      >
+                        {e.delivery_status}
+                      </span>
+                    )}
+                  </div>
                   <div className="truncate text-xs text-muted-foreground">{e.snippet}</div>
                 </div>
               </div>

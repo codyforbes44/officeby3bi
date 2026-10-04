@@ -48,6 +48,7 @@ export type Database = {
         Row: {
           cc_addresses: string[]
           created_at: string
+          delivery_status: string | null
           folder: Database["public"]["Enums"]["mail_folder"]
           from_address: string
           from_name: string | null
@@ -67,6 +68,7 @@ export type Database = {
         Insert: {
           cc_addresses?: string[]
           created_at?: string
+          delivery_status?: string | null
           folder?: Database["public"]["Enums"]["mail_folder"]
           from_address?: string
           from_name?: string | null
@@ -86,6 +88,7 @@ export type Database = {
         Update: {
           cc_addresses?: string[]
           created_at?: string
+          delivery_status?: string | null
           folder?: Database["public"]["Enums"]["mail_folder"]
           from_address?: string
           from_name?: string | null

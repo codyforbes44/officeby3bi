@@ -36,6 +36,24 @@ export const Route = createFileRoute("/api/public/inbound")({
         if (!ok) return new Response("Invalid signature", { status: 401 });
 
         const event = JSON.parse(body);
+        const STATUS: Record<string, string> = {
+          "email.delivered": "delivered",
+          "email.bounced": "bounced",
+          "email.failed": "failed",
+          "email.complained": "complained",
+        };
+        if (STATUS[event.type]) {
+          const emailId = event.data?.email_id;
+          if (typeof emailId === "string" && emailId) {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            await supabaseAdmin
+              .from("emails")
+              .update({ delivery_status: STATUS[event.type] ?? null })
+              .eq("folder", "sent")
+              .eq("message_id", emailId);
+          }
+          return new Response("ok");
+        }
         if (event.type !== "email.received") return new Response("ignored");
         const d = event.data ?? {};
 

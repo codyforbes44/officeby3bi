@@ -12,6 +12,8 @@ import {
   MoreVertical,
   Reply,
   Search,
+  Paperclip,
+  Download,
   Sparkles,
   Trash2,
   Undo2,
@@ -22,6 +24,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { aiAssist } from "@/lib/mail.functions";
 import { AppShell, FOLDERS, useCompose, type FolderId } from "@/components/mail/AppShell";
+import { fmtSize } from "@/components/mail/ComposeDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -384,6 +387,7 @@ function EmailDetail({
               subject: email.subject.startsWith("Fwd:") ? email.subject : `Fwd: ${email.subject}`,
               body: `\n\n---------- Forwarded message ----------\nFrom: ${email.from_address}\nSubject: ${email.subject}\n\n${plain}`,
               mailboxId: email.mailbox_id,
+              attachments: attachments.map((a) => ({ path: a.storage_path, filename: a.filename, contentType: a.content_type, size: a.size })),
             })
           }
         >
@@ -470,6 +474,24 @@ function EmailDetail({
               </div>
             )}
           </div>
+        )}
+        {attachments.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Attachments">
+            {attachments.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => download(a)}
+                  className="flex min-h-11 max-w-full items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-left text-sm hover:border-primary"
+                >
+                  <Paperclip className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">{a.filename}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{fmtSize(a.size)}</span>
+                  <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
         <div className="mt-6">
           {email.html ? (

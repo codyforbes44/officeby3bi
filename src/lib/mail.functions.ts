@@ -117,6 +117,16 @@ export const sendEmail = createServerFn({ method: "POST" })
     const from = mb.display_name ? `${mb.display_name} <${fromAddress}>` : fromAddress;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
     const html = `<div style="font-family:sans-serif;white-space:pre-wrap">${esc(data.text)}</div>`;
+    const total = data.attachments.reduce((n, a) => n + a.size, 0);
+    if (total > 10 * 1024 * 1024) throw new Error("Attachments can be 10 MB in total at most.");
+    const files: { filename: string; content: string; content_type?: string }[] = [];
+    for (const a of data.attachments) {
+      if (!a.path.startsWith(`${userId}/`)) throw new Error("Attachment not found.");
+      const { data: blob, error } = await supabase.storage.from("attachments").download(a.path);
+      if (error || !blob) throw new Error(`Couldn't read attachment ${a.filename}.`);
+      const buf = Buffer.from(await blob.arrayBuffer());
+      files.push({ filename: a.filename, content: buf.toString("base64"), content_type: a.contentType ?? undefined });
+    }
     const sent = await resendFetch<{ id: string }>("/emails", {
       method: "POST",
       body: JSON.stringify({
@@ -127,24 +137,41 @@ export const sendEmail = createServerFn({ method: "POST" })
         text: data.text,
         html,
         headers: data.inReplyTo ? { "In-Reply-To": data.inReplyTo, References: data.inReplyTo } : undefined,
+        attachments: files.length ? files : undefined,
       }),
     });
-    await supabase.from("emails").insert({
-      owner_id: userId,
-      mailbox_id: mb.id,
-      folder: "sent",
-      from_address: fromAddress,
-      from_name: mb.display_name,
-      to_addresses: data.to,
-      cc_addresses: data.cc,
-      subject: data.subject || "(no subject)",
-      text_body: data.text,
-      html,
-      snippet: data.text.slice(0, 160),
-      read: true,
-      message_id: sent.id,
-      in_reply_to: data.inReplyTo ?? null,
-    });
+    const { data: row } = await supabase
+      .from("emails")
+      .insert({
+        owner_id: userId,
+        mailbox_id: mb.id,
+        folder: "sent",
+        from_address: fromAddress,
+        from_name: mb.display_name,
+        to_addresses: data.to,
+        cc_addresses: data.cc,
+        subject: data.subject || "(no subject)",
+        text_body: data.text,
+        html,
+        snippet: data.text.slice(0, 160),
+        read: true,
+        message_id: sent.id,
+        in_reply_to: data.inReplyTo ?? null,
+      })
+      .select("id")
+      .single();
+    if (row && data.attachments.length) {
+      await supabase.from("email_attachments").insert(
+        data.attachments.map((a) => ({
+          email_id: row.id,
+          owner_id: userId,
+          filename: a.filename,
+          content_type: a.contentType ?? null,
+          size: a.size,
+          storage_path: a.path,
+        })),
+      );
+    }
     if (data.draftId) await supabase.from("emails").delete().eq("id", data.draftId);
     return { ok: true };
   });

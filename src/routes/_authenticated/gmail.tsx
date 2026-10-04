@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Inbox as InboxIcon, Loader2, LogOut, Mail, RefreshCw, Reply, Search } from "lucide-react";
+import { ArrowLeft, Inbox as InboxIcon, Loader2, LogOut, Mail, RefreshCw, Reply, Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -9,7 +9,7 @@ import { AppShell, useCompose } from "@/components/mail/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { completeGmailConnect, disconnectGmail, getGmailMessage, listGmail, startGmailConnect } from "@/lib/gmail.functions";
+import { completeGmailConnect, disconnectGmail, getGmailMessage, listGmail, startGmailConnect, trashGmailMessages } from "@/lib/gmail.functions";
 
 const LABELS = [
   { id: "INBOX", label: "Inbox" },
@@ -151,7 +151,7 @@ function GmailPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {reconnect
               ? "Your Gmail access needs to be renewed."
-              : "Give 3ʙɪ Mail read-only access to your Gmail and read it next to your own-domain mail. Nothing is changed in Gmail."}
+              : "Connect your Gmail to read it next to your own-domain mail. Emails you delete here also move to Trash in Gmail."}
           </p>
           <Button className="mt-5 h-11 w-full sm:w-auto" onClick={connect} disabled={connecting}>
             {connecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -249,7 +249,7 @@ function GmailPage() {
       </section>
       <section aria-label="Message" className={`${id ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {id ? (
-          <GmailReader key={id} id={id} onBack={() => navigate({ to: "/gmail", search: { label } })} />
+          <GmailReader key={id} id={id} onBack={() => navigate({ to: "/gmail", search: { label } })} onReconnect={connect} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}
@@ -258,8 +258,31 @@ function GmailPage() {
   );
 }
 
-function GmailReader({ id, onBack }: { id: string; onBack: () => void }) {
+function GmailReader({ id, onBack, onReconnect }: { id: string; onBack: () => void; onReconnect: () => void }) {
   const get = useServerFn(getGmailMessage);
+  const trash = useServerFn(trashGmailMessages);
+  const qc = useQueryClient();
+  const [deleting, setDeleting] = useState(false);
+  async function doDelete() {
+    setDeleting(true);
+    try {
+      const r = await trash({ data: { ids: [id] } });
+      if (r.state !== "ok") {
+        toast.error("Allow 3ʙɪ Mail to manage your Gmail to delete emails.", { action: { label: "Reconnect", onClick: onReconnect } });
+        return;
+      }
+      qc.setQueriesData({ queryKey: ["gmail"] }, (old: any) =>
+        old?.pages ? { ...old, pages: old.pages.map((p: any) => (p.state === "ok" ? { ...p, messages: p.messages.filter((m: any) => m.id !== id) } : p)) } : old,
+      );
+      qc.invalidateQueries({ queryKey: ["gmail"] });
+      toast.success("Moved to Trash in Gmail");
+      onBack();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
   const compose = useCompose();
   const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["gmail-msg", id], queryFn: () => get({ data: { id } }), staleTime: 5 * 60_000 });
   useEffect(() => {
@@ -293,6 +316,11 @@ function GmailReader({ id, onBack }: { id: string; onBack: () => void }) {
             }
           >
             <Reply className="mr-1 h-4 w-4" /> Reply from my domain
+          </Button>
+        )}
+        {msg && (
+          <Button variant="ghost" size="sm" className="ml-auto h-11 md:h-9" onClick={doDelete} disabled={deleting} aria-label="Delete (move to Gmail Trash)">
+            {deleting ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1 h-4 w-4" />} Delete
           </Button>
         )}
       </div>

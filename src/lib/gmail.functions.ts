@@ -113,3 +113,17 @@ export const getGmailMessage = createServerFn({ method: "POST" })
       };
     });
   });
+
+/** Moves messages to Gmail's Trash (recoverable for 30 days in Gmail). */
+export const trashGmailMessages = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ ids: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)).min(1).max(100) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { gmailFetch, GMAIL_SCOPES } = await import("./gmail.server");
+    return guard(async () => {
+      for (const id of data.ids) {
+        await gmailFetch(context.userId, `/gmail/v1/users/me/messages/${id}/trash`, { method: "POST" }, GMAIL_SCOPES);
+      }
+      return { state: "ok" as const, count: data.ids.length };
+    });
+  });

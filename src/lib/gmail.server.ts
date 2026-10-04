@@ -3,15 +3,18 @@ import { getConnectionKeyForUser } from "./appUserConnections.server";
 
 export const GATEWAY_BASE_URL = "https://connector-gateway.lovable.dev";
 export const GMAIL = "google_mail";
-export const GMAIL_SCOPES = [
+export const GMAIL_READ_SCOPES = [
   "https://www.googleapis.com/auth/userinfo.email",
   "https://www.googleapis.com/auth/gmail.readonly",
 ];
+/** Needed only to move messages to Gmail's Trash. Requested on connect; reads keep working on older read-only grants. */
+export const GMAIL_MODIFY_SCOPE = "https://www.googleapis.com/auth/gmail.modify";
+export const GMAIL_SCOPES = [...GMAIL_READ_SCOPES, GMAIL_MODIFY_SCOPE];
 
 export class ReconnectNeeded extends Error {}
 export class NotConnected extends Error {}
 
-export async function gmailFetch(userId: string, path: string, init?: RequestInit): Promise<Response> {
+export async function gmailFetch(userId: string, path: string, init?: RequestInit, requiredScopes: string[] = GMAIL_READ_SCOPES): Promise<Response> {
   const connectionAPIKey = await getConnectionKeyForUser(userId, GMAIL);
   if (!connectionAPIKey) throw new NotConnected();
   const res = await callAsAppUser({
@@ -20,7 +23,7 @@ export async function gmailFetch(userId: string, path: string, init?: RequestIni
     connectorId: GMAIL,
     path,
     init,
-    requiredScopes: GMAIL_SCOPES,
+    requiredScopes,
   });
   if (await appUserReconnectRequired(res)) throw new ReconnectNeeded();
   if (!res.ok) {

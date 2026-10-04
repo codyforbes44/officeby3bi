@@ -75,13 +75,25 @@ export const Route = createFileRoute("/api/public/inbound")({
         const from = parseAddr(String(d.from ?? ""));
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: boxes } = await supabaseAdmin
+        const recipients = [...toList, ...ccList];
+        const { data: direct } = await supabaseAdmin
           .from("mailboxes")
           .select("id, owner_id, address")
-          .in("address", [...toList, ...ccList]);
+          .in("address", recipients);
+        const { data: aliased } = await supabaseAdmin
+          .from("mailbox_aliases")
+          .select("mailboxes(id, owner_id, address)")
+          .in("address", recipients);
+        const byId = new Map<string, { id: string; owner_id: string }>();
+        for (const mb of direct ?? []) byId.set(mb.id, mb);
+        for (const a of aliased ?? []) {
+          const mb = (a as any).mailboxes;
+          if (mb) byId.set(mb.id, mb);
+        }
+        const boxes = [...byId.values()];
 
         const snippet = (text ?? html?.replace(/<[^>]+>/g, " ") ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
-        for (const mb of boxes ?? []) {
+        for (const mb of boxes) {
           await supabaseAdmin.from("emails").insert({
             owner_id: mb.owner_id,
             mailbox_id: mb.id,

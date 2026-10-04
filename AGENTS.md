@@ -16,3 +16,4 @@
 - Email HTML is rendered only inside a script-less sandboxed iframe to isolate untrusted content.
 
 - Layout is mobile-first: base classes target phones, `md:` adds the two-pane list/reader, `lg:` adds the persistent sidebar (Sheet drawer below lg); open email/domain lives in the URL search (`?id=`, `?d=`) so phone back navigation works.
+- Per-user Gmail (read-only) uses the google_mail App User Connector; the encrypted per-user connection key lives in service-role-only `app_user_connections`, and all Gmail calls run in `src/lib/gmail.functions.ts` server fns.

@@ -416,8 +416,8 @@ function MuseOrganizer({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   folder: FolderId;
-  mailboxId?: string;
-  ids?: string[];
+  mailboxId: string | undefined;
+  ids: string[] | undefined;
   count: number;
   onApplied: () => void;
 }) {

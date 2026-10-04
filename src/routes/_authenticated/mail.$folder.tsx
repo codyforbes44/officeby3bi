@@ -153,27 +153,32 @@ function MailPage() {
   const sel = [...selected];
   const label = FOLDERS.find((f) => f.id === folder)!.label;
 
+  const closeEmail = () => navigate({ to: "/mail/$folder", params: { folder }, search: mailbox ? { mailbox } : {} });
+
   return (
     <>
-      <section className="flex w-[400px] shrink-0 flex-col border-r border-border">
-        <div className="border-b border-border p-4">
+      <section
+        aria-label={`${label} messages`}
+        className={`${current ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
+      >
+        <div className="border-b border-border p-3 sm:p-4">
           <h1 className="mb-3 font-display text-xl font-semibold">{label}</h1>
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-9" placeholder="Search mail" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input type="search" aria-label="Search mail" className="h-11 pl-9 md:h-9" placeholder="Search mail" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         {sel.length > 0 && (
-          <div className="flex items-center gap-1 border-b border-border bg-muted px-3 py-2 text-sm">
+          <div className="flex items-center gap-1 border-b border-border bg-muted px-3 py-1 text-sm" role="toolbar" aria-label="Selected messages">
             <span className="mr-auto">{sel.length} selected</span>
-            <Button size="icon" variant="ghost" title="Mark read" onClick={() => update(sel, { read: true })}>
+            <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Mark read" title="Mark read" onClick={() => update(sel, { read: true })}>
               <MailOpen className="h-4 w-4" />
             </Button>
-            <Button size="icon" variant="ghost" title="Mark unread" onClick={() => update(sel, { read: false })}>
+            <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Mark unread" title="Mark unread" onClick={() => update(sel, { read: false })}>
               <Mail className="h-4 w-4" />
             </Button>
             {folder !== "archive" && (
-              <Button size="icon" variant="ghost" title="Archive" onClick={() => move(sel, "archive")}>
+              <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Archive" title="Archive" onClick={() => move(sel, "archive")}>
                 <Archive className="h-4 w-4" />
               </Button>
             )}
@@ -181,6 +186,8 @@ function MailPage() {
               <Button
                 size="icon"
                 variant="ghost"
+                className="h-11 w-11 md:h-9 md:w-9"
+                aria-label="Delete forever"
                 title="Delete forever"
                 onClick={() => {
                   destroy(sel);
@@ -190,33 +197,36 @@ function MailPage() {
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             ) : (
-              <Button size="icon" variant="ghost" title="Trash" onClick={() => move(sel, "trash")}>
+              <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Move to trash" title="Trash" onClick={() => move(sel, "trash")}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             )}
           </div>
         )}
-        <div className="flex-1 overflow-y-auto">
+        <ul className="flex-1 overflow-y-auto overscroll-contain pb-24 lg:pb-0">
           {isLoading ? (
-            <div className="flex justify-center p-8">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
+            Array.from({ length: 8 }).map((_, i) => (
+              <li key={i} className="space-y-2 border-b border-border px-4 py-4" aria-hidden>
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-3 w-3/4" />
+                <Skeleton className="h-3 w-full" />
+              </li>
+            ))
           ) : filtered.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              <InboxIcon className="mx-auto mb-3 h-8 w-8 opacity-50" />
-              Nothing in {label.toLowerCase()}.
-            </div>
+            <li className="p-10 text-center text-sm text-muted-foreground">
+              <InboxIcon className="mx-auto mb-3 h-8 w-8 opacity-50" aria-hidden />
+              {q ? "No messages match your search." : `No mail in ${label}.`}
+            </li>
           ) : (
             filtered.map((e) => (
-              <div
+              <li
                 key={e.id}
-                onClick={() => open(e)}
-                className={`flex cursor-pointer gap-3 border-b border-border px-4 py-3 hover:bg-accent ${
-                  e.id === id ? "bg-accent" : ""
-                }`}
+                className={`flex gap-3 border-b border-border px-3 py-3 hover:bg-accent sm:px-4 ${e.id === id ? "bg-accent" : ""}`}
               >
-                <div onClick={(ev) => ev.stopPropagation()} className="pt-1">
+                <div className="-m-2 flex items-start p-2 pt-3">
                   <Checkbox
+                    aria-label={`Select ${e.subject || "message"}`}
+                    className="h-5 w-5"
                     checked={selected.has(e.id)}
                     onCheckedChange={(c) => {
                       const n = new Set(selected);
@@ -225,9 +235,9 @@ function MailPage() {
                     }}
                   />
                 </div>
-                <div className="min-w-0 flex-1">
+                <button type="button" onClick={() => open(e)} className="min-w-0 flex-1 text-left focus-visible:outline-none" aria-current={e.id === id ? "true" : undefined}>
                   <div className="flex items-baseline gap-2">
-                    {!e.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                    {!e.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
                     <span className={`truncate text-sm ${e.read ? "text-muted-foreground" : "font-semibold"}`}>
                       {folder === "sent" || folder === "drafts"
                         ? `To: ${e.to_addresses.join(", ") || "—"}`
@@ -236,7 +246,7 @@ function MailPage() {
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">{fmtDate(e.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className={`truncate text-sm ${e.read ? "" : "font-semibold"}`}>{e.subject}</div>
+                    <div className={`truncate text-sm ${e.read ? "" : "font-semibold"}`}>{e.subject || "(no subject)"}</div>
                     {e.folder === "sent" && e.delivery_status && (
                       <span
                         className={`ml-auto shrink-0 rounded px-1.5 text-[10px] font-semibold uppercase ${
@@ -248,15 +258,15 @@ function MailPage() {
                     )}
                   </div>
                   <div className="truncate text-xs text-muted-foreground">{e.snippet}</div>
-                </div>
-              </div>
+                </button>
+              </li>
             ))
           )}
-        </div>
+        </ul>
       </section>
-      <section className="min-w-0 flex-1">
+      <section aria-label="Message" className={`${current ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {current ? (
-          <EmailDetail key={current.id} email={current} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} />
+          <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}

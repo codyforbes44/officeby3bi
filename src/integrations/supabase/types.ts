@@ -14,16 +14,197 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      domains: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          provider_id: string | null
+          records: Json
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          provider_id?: string | null
+          records?: Json
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          provider_id?: string | null
+          records?: Json
+          status?: string
+        }
+        Relationships: []
+      }
+      emails: {
+        Row: {
+          cc_addresses: string[]
+          created_at: string
+          folder: Database["public"]["Enums"]["mail_folder"]
+          from_address: string
+          from_name: string | null
+          html: string | null
+          id: string
+          in_reply_to: string | null
+          mailbox_id: string | null
+          message_id: string | null
+          owner_id: string
+          read: boolean
+          snippet: string | null
+          starred: boolean
+          subject: string
+          text_body: string | null
+          to_addresses: string[]
+        }
+        Insert: {
+          cc_addresses?: string[]
+          created_at?: string
+          folder?: Database["public"]["Enums"]["mail_folder"]
+          from_address?: string
+          from_name?: string | null
+          html?: string | null
+          id?: string
+          in_reply_to?: string | null
+          mailbox_id?: string | null
+          message_id?: string | null
+          owner_id: string
+          read?: boolean
+          snippet?: string | null
+          starred?: boolean
+          subject?: string
+          text_body?: string | null
+          to_addresses?: string[]
+        }
+        Update: {
+          cc_addresses?: string[]
+          created_at?: string
+          folder?: Database["public"]["Enums"]["mail_folder"]
+          from_address?: string
+          from_name?: string | null
+          html?: string | null
+          id?: string
+          in_reply_to?: string | null
+          mailbox_id?: string | null
+          message_id?: string | null
+          owner_id?: string
+          read?: boolean
+          snippet?: string | null
+          starred?: boolean
+          subject?: string
+          text_body?: string | null
+          to_addresses?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emails_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mailboxes: {
+        Row: {
+          address: string
+          created_at: string
+          display_name: string | null
+          domain_id: string
+          id: string
+          owner_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          display_name?: string | null
+          domain_id: string
+          id?: string
+          owner_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          display_name?: string | null
+          domain_id?: string
+          id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mailboxes_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          default_mailbox_id: string | null
+          display_name: string | null
+          email: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          default_mailbox_id?: string | null
+          display_name?: string | null
+          email?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          default_mailbox_id?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      mail_folder: "inbox" | "sent" | "drafts" | "archive" | "trash"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +331,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      mail_folder: ["inbox", "sent", "drafts", "archive", "trash"],
+    },
   },
 } as const

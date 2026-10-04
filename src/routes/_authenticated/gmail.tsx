@@ -1,15 +1,28 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Inbox as InboxIcon, Loader2, LogOut, Mail, RefreshCw, Reply, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Inbox as InboxIcon, Loader2, LogOut, Mail, RefreshCw, Reply, Search, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { AppShell, useCompose } from "@/components/mail/AppShell";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { completeGmailConnect, disconnectGmail, getGmailMessage, listGmail, startGmailConnect, trashGmailMessages } from "@/lib/gmail.functions";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  applyGmailOrganization,
+  completeGmailConnect,
+  disconnectGmail,
+  getGmailMessage,
+  listGmail,
+  planGmailOrganization,
+  startGmailConnect,
+  trashGmailMessages,
+  type GmailOrganizationSuggestion,
+} from "@/lib/gmail.functions";
 
 const LABELS = [
   { id: "INBOX", label: "Inbox" },
@@ -80,6 +93,7 @@ function GmailPage() {
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [organizerOpen, setOrganizerOpen] = useState(false);
 
   const query = useInfiniteQuery({
     queryKey: ["gmail", label, q],
@@ -171,6 +185,9 @@ function GmailPage() {
               <h1 className="font-display text-xl font-semibold">Gmail</h1>
               <p className="truncate text-xs text-muted-foreground">{first.email}</p>
             </div>
+            <Button size="sm" variant="outline" className="h-11 gap-1.5 px-2 md:h-9" onClick={() => setOrganizerOpen(true)} disabled={!messages.length}>
+              <Sparkles className="h-4 w-4" /> <span className="hidden xl:inline">Organize with Muse</span><span className="xl:hidden">Organize</span>
+            </Button>
             <Button variant="ghost" size="icon" className="h-11 w-11 md:h-9 md:w-9" aria-label="Refresh" onClick={() => query.refetch()}>
               <RefreshCw className={`h-4 w-4 ${query.isFetching ? "animate-spin" : ""}`} />
             </Button>
@@ -254,7 +271,168 @@ function GmailPage() {
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}
       </section>
+      <GmailMuseOrganizer
+        open={organizerOpen}
+        onOpenChange={setOrganizerOpen}
+        label={label}
+        query={q}
+        messages={messages}
+        onApplied={() => {
+          qc.invalidateQueries({ queryKey: ["gmail"] });
+          if (id) navigate({ to: "/gmail", search: { label } });
+        }}
+        onReconnect={connect}
+      />
     </>
+  );
+}
+
+function GmailMuseOrganizer({
+  open,
+  onOpenChange,
+  label,
+  query,
+  messages,
+  onApplied,
+  onReconnect,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  label: Label;
+  query: string;
+  messages: { id: string }[];
+  onApplied: () => void;
+  onReconnect: () => void;
+}) {
+  const plan = useServerFn(planGmailOrganization);
+  const apply = useServerFn(applyGmailOrganization);
+  const [mode, setMode] = useState<"cleanup" | "categorize" | "both">("both");
+  const [instructions, setInstructions] = useState("");
+  const [suggestions, setSuggestions] = useState<GmailOrganizationSuggestion[] | null>(null);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const canMove = label !== "SENT";
+
+  useEffect(() => {
+    if (!open) {
+      setSuggestions(null);
+      setChecked(new Set());
+    }
+  }, [open]);
+
+  async function createPlan() {
+    setBusy(true);
+    try {
+      const result = await plan({ data: { label, q: query, ids: messages.slice(0, 200).map((message) => message.id), mode: canMove ? mode : "categorize", instructions } });
+      if (result.state !== "ok") {
+        toast.error("Reconnect Gmail to let Muse organize it.", { action: { label: "Reconnect", onClick: onReconnect } });
+        return;
+      }
+      setSuggestions(result.suggestions);
+      setChecked(new Set(result.suggestions.map((item) => item.emailId)));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Muse couldn't organize Gmail");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyPlan() {
+    const approved = (suggestions ?? []).filter((item) => checked.has(item.emailId));
+    if (!approved.length) return;
+    setBusy(true);
+    try {
+      const result = await apply({ data: { suggestions: approved } });
+      if (result.state !== "ok") {
+        toast.error("Reconnect Gmail to apply Muse's plan.", { action: { label: "Reconnect", onClick: onReconnect } });
+        return;
+      }
+      toast.success(`Muse organized ${approved.length} Gmail message${approved.length === 1 ? "" : "s"}`, {
+        description: `${result.moved} moved · ${result.categorized} labeled`,
+      });
+      onOpenChange(false);
+      onApplied();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't apply the Gmail organization plan");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-hidden p-0">
+        <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
+          <DialogTitle className="flex items-center gap-2 font-display"><Sparkles className="h-5 w-5 text-primary" /> Organize Gmail with Meta Muse</DialogTitle>
+          <DialogDescription>{suggestions ? "Review every suggestion before applying it to Gmail." : `Analyze ${messages.length} loaded message${messages.length === 1 ? "" : "s"}. Nothing changes without your approval.`}</DialogDescription>
+        </DialogHeader>
+        {suggestions ? (
+          <div className="min-h-0 overflow-y-auto px-5 py-4">
+            {suggestions.length === 0 ? (
+              <div className="py-10 text-center text-sm text-muted-foreground">Muse found nothing useful to change.</div>
+            ) : (
+              <ul className="space-y-2">
+                {suggestions.map((item) => (
+                  <li key={item.emailId} className="flex gap-3 rounded-md border border-border p-3">
+                    <Checkbox
+                      className="mt-0.5 h-5 w-5"
+                      checked={checked.has(item.emailId)}
+                      aria-label={`Include ${item.subject}`}
+                      onCheckedChange={(value) => {
+                        const next = new Set(checked);
+                        value ? next.add(item.emailId) : next.delete(item.emailId);
+                        setChecked(next);
+                      }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold">{item.subject}</div>
+                      <div className="truncate text-xs text-muted-foreground">{item.fromAddress}</div>
+                      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                        {item.folder && <span className="rounded bg-primary/15 px-2 py-1 text-primary">Move to {item.folder}</span>}
+                        {item.category && <span className="rounded bg-muted px-2 py-1">Gmail label: {item.category}</span>}
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">{item.reason}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-5 px-5 py-4">
+            <div>
+              <div className="mb-2 text-sm font-medium">What should Muse do?</div>
+              <div className="grid grid-cols-3 gap-2">
+                {(["cleanup", "categorize", "both"] as const).map((option) => (
+                  <Button key={option} type="button" variant={mode === option ? "default" : "outline"} className="h-11 capitalize" disabled={!canMove && option !== "categorize"} onClick={() => setMode(option)}>
+                    {option === "categorize" ? "Label" : option === "both" ? "Both" : option}
+                  </Button>
+                ))}
+              </div>
+              {!canMove && <p className="mt-2 text-xs text-muted-foreground">Sent mail can be labeled, but Muse never moves it.</p>}
+            </div>
+            <div>
+              <label htmlFor="gmail-muse-instructions" className="mb-2 block text-sm font-medium">Instructions <span className="font-normal text-muted-foreground">(optional)</span></label>
+              <Textarea id="gmail-muse-instructions" value={instructions} maxLength={1000} onChange={(event) => setInstructions(event.target.value)} placeholder="For example: Archive old receipts and label client messages by purpose." className="min-h-28" />
+            </div>
+          </div>
+        )}
+        <DialogFooter className="gap-2 border-t border-border px-5 py-4">
+          {suggestions ? (
+            <>
+              <Button variant="outline" onClick={() => setSuggestions(null)} disabled={busy}>Back</Button>
+              <Button onClick={applyPlan} disabled={busy || checked.size === 0}>
+                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Apply {checked.size || ""} suggestion{checked.size === 1 ? "" : "s"}
+              </Button>
+            </>
+          ) : (
+            <Button onClick={createPlan} disabled={busy || messages.length === 0}>
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review Muse's plan
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

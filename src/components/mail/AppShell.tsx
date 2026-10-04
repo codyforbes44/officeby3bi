@@ -1,10 +1,11 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, AtSign, FileText, Globe, Inbox, LogOut, PenSquare, Send, Trash2 } from "lucide-react";
+import { Archive, AtSign, FileText, Globe, Inbox, LogOut, Menu, PenSquare, Send, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ComposeDialog, type ComposeInit } from "./ComposeDialog";
 import { createContext, useContext } from "react";
 
@@ -89,102 +90,137 @@ export function AppShell({ children }: { children: ReactNode }) {
     return [...g.entries()];
   }, [boxes]);
 
-  return (
-    <ComposeCtx.Provider value={(init) => setCompose(init ?? {})}>
-      <div className="flex h-screen overflow-hidden bg-background">
-        <aside className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4">
-          <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
-            <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
-            <span><span className="text-primary">3ʙɪ</span> Mail</span>
-          </Link>
-          <Button className="mb-6 justify-start gap-2" onClick={() => setCompose({})}>
-            <PenSquare className="h-4 w-4" /> Compose
-          </Button>
-          <nav className="space-y-1">
-            {FOLDERS.map((f) => (
-              <Link
-                key={f.id}
-                to="/mail/$folder"
-                params={{ folder: f.id }}
-                search={activeMailbox ? { mailbox: activeMailbox } : {}}
-                className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
-                activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}
-                activeOptions={{ includeSearch: false }}
-              >
-                <f.icon className="h-4 w-4" />
-                <span className="flex-1">{f.label}</span>
-                {f.id === "inbox" && unreadRows.length > 0 && (
-                  <span className="rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground">
-                    {activeMailbox ? unreadBy.get(activeMailbox) ?? 0 : unreadRows.length}
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => setMenuOpen(false), [pathname, activeMailbox]);
+  const openCompose = (init?: ComposeInit) => {
+    setMenuOpen(false);
+    setCompose(init ?? {});
+  };
+  const navItem = "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground hover:bg-sidebar-accent lg:min-h-9";
 
-          {boxes.length > 0 && (
-            <div className="mt-6 border-t border-sidebar-border pt-4">
-              <div className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Addresses</div>
-              <Link
-                to="/mail/$folder"
-                params={{ folder: "inbox" }}
-                search={{}}
-                className={`flex items-center gap-3 rounded-md px-3 py-1.5 text-sm hover:bg-sidebar-accent ${
-                  !activeMailbox ? "text-primary font-semibold" : "text-sidebar-foreground"
-                }`}
-              >
-                <Inbox className="h-4 w-4" /> All inboxes
-              </Link>
-              {grouped.map(([domain, list]) => (
-                <div key={domain} className="mt-2">
-                  <div className="truncate px-3 text-xs text-muted-foreground">{domain}</div>
-                  {list.map((b) => {
-                    const n = unreadBy.get(b.id) ?? 0;
-                    return (
-                      <Link
-                        key={b.id}
-                        to="/mail/$folder"
-                        params={{ folder: "inbox" }}
-                        search={{ mailbox: b.id }}
-                        title={b.address}
-                        className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm hover:bg-sidebar-accent ${
-                          activeMailbox === b.id ? "bg-sidebar-accent text-primary font-semibold" : "text-sidebar-foreground"
-                        }`}
-                      >
-                        <AtSign className="h-3.5 w-3.5 shrink-0" />
-                        <span className="flex-1 truncate">{b.address.split("@")[0]}</span>
-                        {n > 0 && <span className="text-xs font-semibold text-primary">{n}</span>}
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-6 border-t border-sidebar-border pt-4">
-            <Link
-              to="/domains"
-              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
-              activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}
-            >
-              <Globe className="h-4 w-4" /> Domains & addresses
-            </Link>
-          </div>
-          <button
-            className="mt-auto flex items-center gap-3 rounded-md px-3 py-2 pt-6 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-            onClick={async () => {
-              await qc.cancelQueries();
-              qc.clear();
-              await supabase.auth.signOut();
-              navigate({ to: "/auth", replace: true });
-            }}
+  const sidebar = (
+    <>
+      <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
+        <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
+        <span><span className="text-primary">3ʙɪ</span> Mail</span>
+      </Link>
+      <Button className="mb-6 hidden justify-start gap-2 lg:flex" onClick={() => openCompose()}>
+        <PenSquare className="h-4 w-4" /> Compose
+      </Button>
+      <nav aria-label="Folders" className="space-y-1">
+        {FOLDERS.map((f) => (
+          <Link
+            key={f.id}
+            to="/mail/$folder"
+            params={{ folder: f.id }}
+            search={activeMailbox ? { mailbox: activeMailbox } : {}}
+            className={navItem}
+            activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}
+            activeOptions={{ includeSearch: false }}
           >
-            <LogOut className="h-4 w-4" /> Sign out
-          </button>
-        </aside>
-        <main className="flex min-w-0 flex-1">{children}</main>
+            <f.icon className="h-4 w-4" aria-hidden />
+            <span className="flex-1">{f.label}</span>
+            {f.id === "inbox" && unreadRows.length > 0 && (
+              <span className="rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground">
+                {activeMailbox ? unreadBy.get(activeMailbox) ?? 0 : unreadRows.length}
+              </span>
+            )}
+          </Link>
+        ))}
+      </nav>
+
+      {boxes.length > 0 && (
+        <nav aria-label="Addresses" className="mt-6 border-t border-sidebar-border pt-4">
+          <div className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Addresses</div>
+          <Link
+            to="/mail/$folder"
+            params={{ folder: "inbox" }}
+            search={{}}
+            className={`${navItem} ${!activeMailbox ? "!text-primary font-semibold" : ""}`}
+          >
+            <Inbox className="h-4 w-4" aria-hidden /> All inboxes
+          </Link>
+          {grouped.map(([domain, list]) => (
+            <div key={domain} className="mt-2">
+              <div className="truncate px-3 text-xs text-muted-foreground">{domain}</div>
+              {list.map((b) => {
+                const n = unreadBy.get(b.id) ?? 0;
+                return (
+                  <Link
+                    key={b.id}
+                    to="/mail/$folder"
+                    params={{ folder: "inbox" }}
+                    search={{ mailbox: b.id }}
+                    title={b.address}
+                    aria-current={activeMailbox === b.id ? "page" : undefined}
+                    className={`${navItem} gap-2 ${activeMailbox === b.id ? "bg-sidebar-accent !text-primary font-semibold" : ""}`}
+                  >
+                    <AtSign className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{b.address.split("@")[0]}</span>
+                    {n > 0 && <span className="text-xs font-semibold text-primary" aria-label={`${n} unread`}>{n}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      )}
+
+      <div className="mt-6 border-t border-sidebar-border pt-4">
+        <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+          <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
+        </Link>
       </div>
+      <button
+        className={`${navItem} mt-auto !text-muted-foreground hover:!text-foreground`}
+        onClick={async () => {
+          await qc.cancelQueries();
+          qc.clear();
+          await supabase.auth.signOut();
+          navigate({ to: "/auth", replace: true });
+        }}
+      >
+        <LogOut className="h-4 w-4" aria-hidden /> Sign out
+      </button>
+    </>
+  );
+
+  return (
+    <ComposeCtx.Provider value={openCompose}>
+      <div className="flex h-dvh flex-col overflow-hidden bg-background lg:flex-row">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
+          Skip to content
+        </a>
+        <header className="flex shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex w-[85vw] max-w-xs flex-col overflow-y-auto bg-sidebar p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              {sidebar}
+            </SheetContent>
+          </Sheet>
+          <Link to="/mail/$folder" params={{ folder: "inbox" }} className="flex min-w-0 items-center gap-2 font-display text-lg font-bold">
+            <img src={logoIcon} alt="" width={24} height={24} className="h-6 w-6 shrink-0" />
+            <span className="truncate"><span className="text-primary">3ʙɪ</span> Mail</span>
+          </Link>
+        </header>
+        <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex">{sidebar}</aside>
+        <main id="main" className="flex min-h-0 min-w-0 flex-1">{children}</main>
+      </div>
+      {!compose && (
+        <Button
+          onClick={() => openCompose()}
+          aria-label="Compose"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 h-14 w-14 rounded-full shadow-xl lg:hidden"
+        >
+          <PenSquare className="h-6 w-6" />
+        </Button>
+      )}
       {compose && <ComposeDialog init={compose} onClose={() => setCompose(null)} />}
     </ComposeCtx.Provider>
   );

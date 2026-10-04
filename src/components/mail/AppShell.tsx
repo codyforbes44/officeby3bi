@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ComposeDialog, type ComposeInit } from "./ComposeDialog";
+import { InstallAppButton } from "./InstallAppButton";
 import { createContext, useContext } from "react";
 
 export const FOLDERS = [
@@ -183,6 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
         </Link>
+        <InstallAppButton className={`${navItem} w-full`} />
       </div>
       <button
         className={`${navItem} mt-auto !text-muted-foreground hover:!text-foreground`}

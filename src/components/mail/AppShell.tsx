@@ -1,3 +1,4 @@
+import logoIcon from "@/assets/logo-icon.png";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, AtSign, FileText, Globe, Inbox, LogOut, PenSquare, Send, Trash2 } from "lucide-react";
@@ -92,8 +93,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <ComposeCtx.Provider value={(init) => setCompose(init ?? {})}>
       <div className="flex h-screen overflow-hidden bg-background">
         <aside className="flex w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4">
-          <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 px-2 font-display text-xl font-bold text-primary">
-            3ʙɪ Mail
+          <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
+            <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
+            <span><span className="text-primary">3ʙɪ</span> Mail</span>
           </Link>
           <Button className="mb-6 justify-start gap-2" onClick={() => setCompose({})}>
             <PenSquare className="h-4 w-4" /> Compose

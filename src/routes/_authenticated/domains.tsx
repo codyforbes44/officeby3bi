@@ -1,17 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Copy, Loader2, Plus, RefreshCw, Trash2, Clock } from "lucide-react";
+import { CheckCircle2, Copy, Loader2, Plus, RefreshCw, Trash2, Clock, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { addDomain, deleteDomain, verifyDomain } from "@/lib/mail.functions";
-import { AppShell } from "@/components/mail/AppShell";
+import { AppShell, useProfile } from "@/components/mail/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/domains")({
+  validateSearch: z.object({ d: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Domains — 3ʙɪ Mail" },
@@ -38,26 +40,32 @@ function copy(v: string) {
 function DomainsPage() {
   const qc = useQueryClient();
   const add = useServerFn(addDomain);
+  const { d: selectedId } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [name, setName] = useState("");
   const [adding, setAdding] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
 
   const { data: domains = [], isLoading } = useQuery({
     queryKey: ["domains"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("domains").select("id,name,status,records").order("created_at");
+      const { data, error } = await supabase.from("domains").select("id,name,status,records,mailboxes(count)").order("created_at");
       if (error) throw error;
-      return data as unknown as DomainRow[];
+      return data as unknown as (DomainRow & { mailboxes: { count: number }[] })[];
     },
   });
+  const current = domains.find((d) => d.id === selectedId) ?? domains[0];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setAdding(true);
     try {
-      await add({ data: { name } });
+      const r = await add({ data: { name } });
       setName("");
-      qc.invalidateQueries({ queryKey: ["domains"] });
-      toast.success("Domain added — now add the records below.");
+      setShowAdd(false);
+      await qc.invalidateQueries({ queryKey: ["domains"] });
+      navigate({ search: { d: r.id } });
+      toast.success("Domain added — now add the records shown.");
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -65,28 +73,51 @@ function DomainsPage() {
     }
   }
 
+  const addForm = (
+    <form onSubmit={submit} className="space-y-2">
+      <Input autoFocus placeholder="yourdomain.com or mail.yourdomain.com" value={name} onChange={(e) => setName(e.target.value)} />
+      <Button type="submit" className="w-full" disabled={adding || !name}>
+        {adding ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Add domain
+      </Button>
+      <p className="text-xs text-muted-foreground">Already get mail on this domain elsewhere? Use a subdomain like mail.yourdomain.com.</p>
+    </form>
+  );
+
   return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-4xl p-8">
-        <h1 className="font-display text-3xl font-semibold">Domains & addresses</h1>
-        <p className="mt-1 text-muted-foreground">
-          Add a domain you own, copy the records into your domain provider, then create addresses to send and receive mail.
-        </p>
-        <form onSubmit={submit} className="mt-6 flex gap-2">
-          <Input placeholder="yourdomain.com or mail.yourdomain.com" value={name} onChange={(e) => setName(e.target.value)} />
-          <Button type="submit" disabled={adding || !name}>
-            {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Add domain
-          </Button>
-        </form>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Tip: if this domain already receives mail elsewhere, use a subdomain like mail.yourdomain.com so existing mail isn't affected.
-        </p>
-        <div className="mt-8 space-y-6">
-          {isLoading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
-          {domains.map((d) => (
-            <DomainCard key={d.id} d={d} />
-          ))}
+    <div className="flex flex-1 overflow-hidden">
+      <aside className="flex w-72 shrink-0 flex-col overflow-y-auto border-r border-border p-4">
+        <h1 className="font-display text-xl font-semibold">Domains</h1>
+        <p className="mb-4 text-xs text-muted-foreground">{domains.length} connected</p>
+        <Button variant={showAdd ? "secondary" : "default"} className="mb-4 justify-start gap-2" onClick={() => setShowAdd((v) => !v)}>
+          <Plus className="h-4 w-4" /> Add another domain
+        </Button>
+        {(showAdd || (!isLoading && domains.length === 0)) && <div className="mb-4">{addForm}</div>}
+        {isLoading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+        <div className="space-y-1">
+          {domains.map((d) => {
+            const v = d.status === "verified";
+            return (
+              <button
+                key={d.id}
+                onClick={() => navigate({ search: { d: d.id } })}
+                className={`w-full rounded-lg px-3 py-2 text-left hover:bg-accent ${current?.id === d.id ? "bg-accent" : ""}`}
+              >
+                <div className="truncate text-sm font-semibold">{d.name}</div>
+                <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                  <span className={`h-2 w-2 rounded-full ${v ? "bg-primary" : "bg-muted-foreground"}`} />
+                  {v ? "Verified" : "Waiting for records"} · {d.mailboxes?.[0]?.count ?? 0} addresses
+                </div>
+              </button>
+            );
+          })}
         </div>
+      </aside>
+      <div className="flex-1 overflow-y-auto p-8">
+        {current ? (
+          <DomainCard key={current.id} d={current} />
+        ) : (
+          !isLoading && <p className="text-muted-foreground">Add a domain on the left to get started.</p>
+        )}
       </div>
     </div>
   );

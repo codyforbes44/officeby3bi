@@ -206,7 +206,7 @@ export const adminListEmails = createServerFn({ method: "GET" })
       .select("id,owner_id,folder,from_address,to_addresses,subject,delivery_status,created_at")
       .order("created_at", { ascending: false })
       .limit(200);
-    if (data.folder && data.folder !== "all") q = q.eq("folder", data.folder);
+    if (data.folder && data.folder !== "all") q = q.eq("folder", data.folder as any);
     if (data.q) {
       const s = data.q.replace(/[%,()]/g, "");
       q = q.or(`subject.ilike.%${s}%,from_address.ilike.%${s}%`);

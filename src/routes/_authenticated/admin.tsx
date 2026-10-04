@@ -316,7 +316,7 @@ function Emails() {
         <Input placeholder="Search subject or sender" value={q} onChange={(e) => setQ(e.target.value)} className="sm:max-w-sm" aria-label="Search emails" />
         <select value={folder} onChange={(e) => setFolder(e.target.value)} aria-label="Folder"
           className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-          {["all", "inbox", "sent", "drafts", "archive", "trash"].map((f) => <option key={f} value={f}>{f === "all" ? "All folders" : f[0].toUpperCase() + f.slice(1)}</option>)}
+          {["all", "inbox", "sent", "drafts", "archive", "trash"].map((f) => <option key={f} value={f}>{f === "all" ? "All folders" : f.charAt(0).toUpperCase() + f.slice(1)}</option>)}
         </select>
         <Button type="submit" variant="outline">Search</Button>
       </form>

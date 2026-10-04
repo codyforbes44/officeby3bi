@@ -16,7 +16,7 @@ function verifySvix(secret: string, id: string, ts: string, body: string, sigHea
 
 function parseAddr(s: string) {
   const m = s.match(/^\s*"?([^"<]*)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1].trim() || null, address: m[2].trim().toLowerCase() } : { name: null, address: s.trim().toLowerCase() };
+  return m ? { name: (m[1] ?? "").trim() || null, address: (m[2] ?? "").trim().toLowerCase() } : { name: null, address: s.trim().toLowerCase() };
 }
 
 export const Route = createFileRoute("/api/public/inbound")({

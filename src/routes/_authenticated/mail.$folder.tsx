@@ -119,13 +119,13 @@ function MailPage() {
 
   async function update(ids: string[], patch: Partial<Pick<EmailRow, "folder" | "read">>) {
     const { error } = await supabase.from("emails").update(patch).in("id", ids);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["emails"] });
     qc.invalidateQueries({ queryKey: ["unread"] });
   }
   async function destroy(ids: string[]) {
     const { error } = await supabase.from("emails").delete().in("id", ids);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["emails"] });
   }
   async function move(ids: string[], to: FolderId) {

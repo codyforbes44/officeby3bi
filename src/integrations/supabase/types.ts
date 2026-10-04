@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          last_used_at: string | null
+          name: string
+          owner_id: string
+          prefix: string
+          revoked_at: string | null
+          scopes: string[]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          last_used_at?: string | null
+          name: string
+          owner_id: string
+          prefix: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          last_used_at?: string | null
+          name?: string
+          owner_id?: string
+          prefix?: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Relationships: []
+      }
       app_user_connections: {
         Row: {
           connection_key_ciphertext: string
@@ -287,6 +323,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          ai_provider: string
           created_at: string
           default_mailbox_id: string | null
           display_name: string | null
@@ -294,6 +331,7 @@ export type Database = {
           id: string
         }
         Insert: {
+          ai_provider?: string
           created_at?: string
           default_mailbox_id?: string | null
           display_name?: string | null
@@ -301,6 +339,7 @@ export type Database = {
           id: string
         }
         Update: {
+          ai_provider?: string
           created_at?: string
           default_mailbox_id?: string | null
           display_name?: string | null

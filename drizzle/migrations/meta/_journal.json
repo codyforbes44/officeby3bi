@@ -50,6 +50,13 @@
       "when": 1791135462136,
       "tag": "0006_spam_and_unsubscribe",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791136223089,
+      "tag": "0007_api_keys_and_ai_provider",
+      "breakpoints": true
     }
   ]
 }

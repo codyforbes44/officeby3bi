@@ -1,3 +1,4 @@
+import logoIcon from "@/assets/logo-icon.png";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -71,7 +72,10 @@ function AuthPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex">
-        <span className="font-display text-2xl font-bold text-primary">3ʙɪ Mail</span>
+        <span className="flex items-center gap-3 font-display text-2xl font-bold">
+          <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9" />
+          <span><span className="text-primary">3ʙɪ</span> Mail</span>
+        </span>
         <div>
           <h1 className="font-display text-5xl font-semibold leading-tight text-foreground">
             Your domain.

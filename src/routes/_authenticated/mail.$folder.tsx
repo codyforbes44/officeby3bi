@@ -276,7 +276,7 @@ function EmailDetail({
 }) {
   const compose = useCompose();
   const ai = useServerFn(aiAssist);
-  const [summary, setSummary] = useState<string | null>(null);
+  const [insights, setInsights] = useState<{ details: string; reply: string } | null>(null);
   const [busy, setBusy] = useState<"sum" | "reply" | null>(null);
   const plain = email.text_body || (email.html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const quoted = `\n\nOn ${new Date(email.created_at).toLocaleString()}, ${email.from_address} wrote:\n${plain
@@ -285,13 +285,27 @@ function EmailDetail({
     .join("\n")}`;
   const reSubject = email.subject.startsWith("Re:") ? email.subject : `Re: ${email.subject}`;
 
-  async function run(mode: "summarize" | "reply") {
-    if (!plain) return;
-    setBusy(mode === "summarize" ? "sum" : "reply");
+  function useReply(text: string) {
+    compose({
+      to: email.from_address,
+      subject: reSubject,
+      body: text + quoted,
+      inReplyTo: email.message_id ?? undefined,
+      mailboxId: email.mailbox_id,
+      matchAddresses: [...email.to_addresses, ...email.cc_addresses],
+    });
+  }
+
+  async function run(mode: "insights" | "reply") {
+    if (!plain) return void toast.error("This email has no text to analyze.");
+    setBusy(mode === "insights" ? "sum" : "reply");
     try {
-      const { text } = await ai({ data: { mode, input: plain.slice(0, 30000) } });
-      if (mode === "summarize") setSummary(text);
-      else
+      const header = `From: ${email.from_name ? `${email.from_name} <${email.from_address}>` : email.from_address}\nSubject: ${email.subject}\nDate: ${new Date(email.created_at).toLocaleString()}\n\n`;
+      const { text } = await ai({ data: { mode, input: header + plain.slice(0, 30000) } });
+      if (mode === "insights") {
+        const [d = "", r = ""] = text.split("===REPLY===");
+        setInsights({ details: d.replace(/^\s*\**KEY DETAILS\**:?\s*/i, "").trim(), reply: r.trim() });
+      } else
         compose({
           to: email.from_address,
           subject: reSubject,
@@ -332,8 +346,8 @@ function EmailDetail({
         >
           <Forward className="mr-1 h-4 w-4" /> Forward
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => run("summarize")} disabled={busy !== null}>
-          {busy === "sum" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Summarize
+        <Button variant="ghost" size="sm" onClick={() => run("insights")} disabled={busy !== null}>
+          {busy === "sum" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Summarize & suggest reply
         </Button>
         <Button variant="ghost" size="sm" onClick={() => run("reply")} disabled={busy !== null}>
           {busy === "reply" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Smart reply
@@ -377,12 +391,28 @@ function EmailDetail({
             </div>
           </div>
         </div>
-        {summary && (
-          <div className="mt-5 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm">
-            <div className="mb-1 flex items-center gap-1 font-semibold text-primary">
-              <Sparkles className="h-4 w-4" /> Summary
+        {insights && (
+          <div className="mt-5 space-y-3 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm">
+            <div>
+              <div className="mb-1 flex items-center gap-1 font-semibold text-primary">
+                <Sparkles className="h-4 w-4" /> Key details
+              </div>
+              <div className="whitespace-pre-wrap">{insights.details}</div>
             </div>
-            <div className="whitespace-pre-wrap">{summary}</div>
+            {insights.reply && (
+              <div className="border-t border-primary/30 pt-3">
+                <div className="mb-1 font-semibold text-primary">Suggested reply</div>
+                <div className="whitespace-pre-wrap rounded-md bg-background/60 p-3">{insights.reply}</div>
+                <div className="mt-2 flex gap-2">
+                  <Button size="sm" onClick={() => useReply(insights.reply)}>
+                    <Reply className="mr-1 h-4 w-4" /> Use this reply
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setInsights(null)}>
+                    Dismiss
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         )}
         <div className="mt-6">

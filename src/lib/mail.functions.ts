@@ -130,38 +130,67 @@ const AI_PROMPTS = {
   summarize: "Summarize the following email concisely in 2-4 bullet points:",
   reply: "Write a short, professional reply to the following email. Return only the reply body, no subject line:",
   draft: "Draft a professional email for the following request. Return only the email body, no subject line:",
+  insights:
+    "Analyze the email below. First write 'KEY DETAILS' followed by short bullet points covering: who it's from and what they want, any dates/deadlines, amounts or numbers, and action items for the recipient (omit categories that don't apply). Then write a line containing only ===REPLY=== followed by a short, friendly, professional suggested reply body (no subject line, no placeholders like [Name] unless unavoidable).",
 } as const;
 
 export const aiAssist = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ mode: z.enum(["summarize", "reply", "draft"]), input: z.string().min(1).max(40000) }).parse(d),
+    z.object({ mode: z.enum(["summarize", "reply", "draft", "insights"]), input: z.string().min(1).max(40000) }).parse(d),
   )
   .handler(async ({ data }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("AI is not configured");
     const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: {
+        "Lovable-API-Key": key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "X-Lovable-AIG-SDK": "fetch",
+      },
       body: JSON.stringify({
         model: "openai/gpt-6-astra",
         input: `${AI_PROMPTS[data.mode]}\n\n${data.input}`,
+        reasoning: { effort: "low" },
+        store: false,
+        stream: true,
       }),
     });
     if (res.status === 429) throw new Error("AI is busy right now. Try again in a moment.");
     if (res.status === 402) throw new Error("AI credits are used up. Add credits to keep using AI.");
-    if (!res.ok) {
+    if (res.status === 403) throw new Error("AI isn't available for this workspace right now.");
+    if (!res.ok || !res.body) {
       console.error("AI error", res.status, await res.text());
       throw new Error("AI request failed");
     }
-    const json = await res.json();
-    let text: string = json.output_text ?? "";
-    if (!text && Array.isArray(json.output)) {
-      text = json.output
-        .flatMap((o: any) => (Array.isArray(o.content) ? o.content : []))
-        .filter((c: any) => c.type === "output_text")
-        .map((c: any) => c.text)
-        .join("");
+    // Consume the SSE stream server-side and return the final text.
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    let text = "";
+    let failed: string | null = null;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        try {
+          const ev = JSON.parse(payload);
+          if (ev.type === "response.output_text.delta") text += ev.delta ?? "";
+          else if (ev.type === "response.failed" || ev.type === "error")
+            failed = ev.response?.error?.message ?? ev.message ?? "AI request failed";
+        } catch {}
+      }
     }
-    return { text };
+    if (failed) throw new Error(failed);
+    if (!text.trim()) throw new Error("The AI didn't return an answer for this email.");
+    return { text: text.trim() };
   });

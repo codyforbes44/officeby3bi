@@ -7,6 +7,32 @@ type ListResult =
   | { state: "not_connected" | "reconnect" }
   | { state: "ok"; email: string; messages: import("./gmail.server").GmailRow[]; nextPageToken: string | null };
 
+const gmailId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+const gmailDestination = z.enum(["inbox", "archive", "spam", "trash"]);
+const gmailOrganizationSuggestion = z.object({
+  emailId: gmailId,
+  folder: gmailDestination.nullable().default(null),
+  category: z.string().trim().min(1).max(40).nullable().default(null),
+  reason: z.string().trim().min(1).max(240),
+});
+
+export type GmailOrganizationSuggestion = z.infer<typeof gmailOrganizationSuggestion> & {
+  subject: string;
+  fromAddress: string;
+  currentFolder: string;
+};
+
+function extractJsonArray(text: string) {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1];
+  const source = fenced ?? text.slice(text.indexOf("["), text.lastIndexOf("]") + 1);
+  if (!source) throw new Error("Meta Muse returned an unreadable organization plan. Try again.");
+  try {
+    return JSON.parse(source);
+  } catch {
+    throw new Error("Meta Muse returned an unreadable organization plan. Try again.");
+  }
+}
+
 async function guard<T>(fn: () => Promise<T>): Promise<T | { state: "not_connected" | "reconnect" }> {
   const { NotConnected, ReconnectNeeded } = await import("./gmail.server");
   try {
@@ -93,7 +119,7 @@ export const listGmail = createServerFn({ method: "POST" })
 
 export const getGmailMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).parse(d))
+  .inputValidator((d) => z.object({ id: gmailId }).parse(d))
   .handler(async ({ data, context }) => {
     const { gmailFetch, extractBody, headerOf } = await import("./gmail.server");
     return guard(async () => {
@@ -117,7 +143,7 @@ export const getGmailMessage = createServerFn({ method: "POST" })
 /** Moves messages to Gmail's Trash (recoverable for 30 days in Gmail). */
 export const trashGmailMessages = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ ids: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)).min(1).max(100) }).parse(d))
+  .inputValidator((d) => z.object({ ids: z.array(gmailId).min(1).max(100) }).parse(d))
   .handler(async ({ data, context }) => {
     const { gmailFetch, GMAIL_SCOPES } = await import("./gmail.server");
     return guard(async () => {
@@ -125,5 +151,118 @@ export const trashGmailMessages = createServerFn({ method: "POST" })
         await gmailFetch(context.userId, `/gmail/v1/users/me/messages/${id}/trash`, { method: "POST" }, GMAIL_SCOPES);
       }
       return { state: "ok" as const, count: data.ids.length };
+    });
+  });
+
+export const planGmailOrganization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      label: z.enum(["INBOX", "SENT", "STARRED", "ALL"]),
+      q: z.string().max(500).default(""),
+      ids: z.array(gmailId).min(1).max(200),
+      mode: z.enum(["cleanup", "categorize", "both"]),
+      instructions: z.string().trim().max(1000).default(""),
+    }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { batchMetadata } = await import("./gmail.server");
+    const { runAi } = await import("./ai.server");
+    return guard(async () => {
+      const rows = await batchMetadata(context.userId, data.ids);
+      if (!rows.length) throw new Error("There are no Gmail messages to organize here.");
+      const canMove = data.mode !== "categorize" && data.label !== "SENT";
+      const canCategorize = data.mode !== "cleanup";
+      const prompt = `You organize a Gmail mailbox. Return ONLY a JSON array. Each item must be {"emailId":"gmail message id","folder":"inbox|archive|spam|trash" or null,"category":"short reusable Gmail label" or null,"reason":"brief reason"}.
+
+Rules:
+- Include only messages where a useful change is warranted. Never invent IDs.
+- Folder moves allowed: ${canMove ? "yes" : "no; folder must be null"}.
+- Categories allowed: ${canCategorize ? "yes; use a small consistent set such as Work, Receipts, Newsletters, Personal, Travel" : "no; category must be null"}.
+- Do not move legitimate mail to Trash unless the user's instruction clearly requests it.
+- Use Spam only for clearly unwanted or deceptive mail.
+${data.label === "INBOX" ? "- Do not suggest Inbox as a destination." : ""}
+${data.instructions ? `- User instructions: ${data.instructions}` : ""}
+
+Messages:
+${JSON.stringify(rows.map((row) => ({ id: row.id, from: row.from, subject: row.subject, date: row.date, read: !row.unread, snippet: row.snippet.slice(0, 500) })))}`;
+      const raw = await runAi("muse", prompt);
+      const parsed = z.array(gmailOrganizationSuggestion).max(200).safeParse(extractJsonArray(raw));
+      if (!parsed.success) throw new Error("Meta Muse returned an invalid organization plan. Try again.");
+      const byId = new Map(rows.map((row) => [row.id, row] as const));
+      const suggestions: GmailOrganizationSuggestion[] = [];
+      for (const item of parsed.data) {
+        const row = byId.get(item.emailId);
+        if (!row) continue;
+        const folder = canMove && !(data.label === "INBOX" && item.folder === "inbox") ? item.folder : null;
+        const category = canCategorize ? item.category : null;
+        if (!folder && !category) continue;
+        suggestions.push({
+          ...item,
+          folder,
+          category,
+          subject: row.subject || "(no subject)",
+          fromAddress: row.from,
+          currentFolder: data.label.toLowerCase(),
+        });
+      }
+      return { state: "ok" as const, suggestions };
+    });
+  });
+
+export const applyGmailOrganization = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ suggestions: z.array(gmailOrganizationSuggestion).min(1).max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { gmailFetch, GMAIL_SCOPES } = await import("./gmail.server");
+    return guard(async () => {
+      const modify = async (ids: string[], addLabelIds: string[], removeLabelIds: string[]) => {
+        if (!ids.length) return;
+        await gmailFetch(context.userId, "/gmail/v1/users/me/messages/batchModify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids, addLabelIds, removeLabelIds }),
+        }, GMAIL_SCOPES);
+      };
+
+      const groups = new Map<string, string[]>();
+      for (const item of data.suggestions) {
+        if (!item.folder) continue;
+        groups.set(item.folder, [...(groups.get(item.folder) ?? []), item.emailId]);
+      }
+      await modify(groups.get("inbox") ?? [], ["INBOX"], ["SPAM", "TRASH"]);
+      await modify(groups.get("archive") ?? [], [], ["INBOX"]);
+      await modify(groups.get("spam") ?? [], ["SPAM"], ["INBOX"]);
+      for (const id of groups.get("trash") ?? []) {
+        await gmailFetch(context.userId, `/gmail/v1/users/me/messages/${id}/trash`, { method: "POST" }, GMAIL_SCOPES);
+      }
+
+      const categoryNames = [...new Set(data.suggestions.map((item) => item.category).filter((name): name is string => Boolean(name)))];
+      let categorized = 0;
+      if (categoryNames.length) {
+        const labelsResult = await gmailFetch(context.userId, "/gmail/v1/users/me/labels", undefined, GMAIL_SCOPES).then((res) => res.json());
+        const labels = new Map(((labelsResult.labels ?? []) as { id: string; name: string }[]).map((label) => [label.name.toLowerCase(), label.id]));
+        for (const name of categoryNames) {
+          let labelId = labels.get(name.toLowerCase());
+          if (!labelId) {
+            const created = await gmailFetch(context.userId, "/gmail/v1/users/me/labels", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, labelListVisibility: "labelShow", messageListVisibility: "show" }),
+            }, GMAIL_SCOPES).then((res) => res.json());
+            labelId = created.id as string;
+            labels.set(name.toLowerCase(), labelId);
+          }
+          const ids = data.suggestions.filter((item) => item.category === name).map((item) => item.emailId);
+          await modify(ids, [labelId], []);
+          categorized += ids.length;
+        }
+      }
+
+      return {
+        state: "ok" as const,
+        moved: data.suggestions.filter((item) => item.folder).length,
+        categorized,
+      };
     });
   });

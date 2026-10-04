@@ -61,8 +61,7 @@ export const deleteDomain = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: row } = await supabase.from("domains").select("provider_id").eq("id", data.id).single();
-    if (row?.provider_id) await resendFetch(`/domains/${row.provider_id}`, { method: "DELETE" }).catch(() => null);
+    // Only unlink from the app; the domain stays in the Resend account so other uses aren't broken.
     const { error } = await supabase.from("domains").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };

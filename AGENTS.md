@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Mail sending, domain management, and inbound fetches go through Resend via the connector gateway (`src/lib/resend.server.ts`); Lovable Emails can't receive mail or manage per-user domains.
+- Inbound mail arrives at `/api/public/inbound` (Svix-signed Resend `email.received` webhook, `RESEND_WEBHOOK_SECRET`) and is routed to the owner of the matching `mailboxes.address`.
+- Mailbox reads/updates happen client-side through RLS-scoped tables; anything needing secrets (send, domains, AI) is a `requireSupabaseAuth` server function in `src/lib/mail.functions.ts`.
+- Email HTML is rendered only inside a script-less sandboxed iframe to isolate untrusted content.

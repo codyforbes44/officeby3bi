@@ -5,23 +5,8 @@ import { resendFetch, type ResendDomain } from "./resend.server";
 
 const domainRe = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
-function inboundRecord(name: string) {
-  // Resend inbound MX record — shown so users can receive mail on the domain.
-  return {
-    record: "Receiving",
-    name,
-    type: "MX",
-    value: "inbound-smtp.resend.com",
-    priority: 10,
-    status: "not_started",
-  };
-}
-
 async function syncDomain(supabase: any, row: { id: string; name: string }, d: ResendDomain) {
   const records = [...(d.records ?? [])];
-  if (!records.some((r) => r.type === "MX" && r.record === "Receiving")) {
-    records.push(inboundRecord(row.name) as any);
-  }
   const { error } = await supabase
     .from("domains")
     .update({ status: d.status, records, provider_id: d.id })

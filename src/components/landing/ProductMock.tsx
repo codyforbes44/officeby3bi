@@ -83,9 +83,9 @@ function CalendarMock() {
 function DriveMock() {
   const files = [
     { icon: Folder, n: "Team", m: "12 items" },
-    { icon: FileText, n: "Contract.pdf", m: "240 KB" },
+    { icon: FileText, n: "Contract.pdf", m: "240 KB", tag: "Shared · link" },
     { icon: FileText, n: "Checklist.docx", m: "38 KB" },
-    { icon: Image, n: "Before-after.jpg", m: "2.1 MB" },
+    { icon: Image, n: "Before-after.jpg", m: "2.1 MB", tag: "Password" },
     { icon: Video, n: "Walkthrough.mp4", m: "84 MB" },
   ];
   return (
@@ -96,7 +96,8 @@ function DriveMock() {
           <li key={f.n} className="flex items-center gap-3 border-b border-border px-4 py-2.5 text-sm last:border-0">
             <f.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{f.n}</span>
-            <span className="text-xs text-muted-foreground">{f.m}</span>
+            {f.tag && <span className="shrink-0 rounded-full bg-primary/15 px-2 text-[10px] font-medium text-primary">{f.tag}</span>}
+            <span className="shrink-0 text-xs text-muted-foreground">{f.m}</span>
           </li>
         ))}
       </ul>

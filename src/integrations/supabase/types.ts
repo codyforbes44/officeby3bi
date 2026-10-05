@@ -385,13 +385,6 @@ export type Database = {
             referencedRelation: "calendars"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "calendar_events_meeting_id_fkey"
-            columns: ["meeting_id"]
-            isOneToOne: false
-            referencedRelation: "meetings"
-            referencedColumns: ["id"]
-          },
         ]
       }
       calendars: {

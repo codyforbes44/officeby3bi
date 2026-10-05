@@ -33,6 +33,9 @@ export function SiteFooter() {
             <li><Link to="/privacy" className={link}>Privacy</Link></li>
             <li><Link to="/terms" className={link}>Terms</Link></li>
             <li><Link to="/acceptable-use" className={link}>Acceptable use</Link></li>
+            <li><Link to="/products/meet/privacy" className={link}>Meets privacy</Link></li>
+            <li><Link to="/products/meet/terms" className={link}>Meets terms</Link></li>
+            <li><Link to="/products/meet/acceptable-use" className={link}>Meets acceptable use</Link></li>
           </ul>
         </nav>
       </div>

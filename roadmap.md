@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Dedicated 3ʙɪ install page with browser-aware download button and cyan phone preview
+- [x] Dedicated 3ʙɪ install page with browser-aware download button and cyan phone preview; verified prompt handling, fallback instructions and phone layout
 - [x] Marketing site rebuild, phone first, with Meets nav item
 - [x] 3ʙɪ Meets app (LiveKit keys saved): dashboard, instant/scheduled meetings, personal rooms, waiting room, host controls, recording, captions, calendar + booking Meets links
 - [x] Signed-in E2E: dashboard → instant meeting → lobby → joined live as host; event/type dialogs verified

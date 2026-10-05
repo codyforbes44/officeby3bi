@@ -27,7 +27,7 @@ export type ProductPageProps = {
 export function HeroBackdrop({ src }: { src: string }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      <div className="hero-pulse-image absolute inset-0 bg-cover bg-[position:70%_center] bg-no-repeat opacity-60 md:bg-right md:opacity-80" style={{ backgroundImage: `url(${src})` }} />
+      <img src={src} alt="" className="hero-pulse-image absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-60 md:object-right md:opacity-80" />
       <div className="absolute inset-0 bg-background/70 md:bg-transparent md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/30" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
       <div className="hero-pulse-glow absolute inset-0 bg-[image:var(--gradient-hero)]" />

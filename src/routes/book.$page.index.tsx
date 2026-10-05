@@ -39,7 +39,7 @@ function BookingPage() {
           {p.types.map((t) => (
             <li key={t.slug}>
               <Link to="/book/$page/$type" params={{ page: p.slug, type: t.slug }}
-                className="block rounded-xl border border-border p-4 transition-colors hover:border-primary">
+                className="block rounded-lg border border-primary/20 bg-background/40 p-4 transition-colors hover:border-primary">
                 <div className="font-semibold">{t.name}</div>
                 <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {t.duration} min</span>

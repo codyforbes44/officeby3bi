@@ -82,8 +82,8 @@ function AdminPage() {
     );
 
   return (
-    <div id="main" className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <div className="app-workspace h-full overflow-y-auto">
+      <div className="mx-auto max-w-6xl px-4 py-6 pb-[max(6rem,env(safe-area-inset-bottom))] sm:px-6 lg:pb-6">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-6 w-6 text-primary" aria-hidden />
           <h1 className="font-display text-2xl font-semibold">Admin</h1>
@@ -121,7 +121,7 @@ function ErrorBox({ error }: { error: unknown }) {
 }
 function TableWrap({ head, children, empty }: { head: string[]; children: ReactNode; empty?: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="app-card overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[640px] text-sm">
         <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
           <tr>{head.map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
@@ -157,7 +157,7 @@ function Overview() {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {stats.map(([label, n, tab]) => (
-        <Link key={label} to="/admin" search={{ tab }} className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/60">
+        <Link key={label} to="/admin" search={{ tab }} className="app-card rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/60">
           <div className="text-xs text-muted-foreground">{label}</div>
           <div className="mt-1 font-display text-3xl font-semibold">{n}</div>
         </Link>

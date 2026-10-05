@@ -9,6 +9,6 @@ import type { CallProps } from "./CallInner";
 export function Call(props: CallProps) {
   const [Inner, setInner] = useState<ComponentType<CallProps> | null>(null);
   useEffect(() => { import("./CallInner").then((m) => setInner(() => m.CallInner)); }, []);
-  if (!Inner) return <div className="fixed inset-0 grid place-items-center bg-black text-white text-sm">Connecting…</div>;
+  if (!Inner) return <div className="secure-electric fixed inset-0 grid place-items-center bg-background text-sm text-foreground">Connecting…</div>;
   return <Inner {...props} />;
 }

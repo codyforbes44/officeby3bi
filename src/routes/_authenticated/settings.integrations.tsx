@@ -37,8 +37,8 @@ const SCOPES = [
 
 function IntegrationsPage() {
   return (
-    <div id="main" className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-10 px-4 py-6 pb-24 sm:px-6 lg:pb-6">
+    <div className="app-workspace h-full overflow-y-auto">
+      <div className="mx-auto max-w-3xl space-y-10 px-4 py-6 pb-[max(6rem,env(safe-area-inset-bottom))] sm:px-6 lg:pb-6">
         <h1 className="font-display text-2xl font-semibold">Integrations</h1>
         <AiEngine />
         <Keys />
@@ -78,7 +78,7 @@ function AiEngine() {
             role="radio"
             aria-checked={data === o.id}
             onClick={() => pick(o.id)}
-            className={`min-h-11 rounded-lg border p-4 text-left transition-colors ${data === o.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}
+            className={`app-card min-h-11 rounded-lg border p-4 text-left transition-colors ${data === o.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}
           >
             <span className="flex items-center justify-between font-medium">{o.t}{data === o.id && <Check className="h-4 w-4 text-primary" aria-hidden />}</span>
             <span className="mt-1 block text-sm text-muted-foreground">{o.d}</span>
@@ -143,7 +143,7 @@ function Keys() {
         </div>
       )}
 
-      <form onSubmit={onCreate} className="space-y-3 rounded-lg border border-border p-4">
+      <form onSubmit={onCreate} className="app-card space-y-3 rounded-lg border border-border p-4">
         <label className="block text-sm font-medium" htmlFor="key-name">New key name</label>
         <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude on my laptop" maxLength={80} />
         <fieldset className="flex flex-wrap gap-2">

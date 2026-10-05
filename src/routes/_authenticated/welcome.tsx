@@ -51,8 +51,8 @@ function Welcome() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-8">
+    <div className="secure-electric flex min-h-dvh items-center justify-center bg-background px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="app-card w-full max-w-lg rounded-lg border border-border bg-card p-5 sm:p-8">
         <ol className="mb-6 flex gap-2 text-xs" aria-label="Setup steps">
           {["Domain", "DNS records", "First address"].map((t, i) => (
             <li key={t} className={`flex-1 rounded-full border px-2 py-1 text-center ${i === 0 ? "border-primary bg-primary/15 font-semibold text-primary" : "border-border text-muted-foreground"}`}>

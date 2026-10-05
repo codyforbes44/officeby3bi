@@ -26,7 +26,7 @@ export function DrivePicker({ onPick, onClose, maxBytes }: { onPick: (f: PickedF
   const over = maxBytes !== undefined && total > maxBytes;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="secure-electric secure-overlay">
         <DialogHeader><DialogTitle>Attach from Drive</DialogTitle></DialogHeader>
         <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" placeholder="Search your files" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search files" /></div>
         <ul className="max-h-80 divide-y divide-border overflow-y-auto">

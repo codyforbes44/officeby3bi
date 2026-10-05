@@ -6,3 +6,4 @@
 - [ ] Publish the live site (crash fix + Meets + calendar links + meet.* redirect fix)
 - [x] 3ʙɪ Maps: /maps (search, directions, saved places), booking-page mini map + email directions link, /products/maps, menu + homepage
 - [ ] maps.3bi.io DNS at GoDaddy + connect in Project Settings → Domains (user)
+- [x] Restyle every authenticated workspace and secure overlay with the Electric Cyan system; verified 11 signed-in routes at 390, 820 and 1440px with no overflow or runtime errors

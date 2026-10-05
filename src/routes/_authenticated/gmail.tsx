@@ -178,8 +178,8 @@ function GmailPage() {
 
   return (
     <>
-      <section aria-label="Gmail messages" className={`${id ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}>
-        <div className="space-y-3 border-b border-border p-3 sm:p-4">
+      <section aria-label="Gmail messages" className={`app-panel ${id ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}>
+        <div className="app-toolbar space-y-3 border-b border-border p-3 sm:p-4">
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-xl font-semibold">Gmail</h1>
@@ -237,7 +237,7 @@ function GmailPage() {
             </li>
           ) : (
             messages.map((m) => (
-              <li key={m.id} className={`border-b border-border hover:bg-accent ${m.id === id ? "bg-accent" : ""}`}>
+              <li key={m.id} className={`border-b border-border transition-colors hover:bg-accent ${m.id === id ? "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]" : ""}`}>
                 <button
                   type="button"
                   className="w-full px-4 py-3 text-left"
@@ -264,7 +264,7 @@ function GmailPage() {
           )}
         </ul>
       </section>
-      <section aria-label="Message" className={`${id ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
+      <section aria-label="Message" className={`app-workspace ${id ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {id ? (
           <GmailReader key={id} id={id} onBack={() => navigate({ to: "/gmail", search: { label } })} onReconnect={connect} />
         ) : (
@@ -361,7 +361,7 @@ function GmailMuseOrganizer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-hidden p-0">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] max-w-2xl overflow-hidden p-0">
         <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
           <DialogTitle className="flex items-center gap-2 font-display"><Sparkles className="h-5 w-5 text-primary" /> Organize Gmail with Meta Muse</DialogTitle>
           <DialogDescription>{suggestions ? "Review every suggestion before applying it to Gmail." : `Analyze ${messages.length} loaded message${messages.length === 1 ? "" : "s"}. Nothing changes without your approval.`}</DialogDescription>

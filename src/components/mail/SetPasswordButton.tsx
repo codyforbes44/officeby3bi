@@ -34,7 +34,7 @@ export function SetPasswordButton({ className }: { className?: string }) {
         <KeyRound className="h-4 w-4" aria-hidden /> Password
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="secure-electric secure-overlay">
           <DialogHeader>
             <DialogTitle>Set your password</DialogTitle>
             <DialogDescription>

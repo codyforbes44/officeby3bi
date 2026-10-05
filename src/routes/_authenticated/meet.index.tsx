@@ -68,7 +68,7 @@ function MeetDashboard() {
 
   return (
     <AppShell>
-    <div className="h-full overflow-y-auto"><div className="mx-auto w-full max-w-3xl p-4 md:p-8 space-y-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <div className="app-workspace h-full overflow-y-auto"><div className="mx-auto w-full max-w-3xl space-y-6 p-4 pb-[max(6rem,env(safe-area-inset-bottom))] md:p-8 lg:pb-8">
       <header>
         <h1 className="text-2xl font-semibold">Meets</h1>
         <p className="text-sm text-muted-foreground">Video meetings on your own links.</p>
@@ -82,7 +82,7 @@ function MeetDashboard() {
       </section>
       <div className="text-sm space-y-1">
         {room && (
-          <div className="flex items-center gap-2 rounded-lg border border-border p-3">
+          <div className="app-card flex items-center gap-2 rounded-lg border border-border p-3">
             <Link2 className="h-4 w-4 text-primary shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">Your personal room</p>
@@ -112,7 +112,7 @@ function MeetDashboard() {
         <section className="space-y-2">
           <h2 className="font-semibold">Upcoming</h2>
           {upcoming.map((m: any) => (
-            <Card key={m.id}><CardContent className="flex items-center gap-3 p-3">
+            <Card key={m.id} className="app-card"><CardContent className="flex items-center gap-3 p-3">
               <Users className="h-4 w-4 text-primary shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{m.title}</p>
@@ -129,7 +129,7 @@ function MeetDashboard() {
         <section className="space-y-2">
           <h2 className="font-semibold">Recent meetings</h2>
           {recent.map((m: any) => (
-            <Card key={m.id}><CardContent className="flex items-center gap-3 p-3">
+            <Card key={m.id} className="app-card"><CardContent className="flex items-center gap-3 p-3">
               <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{m.title}</p>
@@ -145,7 +145,7 @@ function MeetDashboard() {
         <section className="space-y-2">
           <h2 className="font-semibold">Recordings & notes</h2>
           {data!.recordings.map((r: any) => (
-            <Card key={r.id}><CardContent className="flex items-center gap-3 p-3">
+            <Card key={r.id} className="app-card"><CardContent className="flex items-center gap-3 p-3">
               <Radio className="h-4 w-4 shrink-0 text-muted-foreground" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{new Date(r.started_at).toLocaleString("en-US")}</p>

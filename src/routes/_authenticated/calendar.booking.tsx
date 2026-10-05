@@ -44,7 +44,7 @@ function BookingSettings() {
 
   return (
     <AppShell>
-      <div className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+      <div className="app-workspace min-w-0 flex-1 overflow-y-auto p-4 pb-[max(6rem,env(safe-area-inset-bottom))] md:p-6 lg:pb-6">
         <div className="mx-auto max-w-4xl space-y-6">
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="ghost" size="icon" aria-label="Back to calendar"><Link to="/calendar"><ArrowLeft className="h-4 w-4" /></Link></Button>
@@ -52,7 +52,7 @@ function BookingSettings() {
             <Button onClick={() => setEditPage({ name: "", slug: "", description: "", color: "#a3e635", time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, mailbox_id: null, active: true })} className="gap-2"><Plus className="h-4 w-4" /> New page</Button>
           </div>
           {pages.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">
+            <div className="app-card rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
               Create a booking page for each business — for example one for Magnolia Maids sending from hello@magnoliamaids.pro.
             </div>
           ) : (
@@ -97,7 +97,7 @@ function PageDialog({ page, onClose, onSaved }: { page: Partial<Page>; onClose: 
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{page.id ? "Edit booking page" : "New booking page"}</DialogTitle></DialogHeader>
         <form id="page-form" className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div><Label>Business name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value, slug: page.id ? (f.slug ?? "") : slugify(e.target.value) })} placeholder="Magnolia Maids" /></div>
@@ -133,7 +133,7 @@ function PageDetail({ page, onEdit }: { page: Page; onEdit: () => void }) {
   const url = typeof window !== "undefined" ? `${window.location.origin}/book/${page.slug}` : `/book/${page.slug}`;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-4">
+      <div className="app-card flex flex-wrap items-center gap-2 rounded-lg border border-border p-4">
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{page.name} {!page.active && <span className="text-xs text-muted-foreground">(off)</span>}</div>
           <div className="truncate text-sm text-muted-foreground">{url}</div>
@@ -197,7 +197,7 @@ function TypeDialog({ page, t, onClose, onSaved }: { page: Page; t: Partial<ETyp
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{t.id ? "Edit meeting type" : "New meeting type"}</DialogTitle></DialogHeader>
         <form id="type-form" className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div className="col-span-2"><Label>Name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="1-hour cleaning estimate" /></div>
@@ -345,7 +345,7 @@ function BookingsList({ page }: { page: Page }) {
       )}
       {moving && (
         <Dialog open onOpenChange={(o) => !o && setMoving(null)}>
-          <DialogContent>
+          <DialogContent className="secure-electric secure-overlay">
             <DialogHeader><DialogTitle>Reschedule {moving.guest_name}</DialogTitle></DialogHeader>
             <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label="New time" />
             <p className="text-sm text-muted-foreground">The guest gets an email with the new time.</p>

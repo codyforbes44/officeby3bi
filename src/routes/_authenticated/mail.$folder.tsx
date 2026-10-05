@@ -234,9 +234,9 @@ function MailPage() {
     <>
       <section
         aria-label={`${label} messages`}
-        className={`${current ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
+        className={`app-panel ${current ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
       >
-        <div className="border-b border-border p-3 sm:p-4">
+        <div className="app-toolbar border-b border-border p-3 sm:p-4">
           <div className="mb-3 flex items-center gap-2">
             <h1 className="mr-auto font-display text-xl font-semibold">{label}</h1>
             <Button size="sm" variant="outline" className="h-11 gap-1.5 px-2 md:h-9" onClick={() => setOrganizerOpen(true)} disabled={!emails.length}>
@@ -267,7 +267,7 @@ function MailPage() {
           )}
         </div>
         {sel.length > 0 && (
-          <div className="flex items-center gap-1 border-b border-border bg-muted px-3 py-1 text-sm" role="toolbar" aria-label="Selected messages">
+          <div className="app-toolbar flex items-center gap-1 border-b border-border bg-muted px-3 py-1 text-sm" role="toolbar" aria-label="Selected messages">
             <span className="mr-auto">{sel.length} selected</span>
             <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Organize selected with Muse" title="Organize with Muse" onClick={() => setOrganizerOpen(true)}>
               <Sparkles className="h-4 w-4" />
@@ -331,7 +331,7 @@ function MailPage() {
             filtered.map((e) => (
               <li
                 key={e.id}
-                className={`flex gap-3 border-b border-border px-3 py-3 hover:bg-accent sm:px-4 ${e.id === id ? "bg-accent" : ""}`}
+                className={`flex gap-3 border-b border-border px-3 py-3 transition-colors hover:bg-accent sm:px-4 ${e.id === id ? "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
               >
                 <div className="-m-2 flex items-start p-2 pt-3">
                   <Checkbox
@@ -379,7 +379,7 @@ function MailPage() {
           )}
         </ul>
       </section>
-      <section aria-label="Message" className={`${current ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
+      <section aria-label="Message" className={`app-workspace ${current ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
         {current ? (
           <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} onSpam={(spam) => spamAction([current.id], spam)} />
         ) : (
@@ -472,7 +472,7 @@ function MuseOrganizer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-hidden p-0">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] max-w-2xl overflow-hidden p-0">
         <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
           <DialogTitle className="flex items-center gap-2 font-display"><Sparkles className="h-5 w-5 text-primary" /> Organize with Meta Muse</DialogTitle>
           <DialogDescription>{suggestions ? "Review every suggestion before applying it." : `Analyze ${count} message${count === 1 ? "" : "s"} in ${folder}. Nothing changes without your approval.`}</DialogDescription>

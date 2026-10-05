@@ -13,6 +13,7 @@ export const Route = createFileRoute("/products/meet")({
   head: () => productHead(
     "3ʙɪ Meets — Video meetings with AI notes, included free",
     "HD video meetings with guest links, waiting rooms, recordings saved to Drive and AI notes emailed after every call. Included with every 3ʙɪ account.",
+    "og-meet.jpg",
   ),
   component: MeetPage,
 });

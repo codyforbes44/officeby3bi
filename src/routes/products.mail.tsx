@@ -3,7 +3,7 @@ import { AtSign, Bell, Paperclip, Shield, Smartphone, Sparkles } from "lucide-re
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
 
 export const Route = createFileRoute("/products/mail")({
-  head: () => productHead("3ʙɪ Mail — Business email on your own domain", "Send and receive as hello@yourbusiness.com with aliases, AI summaries, suggested replies and smart spam control."),
+  head: () => productHead("3ʙɪ Mail — Business email on your own domain", "Send and receive as hello@yourbusiness.com with aliases, AI summaries, suggested replies and smart spam control.", "og-mail.jpg"),
   component: () => (
     <ProductPage
       id="mail"

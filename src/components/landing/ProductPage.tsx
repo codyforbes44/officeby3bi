@@ -95,7 +95,8 @@ export function CtaBand() {
   );
 }
 
-export function productHead(title: string, description: string) {
+export function productHead(title: string, description: string, image?: string) {
+  const img = image ? `https://3bi.io/${image}?v=5` : undefined;
   return {
     meta: [
       { title },
@@ -104,6 +105,12 @@ export function productHead(title: string, description: string) {
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(img ? [
+        { property: "og:image", content: img },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:image", content: img },
+      ] : []),
     ],
   };
 }

@@ -3,7 +3,7 @@ import { Eye, FolderTree, Link2, Lock, Paperclip, UploadCloud } from "lucide-rea
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
 
 export const Route = createFileRoute("/products/drive")({
-  head: () => productHead("3ʙɪ Drive — Private file storage and sharing", "Store, preview and share photos, videos, PDFs and Office files with teammates or password-protected links."),
+  head: () => productHead("3ʙɪ Drive — Private file storage and sharing", "Store, preview and share photos, videos, PDFs and Office files with teammates or password-protected links.", "og-drive.jpg"),
   component: () => (
     <ProductPage
       id="drive"

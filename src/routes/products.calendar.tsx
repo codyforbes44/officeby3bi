@@ -3,7 +3,7 @@ import { Bell, CalendarDays, Globe, Link2, Mail, Repeat } from "lucide-react";
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
 
 export const Route = createFileRoute("/products/calendar")({
-  head: () => productHead("3ʙɪ Calendar — Calendar and online booking", "Share a booking page, offer multiple meeting types and send invites and reminders from your own email address."),
+  head: () => productHead("3ʙɪ Calendar — Calendar and online booking", "Share a booking page, offer multiple meeting types and send invites and reminders from your own email address.", "og-calendar.jpg"),
   component: () => (
     <ProductPage
       id="calendar"

@@ -1,10 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import {
-  ArrowRight, Bell, Briefcase, CalendarDays, Check, HardDrive, Lock, Mail, Paperclip, Plug,
-  Shield, Sparkles, Users, Video, MapPin, Wrench,
-} from "lucide-react";
+import { ArrowRight, Bell, Briefcase, CalendarDays, Check, HardDrive, Lock, Mail, MapPin, Paperclip, Plug, Shield, Sparkles, Users, Video, Wrench } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -13,271 +10,118 @@ import calShot from "@/assets/calendar-showcase.jpg";
 import driveShot from "@/assets/drive-showcase.jpg";
 import meetShot from "@/assets/meet-showcase.jpg";
 import mapsShot from "@/assets/maps-showcase.jpg";
-import intShot from "@/assets/integrations-showcase.jpg";
 import { DomainStart } from "@/components/landing/DomainStart";
-import { ProductMock } from "@/components/landing/ProductMock";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS, type ProductId } from "@/components/landing/products";
 
-const currentHost = createIsomorphicFn()
-  .server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "")
-  .client(() => window.location.host);
-
-const TITLE = "3ʙɪ — Mail, Calendar, Drive, Meets & Maps on your own domain";
-const DESC = "The 3ʙɪ productivity suite: business email, online booking, private file storage, video meetings and maps with directions, all on the domain you already own.";
+const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
+const TITLE = "3ʙɪ — Your business, connected";
+const DESC = "Mail, Calendar, Drive, Meets and Maps work together on your own domain — one private productivity suite for your business.";
 
 export const Route = createFileRoute("/")({
-  // calendar.* / drive.* / meet.* / maps.* hosts open their app instead of the suite homepage.
   beforeLoad: () => {
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
     if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
     if (/^meet\./i.test(currentHost())) throw redirect({ to: "/products/meet" });
     if (/^maps\./i.test(currentHost())) throw redirect({ to: "/maps" });
   },
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://3bi.io/og.jpg?v=5" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "https://3bi.io/og.jpg?v=5" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: TITLE }, { name: "description", content: DESC }, { property: "og:title", content: TITLE },
+    { property: "og:description", content: DESC }, { property: "og:type", content: "website" },
+    { property: "og:image", content: "https://3bi.io/og.jpg?v=5" }, { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" }, { name: "twitter:image", content: "https://3bi.io/og.jpg?v=5" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: Home,
 });
 
-const TOGETHER = [
-  { icon: CalendarDays, t: "Bookings land in your inbox", d: "Every new or cancelled booking arrives as a notice in Mail." },
-  { icon: Mail, t: "Invites from your address", d: "Guests get confirmations from hello@yourbusiness." },
-  { icon: Paperclip, t: "Attach from Drive", d: "Add Drive files to email, or save attachments to Drive." },
-  { icon: Video, t: "Meetings that file themselves", d: "Recordings go to Drive; AI notes arrive in Mail." },
-  { icon: MapPin, t: "Directions in every booking", d: "In-person bookings show a map, and confirmations include a live-traffic directions link." },
-  { icon: Sparkles, t: "AI that asks first", d: "Summaries, replies and cleanup — nothing changes until you approve." },
-  { icon: Bell, t: "One set of alerts", d: "Mail, bookings and reminders in one place on every device." },
+const shots: Record<ProductId, string> = { mail: mailShot, calendar: calShot, drive: driveShot, meet: meetShot, maps: mapsShot };
+const workflow = [
+  { icon: CalendarDays, title: "A customer books", detail: "Your availability, their time zone." },
+  { icon: Video, title: "Meets joins in", detail: "A guest link appears automatically." },
+  { icon: HardDrive, title: "Drive keeps the work", detail: "Recordings and shared files stay together." },
+  { icon: MapPin, title: "Maps guides the way", detail: "Live-traffic directions for in-person visits." },
+  { icon: Mail, title: "Mail closes the loop", detail: "Branded confirmations, notes and follow-up." },
 ];
-
-const STEPS = [
-  { t: "Create your account", d: "Sign up with Google or email in seconds." },
-  { t: "Connect your domain", d: "Copy a few DNS records. No domain transfer." },
-  { t: "Use every app", d: "Send mail, share a booking link, store files, meet and give directions right away." },
+const steps = [
+  { title: "Create your account", detail: "Sign up with Google or email in seconds." },
+  { title: "Connect your domain", detail: "Copy a few DNS records. Your domain never moves." },
+  { title: "Open every app", detail: "Mail, book, share, meet and give directions from one account." },
 ];
-
-const AUDIENCES = [
-  { icon: Wrench, t: "Service businesses", d: "Cleaners, salons, trades and studios taking bookings online." },
-  { icon: Briefcase, t: "Freelancers & consultants", d: "A pro address, a booking link and a place for client files." },
-  { icon: Users, t: "Small teams", d: "Shared folders and addresses without enterprise complexity." },
+const audiences = [
+  { icon: Wrench, title: "Service businesses", detail: "Bookings, directions and customer conversations in one flow." },
+  { icon: Briefcase, title: "Independent professionals", detail: "A professional address, booking page and secure client files." },
+  { icon: Users, title: "Small teams", detail: "Shared work without enterprise complexity or scattered subscriptions." },
 ];
-
-const TRUST = ["Your domain stays where it is", "Keep existing Outlook or Google mail", "Mail and files visible only to you", "Email content safely isolated", "AI changes only after your review", "Installs on phone and desktop"];
-
-const STRIP = ["Your own domain", "No ads, ever", "Guests need no account", "Installs on any device"];
-
-const SHOWCASES = [
-  { name: "3ʙɪ Mail", to: "/products/mail", src: mailShot, alt: "3ʙɪ Mail inbox with aliases and an AI summary" },
-  { name: "3ʙɪ Calendar", to: "/products/calendar", src: calShot, alt: "3ʙɪ Calendar booking page and week view" },
-  { name: "3ʙɪ Drive", to: "/products/drive", src: driveShot, alt: "3ʙɪ Drive files with previews and share links" },
-  { name: "3ʙɪ Meets", to: "/products/meet", src: meetShot, alt: "3ʙɪ Meets video call with live captions" },
-  { name: "3ʙɪ Maps", to: "/products/maps", src: mapsShot, alt: "3ʙɪ Maps with a live-traffic route" },
-  { name: "Integrations", to: "/integrations", src: intShot, alt: "3ʙɪ connecting to your domain, calendars and AI tools" },
-] as const;
-
-const FAQ = [
-  { q: "Do I need to move my domain?", a: "No. Your domain stays with your provider (GoDaddy, Cloudflare, Namecheap…). You only add a few records." },
+const trust = ["Your domain stays where it is", "Keep existing Outlook or Google mail", "Mail and files stay private", "Email content is safely isolated", "AI changes require your review", "Installs on phone and desktop"];
+const faq = [
+  { q: "Do I need to move my domain?", a: "No. Your domain stays with your provider. You only add a few records." },
   { q: "Will my current email stop working?", a: "Not if you use a subdomain like inbox.yourbusiness.com — your existing Outlook or Google mail keeps working." },
   { q: "Do I have to use every app?", a: "No. One account opens Mail, Calendar, Drive, Meets and Maps — use whichever you need." },
   { q: "How do customers book with me?", a: "Create a booking page in Calendar, add meeting types and hours, then share the link." },
   { q: "How much can I store in Drive?", a: "There's no overall limit today; single files can be up to 5 GB." },
-  { q: "Is Maps included?", a: "Yes. Maps is included with every account and powered by Mapbox, with business search and live-traffic directions. Guests can open it without signing in." },
-  { q: "When is Meets available?", a: "Meets is live now at meet.3bi.io — included with every account, guests join by link with no sign-up." },
+  { q: "Is Maps included?", a: "Yes. Maps is included with every account and powered by Mapbox, with business search and live-traffic directions." },
+  { q: "Is Meets live?", a: "Yes. Guests join by link without creating an account, and recordings can save to Drive." },
 ];
 
-function Home() {
-  const [tab, setTab] = useState<ProductId>("mail");
-  return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
-      <SiteHeader />
-      <main>
-        <section className="relative">
-          {/* Layered hero backdrop: image → scrim for text contrast → lime gradient touch.
-              The image and lime glow breathe on slow, offset pulses. */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div
-              className="hero-pulse-image absolute inset-0 bg-cover bg-center bg-no-repeat"
-              style={{ backgroundImage: `url(${heroBg})` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/45 to-background/20 max-lg:from-background max-lg:via-background/60" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
-            <div className="hero-pulse-glow absolute inset-0 bg-[image:var(--gradient-hero)]" />
-          </div>
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24">
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden /> Mail · Calendar · Drive · Meets · Maps
-              </p>
-              <h1 className="mt-4 text-balance font-display text-[2.5rem] font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
-                Your business, on <span className="text-primary">your own</span> domain.
-              </h1>
-              <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">
-                Email, bookings, files, video meetings and maps in one private suite — at hello@yourbusiness.com, with AI that never acts without you.
-              </p>
-              <div className="mt-7"><DomainStart id="hero-domain" /></div>
-              <p className="mt-3 text-sm text-muted-foreground">Free to start · No domain transfer · Any provider</p>
-            </div>
-            <div className="mx-auto w-full min-w-0 max-w-md lg:max-w-none">
-              <div role="tablist" aria-label="Preview an app" className="-mx-4 mb-3 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-1 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-1 sm:px-1">
-                {PRODUCTS.map((p) => (
-                  <button
-                    key={p.id}
-                    role="tab"
-                    aria-selected={tab === p.id}
-                    onClick={() => setTab(p.id)}
-                    className={`flex min-h-11 shrink-0 snap-start items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors motion-reduce:transition-none sm:rounded-xl sm:border-0 sm:px-2 ${tab === p.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground sm:bg-transparent"}`}
-                  >
-                    <p.icon className="h-4 w-4" aria-hidden />{p.short}
-                  </button>
-                ))}
-              </div>
-              <div role="tabpanel" key={tab} className="animate-in fade-in duration-300 motion-reduce:animate-none"><ProductMock id={tab} /></div>
-            </div>
-          </div>
-        </section>
-
-        <section aria-label="Why 3ʙɪ" className="border-t border-border/60 bg-sidebar">
-          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-4 py-5 text-sm sm:px-6 md:grid-cols-4">
-            {STRIP.map((x) => <li key={x} className="flex min-w-0 items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0">{x}</span></li>)}
-          </ul>
-        </section>
-
-        <section aria-labelledby="suite" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="suite" className="text-balance font-display text-3xl font-semibold sm:text-4xl">Five apps. One account.</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">Talk to customers, take bookings, keep files, meet and help customers find you — without stitching together five subscriptions.</p>
-            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5 lg:gap-4">
-              {PRODUCTS.map((p) => (
-                <Link key={p.id} to={p.to} className="group flex w-[80%] shrink-0 snap-start flex-col rounded-2xl border border-border bg-card p-5 hover:border-primary/50 sm:w-auto">
-                  <div className="flex items-center justify-between gap-2">
-                    <p.icon className="h-7 w-7 shrink-0 text-primary" aria-hidden />
-                    <span className="min-w-0 truncate rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">Live · {p.host}</span>
-                  </div>
-                  <h3 className="mt-4 font-display text-xl font-semibold">{p.name}</h3>
-                  <p className="text-sm text-muted-foreground">{p.tag}</p>
-                  <ul className="mt-4 flex-1 space-y-2 text-sm">
-                    {p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />{x}</li>)}
-                  </ul>
-                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary">Learn more <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden /></span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="action" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="action" className="font-display text-3xl font-semibold sm:text-4xl">See it in action</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">Real screens from every app, on phone and computer.</p>
-            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 lg:gap-4">
-              {SHOWCASES.map((s) => (
-                <Link key={s.to} to={s.to} className="group w-[85%] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card hover:border-primary/50 sm:w-auto">
-                  <img src={s.src} alt={s.alt} width={1600} height={1000} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
-                  <div className="flex items-center justify-between gap-3 p-4">
-                    <span className="min-w-0 truncate font-semibold">{s.name}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="together" className="border-t border-border/60 bg-sidebar">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="together" className="font-display text-3xl font-semibold sm:text-4xl">Better together</h2>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-              {TOGETHER.map((f) => (
-                <div key={f.t} className="flex gap-4 rounded-2xl border border-border bg-card p-5 sm:block">
-                  <f.icon className="h-6 w-6 shrink-0 text-primary" aria-hidden />
-                  <div><h3 className="font-semibold sm:mt-3">{f.t}</h3><p className="mt-1 text-sm text-muted-foreground">{f.d}</p></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="how" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="how" className="font-display text-3xl font-semibold sm:text-4xl">Set up in three steps</h2>
-            <ol className="mt-8 grid gap-3 md:grid-cols-3 md:gap-4">
-              {STEPS.map((s, i) => (
-                <li key={s.t} className="flex gap-4 rounded-2xl border border-border bg-card p-5 md:block md:p-6">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span>
-                  <div><h3 className="font-display text-lg font-semibold md:mt-4">{s.t}</h3><p className="mt-1 text-sm text-muted-foreground">{s.d}</p></div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section aria-labelledby="who" className="border-t border-border/60">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-2">
-            <div>
-              <h2 id="who" className="font-display text-3xl font-semibold sm:text-4xl">Built for small businesses</h2>
-              <div className="mt-8 space-y-5">
-                {AUDIENCES.map((a) => (
-                  <div key={a.t} className="flex gap-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10"><a.icon className="h-5 w-5 text-primary" aria-hidden /></span>
-                    <div><h3 className="font-semibold">{a.t}</h3><p className="text-sm text-muted-foreground">{a.d}</p></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-primary/30 bg-card p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Example: a cleaning company</p>
-              <ul className="mt-5 space-y-4 text-sm">
-                <li className="flex gap-3"><Mail className="h-5 w-5 shrink-0 text-primary" aria-hidden /><span><span className="font-medium">hello@magnoliamaids.pro</span> answers quote requests with AI-suggested replies.</span></li>
-                <li className="flex gap-3"><CalendarDays className="h-5 w-5 shrink-0 text-primary" aria-hidden /><span>Customers book a <span className="font-medium">Standard</span> or <span className="font-medium">Deep clean</span> from one link.</span></li>
-                <li className="flex gap-3"><HardDrive className="h-5 w-5 shrink-0 text-primary" aria-hidden /><span>Checklists and contracts live in a shared <span className="font-medium">Team</span> folder.</span></li>
-                <li className="flex gap-3"><Video className="h-5 w-5 shrink-0 text-primary" aria-hidden /><span>Walkthrough calls with new clients, notes saved automatically.</span></li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="trust" className="border-t border-border/60 bg-sidebar">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
-            <div>
-              <Shield className="h-8 w-8 text-primary" aria-hidden />
-              <h2 id="trust" className="mt-4 font-display text-3xl font-semibold">Private and in your control</h2>
-              <p className="mt-3 text-muted-foreground">Your brand, your domain, your data. No ads, and no AI acting without a review step.</p>
-            </div>
-            <ul className="grid gap-3 self-center sm:grid-cols-2">
-              {TRUST.map((x) => <li key={x} className="flex items-center gap-3 text-sm"><Lock className="h-4 w-4 shrink-0 text-primary" aria-hidden />{x}</li>)}
-            </ul>
-          </div>
-        </section>
-
-        <section aria-labelledby="integrations" className="border-t border-border/60">
-          <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-14 sm:px-6 md:flex-row md:items-center md:py-20">
-            <Plug className="h-10 w-10 shrink-0 text-primary" aria-hidden />
-            <div className="flex-1">
-              <h2 id="integrations" className="font-display text-2xl font-semibold sm:text-3xl">Connects to your tools</h2>
-              <p className="mt-2 text-muted-foreground">Works with any domain provider, Gmail, Google/Apple/Outlook calendars and Mapbox — plus AI assistants through scoped keys.</p>
-            </div>
-            <Button asChild variant="outline" size="lg" className="h-12 self-start md:self-auto"><Link to="/integrations">See integrations <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
-          </div>
-        </section>
-
-        <Faq items={FAQ} />
-
-        <CtaBand />
-      </main>
-      <SiteFooter />
+function SuiteMosaic() {
+  const [active, setActive] = useState<ProductId>("mail");
+  const featured = PRODUCTS.find((product) => product.id === active);
+  if (!featured) return null;
+  return <div className="grid gap-3 md:grid-cols-12 md:gap-4">
+    <article className="group relative overflow-hidden rounded-xl border border-primary/20 bg-card md:col-span-8 md:row-span-2">
+      <img src={shots[active]} alt={`${featured.name} product interface`} width={1600} height={1000} className="aspect-[16/10] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.01] group-hover:opacity-100 motion-reduce:transition-none" />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-card via-card/90 to-transparent p-5 pt-16 sm:p-7 sm:pt-24">
+        <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase text-primary">Live at {featured.host}</p><h3 className="mt-1 font-display text-2xl font-bold sm:text-3xl">{featured.name}</h3><p className="mt-1 max-w-lg text-sm text-muted-foreground">{featured.points[0]}</p></div><Button asChild size="icon" aria-label={`Explore ${featured.name}`}><Link to={featured.to}><ArrowRight /></Link></Button></div>
+      </div>
+    </article>
+    <div className="grid grid-cols-2 gap-3 md:col-span-4 md:grid-cols-1 md:gap-4">
+      {PRODUCTS.filter((product) => product.id !== active).map((product) => <Button key={product.id} variant="outline" onClick={() => setActive(product.id)} className="group h-auto min-h-24 justify-start border-primary/15 bg-card p-4 text-left hover:border-primary/50 hover:bg-primary/5 md:min-h-0">
+        <span className="flex w-full items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><product.icon className="h-4 w-4" /></span><span className="min-w-0"><span className="block truncate font-display text-sm font-semibold">{product.short}</span><span className="mt-1 hidden text-xs font-normal text-muted-foreground sm:block">{product.tag}</span></span><ArrowRight className="ml-auto hidden h-4 w-4 text-primary sm:block" /></span>
+      </Button>)}
     </div>
-  );
+  </div>;
+}
+
+function Home() {
+  return <div className="home-electric min-h-dvh overflow-x-clip bg-background text-foreground">
+    <SiteHeader />
+    <main>
+      <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden border-b border-primary/15">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden"><div className="hero-pulse-image absolute inset-0 bg-cover bg-[position:65%_center] opacity-45" style={{ backgroundImage: `url(${heroBg})` }} /><div className="absolute inset-0 bg-gradient-to-b from-background/15 via-background/65 to-background" /><div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-transparent" /><div className="home-signal absolute inset-0" /></div>
+        <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-center px-4 pb-20 pt-12 sm:px-6 md:pb-24 md:pt-20">
+          <p className="font-display text-[clamp(4.5rem,18vw,11rem)] font-bold leading-[0.78] text-primary">3ʙɪ</p>
+          <h1 className="mt-8 max-w-4xl text-balance font-display text-4xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">Your business, <span className="home-gradient-text">working as one.</span></h1>
+          <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-xl">Mail, Calendar, Drive, Meets and Maps connect around your own domain—so every customer conversation, booking, file, call and destination stays in one flow.</p>
+          <div className="mt-8 max-w-xl"><DomainStart id="hero-domain" /></div>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Free to start</span><span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> No domain transfer</span><span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Install on any device</span></div>
+          <a href="#suite" className="absolute bottom-5 left-1/2 -translate-x-1/2 text-xs text-muted-foreground transition-colors hover:text-primary">Explore the suite ↓</a>
+        </div>
+      </section>
+
+      <section id="suite" aria-labelledby="suite-heading" className="border-b border-primary/10 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6"><p className="text-xs font-semibold uppercase text-primary">Five apps · one account</p><div className="mt-3 grid gap-4 md:grid-cols-[1fr_0.8fr] md:items-end"><h2 id="suite-heading" className="text-balance font-display text-3xl font-bold sm:text-5xl">One workspace. Every part of the day.</h2><p className="text-sm leading-6 text-muted-foreground md:text-base">Use one app or all five. They share one account and hand work to each other without forcing you into five subscriptions.</p></div><div className="mt-10"><SuiteMosaic /></div></div>
+      </section>
+
+      <section aria-labelledby="flow-heading" className="border-b border-primary/10 bg-sidebar py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6"><p className="text-xs font-semibold uppercase text-primary">A connected day</p><h2 id="flow-heading" className="mt-3 max-w-3xl text-balance font-display text-3xl font-bold sm:text-5xl">Work moves. You stay focused.</h2><div className="relative mt-10 grid gap-3 md:grid-cols-5"><div aria-hidden className="absolute left-[10%] right-[10%] top-6 hidden h-px bg-primary/30 md:block" />{workflow.map((item, index) => <article key={item.title} className="relative flex gap-4 rounded-lg border border-primary/15 bg-card p-4 md:block md:border-0 md:bg-transparent md:p-0"><span className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-full border border-primary/30 bg-background text-primary"><item.icon className="h-5 w-5" /></span><div><p className="text-[10px] font-semibold text-primary">0{index + 1}</p><h3 className="mt-1 font-display text-sm font-semibold">{item.title}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.detail}</p></div></article>)}</div><div className="mt-10 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-2xl text-sm text-muted-foreground"><strong className="text-foreground">AI stays under your control.</strong> Summaries, replies and mailbox organization wait for your approval. External AI tools currently connect to Mail only.</p><Button asChild variant="outline"><Link to="/integrations">Explore integrations <ArrowRight /></Link></Button></div></div>
+      </section>
+
+      <section aria-labelledby="screens-heading" className="border-b border-primary/10 py-16 sm:py-24"><div className="mx-auto max-w-6xl px-4 sm:px-6"><p className="text-xs font-semibold uppercase text-primary">The real product</p><h2 id="screens-heading" className="mt-3 font-display text-3xl font-bold sm:text-5xl">Built for phone and computer.</h2><div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0"><Link to="/products/mail" className="group w-[88%] shrink-0 snap-start overflow-hidden rounded-xl border border-primary/15 bg-card sm:w-auto sm:row-span-2"><img src={mailShot} alt="3ʙɪ Mail inbox with aliases and AI summary" className="h-full min-h-80 w-full object-cover transition duration-500 group-hover:scale-[1.01] motion-reduce:transition-none" /><span className="sr-only">Explore 3ʙɪ Mail</span></Link>{[calShot,driveShot,meetShot,mapsShot].map((src,index) => { const product = PRODUCTS[index+1]; if (!product) return null; return <Link key={product.id} to={product.to} className="group w-[88%] shrink-0 snap-start overflow-hidden rounded-xl border border-primary/15 bg-card sm:w-auto"><img src={src} alt={`${product.name} interface`} className="aspect-[16/7] w-full object-cover transition duration-500 group-hover:scale-[1.01] motion-reduce:transition-none" /><div className="flex items-center justify-between p-4"><span className="font-display font-semibold">{product.name}</span><ArrowRight className="h-4 w-4 text-primary" /></div></Link>;})}</div></div></section>
+
+      <section aria-labelledby="setup-heading" className="border-b border-primary/10 bg-sidebar py-16 sm:py-24"><div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]"><div><p className="text-xs font-semibold uppercase text-primary">Simple by design</p><h2 id="setup-heading" className="mt-3 font-display text-3xl font-bold sm:text-5xl">From domain to done in three steps.</h2><p className="mt-4 text-muted-foreground">Keep your domain where it is. Keep using the apps you need. Start without a card.</p></div><ol className="divide-y divide-primary/15 border-y border-primary/15">{steps.map((step,index) => <li key={step.title} className="grid grid-cols-[auto_1fr] gap-4 py-5"><span className="font-display text-2xl font-bold text-primary">0{index+1}</span><div><h3 className="font-display font-semibold">{step.title}</h3><p className="mt-1 text-sm text-muted-foreground">{step.detail}</p></div></li>)}</ol></div></div></section>
+
+      <section aria-labelledby="business-heading" className="border-b border-primary/10 py-16 sm:py-24"><div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="grid gap-10 lg:grid-cols-2"><div><p className="text-xs font-semibold uppercase text-primary">Made for real work</p><h2 id="business-heading" className="mt-3 font-display text-3xl font-bold sm:text-5xl">Small-business power without enterprise weight.</h2><div className="mt-8 space-y-6">{audiences.map((audience) => <div key={audience.title} className="flex gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><audience.icon className="h-5 w-5" /></span><div><h3 className="font-semibold">{audience.title}</h3><p className="mt-1 text-sm text-muted-foreground">{audience.detail}</p></div></div>)}</div></div><div className="rounded-xl border border-primary/20 bg-card p-5 sm:p-7"><p className="text-xs font-semibold uppercase text-primary">One day at Magnolia Maids</p><div className="mt-6 space-y-5">{[[Mail,"A quote arrives at hello@magnoliamaids.pro."],[CalendarDays,"The customer books a deep clean online."],[MapPin,"The crew opens live directions from the booking."],[HardDrive,"The checklist and photos stay in Drive."],[Video,"A walkthrough call and notes remain attached to the work."]].map(([Icon,text]) => <div key={String(text)} className="flex gap-3"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm">{String(text)}</p></div>)}</div></div></div></div></section>
+
+      <section aria-labelledby="trust-heading" className="border-b border-primary/10 bg-sidebar py-16 sm:py-24"><div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[0.75fr_1.25fr]"><div><Shield className="h-8 w-8 text-primary" /><h2 id="trust-heading" className="mt-4 font-display text-3xl font-bold sm:text-4xl">Your business stays yours.</h2><p className="mt-3 text-muted-foreground">Your brand, domain and data. No ads. No hidden AI actions.</p></div><ul className="grid gap-3 self-center sm:grid-cols-2">{trust.map((item) => <li key={item} className="flex items-center gap-3 rounded-md border border-primary/15 bg-card p-3 text-sm"><Lock className="h-4 w-4 shrink-0 text-primary" />{item}</li>)}</ul></div></section>
+
+      <section aria-labelledby="integrations-heading" className="border-b border-primary/10 py-16 sm:py-20"><div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary"><Plug className="h-6 w-6" /></span><div className="flex-1"><p className="text-xs font-semibold uppercase text-primary">Integrations</p><h2 id="integrations-heading" className="mt-2 font-display text-2xl font-bold sm:text-4xl">Keep the tools that already work.</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Connect any domain provider, Gmail, Google, Apple and Outlook calendars, Mapbox and scoped AI access.</p></div><Button asChild size="lg"><Link to="/integrations">See integrations <ArrowRight /></Link></Button></div></section>
+
+      <Faq items={faq} />
+      <CtaBand />
+    </main>
+    <SiteFooter />
+  </div>;
 }

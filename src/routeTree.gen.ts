@@ -27,6 +27,7 @@ import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
 import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
+import { Route as ApiPublicDrivePurgeRouteImport } from './routes/api/public/drive-purge'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as BookPageIndexRouteImport } from './routes/book.$page.index'
@@ -127,6 +128,11 @@ const ApiPublicBookingRemindersRoute =
     path: '/api/public/booking-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDrivePurgeRoute = ApiPublicDrivePurgeRouteImport.update({
+  id: '/api/public/drive-purge',
+  path: '/api/public/drive-purge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   id: '/api/public/inbound',
   path: '/api/public/inbound',
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
@@ -246,6 +255,7 @@ export interface FileRouteTypes {
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/book/$page/$type'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/book/$page/$type'
@@ -295,6 +306,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/book/$page/$type'
@@ -313,6 +325,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
+  ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   BookPageTypeRoute: typeof BookPageTypeRoute
@@ -448,6 +461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBookingRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/drive-purge': {
+      id: '/api/public/drive-purge'
+      path: '/api/public/drive-purge'
+      fullPath: '/api/public/drive-purge'
+      preLoaderRoute: typeof ApiPublicDrivePurgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inbound': {
       id: '/api/public/inbound'
       path: '/api/public/inbound'
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
+  ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   BookPageTypeRoute: BookPageTypeRoute,

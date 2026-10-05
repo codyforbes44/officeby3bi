@@ -4,3 +4,5 @@
 - [x] Signed-in E2E: dashboard → instant meeting → lobby → joined live as host; event/type dialogs verified
 - [x] meet.3bi.io DNS at GoDaddy — domain active; meet.* redirect fixed to /products/meet
 - [ ] Publish the live site (crash fix + Meets + calendar links + meet.* redirect fix)
+- [x] 3ʙɪ Maps: /maps (search, directions, saved places), booking-page mini map + email directions link, /products/maps, menu + homepage
+- [ ] maps.3bi.io DNS at GoDaddy + connect in Project Settings → Domains (user)

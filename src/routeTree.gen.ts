@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -66,6 +67,11 @@ const AcceptableUseRoute = AcceptableUseRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -254,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
@@ -336,6 +344,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
@@ -378,6 +387,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/auth'
+    | '/contact'
     | '/integrations'
     | '/maps'
     | '/privacy'
@@ -418,6 +428,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/auth'
+    | '/contact'
     | '/integrations'
     | '/maps'
     | '/privacy'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/acceptable-use'
     | '/auth'
+    | '/contact'
     | '/integrations'
     | '/maps'
     | '/privacy'
@@ -501,6 +513,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AcceptableUseRoute: typeof AcceptableUseRoute
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
   IntegrationsRoute: typeof IntegrationsRoute
   MapsRoute: typeof MapsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -555,6 +568,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -842,6 +862,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AcceptableUseRoute: AcceptableUseRoute,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
   IntegrationsRoute: IntegrationsRoute,
   MapsRoute: MapsRoute,
   PrivacyRoute: PrivacyRoute,

@@ -25,13 +25,14 @@ async function mapbox(path: string, params: Record<string, string>): Promise<any
 export async function searchPlaces({ data }: { data: { q: string; lat?: number | undefined; lng?: number | undefined } }): Promise<Place[]> {
   const q = data.q.trim().slice(0, 200);
   if (q.length < 2) return [];
-  const params: Record<string, string> = { limit: "6", autocomplete: "true" };
+  const params: Record<string, string> = { q, limit: "6", types: "poi,address,place,street,neighborhood,postcode" };
   if (data.lat != null && data.lng != null) params["proximity"] = `${data.lng.toFixed(3)},${data.lat.toFixed(3)}`;
-  const j = await mapbox(`/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json`, params);
-  return (j.features as { center: [number, number]; text: string; place_name: string; address?: string }[]).map((f) => ({
-    name: f.address ? `${f.address} ${f.text}` : f.text,
-    detail: f.place_name.split(", ").slice(1).join(", "),
-    lng: f.center[0], lat: f.center[1],
+  else params["proximity"] = "ip";
+  const j = await mapbox("/search/searchbox/v1/forward", params);
+  return (j.features as { geometry: { coordinates: [number, number] }; properties: { name: string; full_address?: string; place_formatted?: string } }[]).map((f) => ({
+    name: f.properties.name,
+    detail: (f.properties.full_address ?? f.properties.place_formatted ?? "").replace(new RegExp(`^${f.properties.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")},\\s*`), ""),
+    lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
   }));
 }
 

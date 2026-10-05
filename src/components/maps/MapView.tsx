@@ -30,7 +30,7 @@ export function MapView({
       const [mod] = await Promise.all([import("mapbox-gl"), import("mapbox-gl/dist/mapbox-gl.css")]);
       if (dead || !el.current) return;
       const ml = mod.default;
-      ml.accessToken = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"] as string;
+      ml.accessToken = (await import("@/lib/maps-client")).MAPBOX_PUBLIC_TOKEN;
       lib.current = ml;
       const m = new ml.Map({ container: el.current, style: MAP_STYLE, center, zoom, interactive, attributionControl: true });
       map.current = m;

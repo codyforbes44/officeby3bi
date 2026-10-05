@@ -9,7 +9,7 @@ export const Route = createFileRoute("/products/meet")({
       id="meet"
       headline={<>Meetings that <span className="text-primary">take their own notes</span>.</>}
       lead="HD video calls guests join from a link — recorded to Drive, captioned live and summarized by AI when you hang up."
-      note="Coming soon to meet.3bi.io — sign up now and it's included."
+      note="Live now at meet.3bi.io — guests join by link, no account needed."
       features={[
         { icon: Video, t: "HD video & audio", d: "Grid or speaker view, noise reduction and background blur." },
         { icon: MonitorUp, t: "Screen share", d: "Share a window or your whole screen, with sound." },

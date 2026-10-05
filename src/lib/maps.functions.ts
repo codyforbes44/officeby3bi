@@ -3,7 +3,7 @@ import { z } from "zod";
 import { mapboxServer } from "./maps.server";
 
 export type Place = { name: string; detail: string; lat: number; lng: number };
-export type RouteStep = { text: string; distance: number };
+export type RouteStep = { text: string; distance: number; duration: number; at: [number, number]; coords: [number, number][] };
 export type RouteResult = { distance: number; duration: number; coords: [number, number][]; steps: RouteStep[] };
 
 export const searchPlacesFn = createServerFn({ method: "GET" })
@@ -33,7 +33,7 @@ export const getRouteFn = createServerFn({ method: "GET" })
     if (j.code !== "Ok" || !route) throw new Error("No route found between those places");
     return {
       distance: route.distance, duration: route.duration, coords: route.geometry.coordinates,
-      steps: (route.legs as { steps: { distance: number; maneuver: { instruction: string } }[] }[])
-        .flatMap((l) => l.steps).map((s) => ({ text: s.maneuver.instruction, distance: s.distance })),
+      steps: (route.legs as { steps: { distance: number; duration: number; geometry: { coordinates: [number, number][] }; maneuver: { instruction: string; location: [number, number] } }[] }[])
+        .flatMap((l) => l.steps).map((s) => ({ text: s.maneuver.instruction, distance: s.distance, duration: s.duration, at: s.maneuver.location, coords: s.geometry.coordinates })),
     };
   });

@@ -68,7 +68,7 @@ export function MapView({
       if (src) src.setData(data);
       else {
         m.addSource("route", { type: "geojson", data });
-        const color = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#b5f23d";
+        const color = "#b8f03c"; // MapLibre paint needs a plain color; matches the lime brand
         m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": 6, "line-opacity": 0.9 } });
       }
       if (route?.length) {

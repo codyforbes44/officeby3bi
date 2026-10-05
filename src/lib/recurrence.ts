@@ -1,4 +1,8 @@
-import { RRule, rrulestr } from "rrule";
+import * as rruleNs from "rrule";
+
+// rrule ships CommonJS on the server and ESM in the browser; normalize both.
+const rrule = ((rruleNs as unknown as { default?: typeof rruleNs }).default ?? rruleNs) as typeof rruleNs;
+const { RRule, rrulestr } = rrule;
 
 export type Repeat = "none" | "daily" | "weekly" | "monthly" | "yearly";
 

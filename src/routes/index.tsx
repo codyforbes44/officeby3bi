@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { ArrowRight, Bell, Briefcase, CalendarDays, Check, HardDrive, Lock, Mail, MapPin, Paperclip, Plug, Shield, Sparkles, Users, Video, Wrench } from "lucide-react";
+import { ArrowRight, Briefcase, CalendarDays, Check, HardDrive, Lock, Mail, MapPin, Plug, Shield, Users, Video, Wrench } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -54,6 +54,13 @@ const audiences = [
   { icon: Wrench, title: "Service businesses", detail: "Bookings, directions and customer conversations in one flow." },
   { icon: Briefcase, title: "Independent professionals", detail: "A professional address, booking page and secure client files." },
   { icon: Users, title: "Small teams", detail: "Shared work without enterprise complexity or scattered subscriptions." },
+];
+const businessFlow = [
+  { icon: Mail, text: "A quote arrives at hello@magnoliamaids.pro." },
+  { icon: CalendarDays, text: "The customer books a deep clean online." },
+  { icon: MapPin, text: "The crew opens live directions from the booking." },
+  { icon: HardDrive, text: "The checklist and photos stay in Drive." },
+  { icon: Video, text: "A walkthrough call and notes remain attached to the work." },
 ];
 const trust = ["Your domain stays where it is", "Keep existing Outlook or Google mail", "Mail and files stay private", "Email content is safely isolated", "AI changes require your review", "Installs on phone and desktop"];
 const faq = [
@@ -113,7 +120,7 @@ function Home() {
 
       <section aria-labelledby="setup-heading" className="border-b border-primary/10 bg-sidebar py-16 sm:py-24"><div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]"><div><p className="text-xs font-semibold uppercase text-primary">Simple by design</p><h2 id="setup-heading" className="mt-3 font-display text-3xl font-bold sm:text-5xl">From domain to done in three steps.</h2><p className="mt-4 text-muted-foreground">Keep your domain where it is. Keep using the apps you need. Start without a card.</p></div><ol className="divide-y divide-primary/15 border-y border-primary/15">{steps.map((step,index) => <li key={step.title} className="grid grid-cols-[auto_1fr] gap-4 py-5"><span className="font-display text-2xl font-bold text-primary">0{index+1}</span><div><h3 className="font-display font-semibold">{step.title}</h3><p className="mt-1 text-sm text-muted-foreground">{step.detail}</p></div></li>)}</ol></div></div></section>
 
-      <section aria-labelledby="business-heading" className="border-b border-primary/10 py-16 sm:py-24"><div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="grid gap-10 lg:grid-cols-2"><div><p className="text-xs font-semibold uppercase text-primary">Made for real work</p><h2 id="business-heading" className="mt-3 font-display text-3xl font-bold sm:text-5xl">Small-business power without enterprise weight.</h2><div className="mt-8 space-y-6">{audiences.map((audience) => <div key={audience.title} className="flex gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><audience.icon className="h-5 w-5" /></span><div><h3 className="font-semibold">{audience.title}</h3><p className="mt-1 text-sm text-muted-foreground">{audience.detail}</p></div></div>)}</div></div><div className="rounded-xl border border-primary/20 bg-card p-5 sm:p-7"><p className="text-xs font-semibold uppercase text-primary">One day at Magnolia Maids</p><div className="mt-6 space-y-5">{[[Mail,"A quote arrives at hello@magnoliamaids.pro."],[CalendarDays,"The customer books a deep clean online."],[MapPin,"The crew opens live directions from the booking."],[HardDrive,"The checklist and photos stay in Drive."],[Video,"A walkthrough call and notes remain attached to the work."]].map(([Icon,text]) => <div key={String(text)} className="flex gap-3"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm">{String(text)}</p></div>)}</div></div></div></div></section>
+      <section aria-labelledby="business-heading" className="border-b border-primary/10 py-16 sm:py-24"><div className="mx-auto max-w-6xl px-4 sm:px-6"><div className="grid gap-10 lg:grid-cols-2"><div><p className="text-xs font-semibold uppercase text-primary">Made for real work</p><h2 id="business-heading" className="mt-3 font-display text-3xl font-bold sm:text-5xl">Small-business power without enterprise weight.</h2><div className="mt-8 space-y-6">{audiences.map((audience) => <div key={audience.title} className="flex gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><audience.icon className="h-5 w-5" /></span><div><h3 className="font-semibold">{audience.title}</h3><p className="mt-1 text-sm text-muted-foreground">{audience.detail}</p></div></div>)}</div></div><div className="rounded-xl border border-primary/20 bg-card p-5 sm:p-7"><p className="text-xs font-semibold uppercase text-primary">One day at Magnolia Maids</p><div className="mt-6 space-y-5">{businessFlow.map((item) => <div key={item.text} className="flex gap-3"><item.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm">{item.text}</p></div>)}</div></div></div></div></section>
 
       <section aria-labelledby="trust-heading" className="border-b border-primary/10 bg-sidebar py-16 sm:py-24"><div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[0.75fr_1.25fr]"><div><Shield className="h-8 w-8 text-primary" /><h2 id="trust-heading" className="mt-4 font-display text-3xl font-bold sm:text-4xl">Your business stays yours.</h2><p className="mt-3 text-muted-foreground">Your brand, domain and data. No ads. No hidden AI actions.</p></div><ul className="grid gap-3 self-center sm:grid-cols-2">{trust.map((item) => <li key={item} className="flex items-center gap-3 rounded-md border border-primary/15 bg-card p-3 text-sm"><Lock className="h-4 w-4 shrink-0 text-primary" />{item}</li>)}</ul></div></section>
 

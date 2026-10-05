@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { InquiryForm } from "@/components/landing/InquiryForm";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
+import { HeroBackdrop } from "@/components/landing/ProductPage";
+import { IntegrationsShowcase } from "@/components/landing/IntegrationsShowcase";
 import showcase from "@/assets/integrations-showcase.jpg";
 
 const TITLE = "3ʙɪ Integrations — Works with the tools you already use";
@@ -78,8 +80,6 @@ const TOGETHER = [
   { a: Sparkles, b: Mail, t: "Meets → Mail", d: "AI notes arrive in your inbox from your own address." },
 ];
 
-const JUMPS = [["#connect", "Everyday tools"], ["#together", "Apps together"], ["#mcp", "AI tools"], ["#muse", "Meta Muse"], ["#email", "Email standards"], ["#request-h", "Request one"]];
-
 function Code({ label, children }: { label: string; children: string }) {
   return (
     <figure className="min-w-0 space-y-2">
@@ -107,18 +107,14 @@ function IntegrationsPage() {
     <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main id="main">
-        <section className="relative">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
+        <section className="relative overflow-hidden">
+          <HeroBackdrop src={showcase} />
           <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Integrations</p>
             <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Works with the <span className="text-primary">tools you already use</span>.</h1>
             <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Keep your domain, your calendar app and your Gmail. 3ʙɪ connects to them — and its five apps connect to each other — with nothing extra to install.</p>
-            <nav aria-label="On this page" className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-              {JUMPS.map(([h, l]) => (
-                <a key={h} href={h} className="inline-flex h-10 shrink-0 items-center rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary/50">{l}</a>
-              ))}
-            </nav>
-            <img src={showcase} alt="3ʙɪ connected to your domain, Gmail, calendars, Mapbox, AI assistants and your phone" width={1600} height={896} decoding="async" className="mt-10 h-auto w-full rounded-2xl border border-border" />
+            <h2 className="mt-10 font-display text-2xl font-semibold sm:text-3xl">See it in action</h2>
+            <div className="mt-5"><IntegrationsShowcase /></div>
           </div>
         </section>
 

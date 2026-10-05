@@ -85,31 +85,39 @@ function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex">
-        <span className="flex items-center gap-3 font-display text-2xl font-bold">
+        <a href="/" className="flex items-center gap-3 font-display text-2xl font-bold">
           <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9" />
-          <span><span className="text-primary">3ʙɪ</span> Mail</span>
-        </span>
+          <span className="text-primary">3ʙɪ</span>
+        </a>
         <div>
           <h1 className="font-display text-5xl font-semibold leading-tight text-foreground">
-            Your domain.
+            Your business,
             <br />
-            Your inbox.
+            your domain.
           </h1>
           <p className="mt-4 max-w-md text-muted-foreground">
-            Bring any domain, add a few records, and send and receive mail at addresses you own — with AI that
-            summarizes and drafts for you.
+            One account opens Mail, Calendar, Drive, Meets and Maps — on the domain you already own.
           </p>
+          <ul className="mt-6 space-y-2 text-sm">
+            {["Email at hello@yourbusiness", "Booking pages guests use without an account", "Private files and share links", "Video meetings with AI notes", "Live-traffic directions"].map((x) => (
+              <li key={x} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />{x}</li>
+            ))}
+          </ul>
         </div>
         <span className="text-xs text-muted-foreground">© 3ʙɪ</span>
       </div>
-      <div className="flex items-center justify-center p-6">
+      <div className="flex flex-col items-center justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
+        <a href="/" className="mb-8 flex items-center gap-2 font-display text-2xl font-bold lg:hidden">
+          <img src={logoIcon} alt="" width={32} height={32} className="h-8 w-8" />
+          <span className="text-primary">3ʙɪ</span>
+        </a>
         <form onSubmit={submit} className="w-full max-w-sm space-y-5">
           <div>
-            <h2 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create account"}</h2>
+            <h2 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
             <p className="text-sm text-muted-foreground">
-              {mode === "in" ? "Sign in to your mailbox." : "Start using your own domain for mail."}
+              {mode === "in" ? "Sign in to Mail, Calendar, Drive, Meets and Maps." : "Free to start. No domain transfer."}
             </p>
             {search.domain && (
               <p className="mt-3 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
@@ -117,7 +125,7 @@ function AuthPage() {
               </p>
             )}
           </div>
-          <Button type="button" variant="outline" className="w-full" onClick={google}>
+          <Button type="button" variant="outline" className="h-12 w-full text-base" onClick={google}>
             Continue with Google
           </Button>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -127,25 +135,27 @@ function AuthPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="email" type="email" autoComplete="email" inputMode="email" required className="h-12 text-base" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"
               type="password"
+              autoComplete={mode === "in" ? "current-password" : "new-password"}
               required
               minLength={6}
+              className="h-12 text-base"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <Button type="submit" className="w-full" disabled={busy}>
-            {mode === "in" ? "Sign in" : "Sign up"}
+          <Button type="submit" className="h-12 w-full text-base" disabled={busy}>
+            {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Sign up"}
           </Button>
           <button
             type="button"
-            className="w-full text-center text-sm text-muted-foreground hover:text-foreground"
+            className="min-h-11 w-full text-center text-sm text-muted-foreground hover:text-foreground"
             onClick={() => setMode(mode === "in" ? "up" : "in")}
           >
             {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}

@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "msapplication-TileColor", content: "#14161c" },
       { name: "msapplication-TileImage", content: "/icon-192.png" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "3ʙɪ Mail" },
+      { name: "apple-mobile-web-app-title", content: "3ʙɪ" },
       { title: "3ʙɪ Suite" },
       { name: "description", content: "Mail, Calendar, Drive, Meets and Maps on your own domain." },
       { property: "og:title", content: "3ʙɪ Suite" },

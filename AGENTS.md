@@ -27,3 +27,4 @@
 - 3ʙɪ Calendar lives in the same app: `calendar.*` hosts redirect `/` to `/calendar` (isomorphic host check in `src/routes/index.tsx`); owner pages are under `_authenticated/calendar.*`, public booking pages are `/book/$page[/$type]` and `/booking/$token`.
 
 - 3ʙɪ Drive lives in the same app: `drive.*` hosts redirect `/` to `/drive`. Booking, Drive, spam and MCP rules live in `src/lib/AGENTS.md`.
+- Public marketing pages share `src/components/landing/` (SiteHeader with bottom-sheet menu below md, SiteFooter, ProductMock, ProductPage) and read the product list from `products.ts`; product pages live at `/products/*` so they never collide with in-app routes like `/calendar` and `/drive`.

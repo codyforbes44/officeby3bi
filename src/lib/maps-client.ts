@@ -31,7 +31,7 @@ export async function searchPlaces({ data }: { data: { q: string; lat?: number |
   const j = await mapbox("/search/searchbox/v1/forward", params);
   return (j.features as { geometry: { coordinates: [number, number] }; properties: { name: string; full_address?: string; place_formatted?: string } }[]).map((f) => ({
     name: f.properties.name,
-    detail: (f.properties.full_address ?? f.properties.place_formatted ?? "").replace(new RegExp(`^${f.properties.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")},\\s*`), ""),
+    detail: f.properties.full_address && !f.properties.full_address.startsWith(f.properties.name) ? f.properties.full_address : (f.properties.place_formatted ?? ""),
     lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
   }));
 }

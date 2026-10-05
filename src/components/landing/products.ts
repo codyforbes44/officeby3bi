@@ -1,0 +1,35 @@
+import { CalendarDays, HardDrive, Mail, Video, type LucideIcon } from "lucide-react";
+
+export type ProductId = "mail" | "calendar" | "drive" | "meet";
+
+export type Product = {
+  id: ProductId;
+  name: string;
+  short: string;
+  tag: string;
+  icon: LucideIcon;
+  host: string;
+  to: "/products/mail" | "/products/calendar" | "/products/drive" | "/products/meet";
+  points: string[];
+  soon?: boolean;
+};
+
+/** Single source for nav, footer, cards and product pages. */
+export const PRODUCTS: Product[] = [
+  {
+    id: "mail", name: "3ʙɪ Mail", short: "Mail", tag: "Email on your domain", icon: Mail, host: "inbox.3bi.io", to: "/products/mail",
+    points: ["hello@, sales@ and aliases on every domain", "AI summaries and suggested replies", "Spam control and one-click unsubscribe"],
+  },
+  {
+    id: "calendar", name: "3ʙɪ Calendar", short: "Calendar", tag: "Calendar & bookings", icon: CalendarDays, host: "calendar.3bi.io", to: "/products/calendar",
+    points: ["Public booking pages, many meeting types", "Guests pick times in their own time zone", "Invites and reminders from your address"],
+  },
+  {
+    id: "drive", name: "3ʙɪ Drive", short: "Drive", tag: "Private file storage", icon: HardDrive, host: "drive.3bi.io", to: "/products/drive",
+    points: ["Previews for photos, video, PDFs and Office", "Share with teammates or by password link", "Resumable uploads up to 5 GB per file"],
+  },
+  {
+    id: "meet", name: "3ʙɪ Meets", short: "Meets", tag: "Video meetings", icon: Video, host: "meet.3bi.io", to: "/products/meet", soon: true,
+    points: ["HD video, screen share and guest links", "Recordings saved straight to Drive", "AI notes and action items by email"],
+  },
+];

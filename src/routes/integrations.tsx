@@ -3,6 +3,7 @@ import { Bot, KeyRound, Mail, Send, Sparkles, FolderInput, Globe, Inbox, Calenda
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
+import { InquiryForm } from "@/components/landing/InquiryForm";
 
 const TITLE = "Integrations — Connect the 3ʙɪ Suite to your tools";
 const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Maps links.";
@@ -162,7 +163,8 @@ function IntegrationsPage() {
               <li>• One-click unsubscribe for newsletters (the standard Gmail and Yahoo require).</li>
               <li>• Standard Message-ID threading, so replies stay together in any mail app.</li>
             </ul>
-            <p className="flex items-start gap-2 text-sm text-muted-foreground"><Webhook className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /> Need something else, like webhooks or access to Calendar and Drive from your AI tools? <a className="text-primary underline-offset-4 hover:underline" href="mailto:c@3bi.io">Tell us what you need</a>.</p>
+            <p className="flex items-start gap-2 text-sm text-muted-foreground"><Webhook className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /> Need something else, like webhooks or access to Calendar and Drive from your AI tools? <a className="text-primary underline-offset-4 hover:underline" href="#request">Tell us what you need</a>.</p>
+            <InquiryForm />
           </div>
         </section>
       </main>

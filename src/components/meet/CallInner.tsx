@@ -206,13 +206,6 @@ function Meeting(props: CallProps & { connected: boolean }) {
               ))}
             </div>
           )}
-          <ControlBar
-            variation="minimal"
-            controls={{
-              microphone: false, camera: false, screenShare: false, chat: false, leave: false,
-            }}
-            className="hidden"
-          />
         </main>
 
         {peopleOpen && (
@@ -284,7 +277,6 @@ function Meeting(props: CallProps & { connected: boolean }) {
       {toast && <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-neutral-800 text-white text-sm rounded-full px-4 py-1.5 shadow">{toast}</div>}
     </div>
   );
-  function tickAgain() { /* refresh via the effect interval */ }
 }
 
 /** Wrapped by <LiveKitRoom>. */

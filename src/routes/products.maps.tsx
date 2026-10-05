@@ -3,7 +3,7 @@ import { CalendarDays, LocateFixed, Navigation, Search, Share2, Star } from "luc
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
 
 export const Route = createFileRoute("/products/maps")({
-  head: () => productHead("3ʙɪ Maps — Free maps and directions for your business", "Search any address, get driving, walking and cycling directions, and show customers exactly where to find you — built on open maps."),
+  head: () => productHead("3ʙɪ Maps — Free maps and directions for your business", "Search any address, get driving, walking and cycling directions, and show customers exactly where to find you — built on open maps.", "og-maps.jpg"),
   component: () => (
     <ProductPage
       id="maps"

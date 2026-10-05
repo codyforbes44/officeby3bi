@@ -76,7 +76,7 @@ function MeetDashboard() {
 
       <section className="flex flex-col sm:flex-row gap-3">
         <Button size="lg" className="flex-1" onClick={() => start(null)}><Video className="h-5 w-5" /> Start instant meeting</Button>
-        <Button size="lg" variant="outline" className="flex-1" asChild><Link to="/m/soon"><Users className="h-5 w-5" /> Personal room</Link></Button>
+        <Button size="lg" variant="outline" className="flex-1" disabled={!room} onClick={() => room && navigate({ to: "/r/$slug", params: { slug: room.slug } })}><Users className="h-5 w-5" /> Personal room</Button>
       </section>
       <div className="text-sm space-y-1">
         {room && (

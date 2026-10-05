@@ -3,7 +3,7 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import {
   ArrowRight, Bell, Briefcase, CalendarDays, Check, HardDrive, Lock, Mail, Paperclip, Plug,
-  Shield, Sparkles, Users, Video, Wrench,
+  Shield, Sparkles, Users, Video, MapPin, Wrench,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,11 @@ const currentHost = createIsomorphicFn()
   .server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "")
   .client(() => window.location.host);
 
-const TITLE = "3ʙɪ — Mail, Calendar, Drive & Meets on your own domain";
-const DESC = "The 3ʙɪ productivity suite: business email, online booking, private file storage and video meetings, all on the domain you already own.";
+const TITLE = "3ʙɪ — Mail, Calendar, Drive, Meets & Maps on your own domain";
+const DESC = "The 3ʙɪ productivity suite: business email, online booking, private file storage, video meetings and maps with directions, all on the domain you already own.";
 
 export const Route = createFileRoute("/")({
-  // calendar.* / drive.* / meet.* hosts open their app instead of the suite homepage.
+  // calendar.* / drive.* / meet.* / maps.* hosts open their app instead of the suite homepage.
   beforeLoad: () => {
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
     if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
@@ -52,6 +52,7 @@ const TOGETHER = [
   { icon: Mail, t: "Invites from your address", d: "Guests get confirmations from hello@yourbusiness." },
   { icon: Paperclip, t: "Attach from Drive", d: "Add Drive files to email, or save attachments to Drive." },
   { icon: Video, t: "Meetings that file themselves", d: "Recordings go to Drive; AI notes arrive in Mail." },
+  { icon: MapPin, t: "Directions in every booking", d: "In-person bookings show a map, and confirmations include a Maps directions link." },
   { icon: Sparkles, t: "AI that asks first", d: "Summaries, replies and cleanup — nothing changes until you approve." },
   { icon: Bell, t: "One set of alerts", d: "Mail, bookings and reminders in one place on every device." },
 ];
@@ -59,7 +60,7 @@ const TOGETHER = [
 const STEPS = [
   { t: "Create your account", d: "Sign up with Google or email in seconds." },
   { t: "Connect your domain", d: "Copy a few DNS records. No domain transfer." },
-  { t: "Use every app", d: "Send mail, share a booking link and store files right away." },
+  { t: "Use every app", d: "Send mail, share a booking link, store files, meet and give directions right away." },
 ];
 
 const AUDIENCES = [
@@ -73,9 +74,10 @@ const TRUST = ["Your domain stays where it is", "Keep existing Outlook or Google
 const FAQ = [
   { q: "Do I need to move my domain?", a: "No. Your domain stays with your provider (GoDaddy, Cloudflare, Namecheap…). You only add a few records." },
   { q: "Will my current email stop working?", a: "Not if you use a subdomain like inbox.yourbusiness.com — your existing Outlook or Google mail keeps working." },
-  { q: "Do I have to use every app?", a: "No. One account opens Mail, Calendar, Drive and Meets — use whichever you need." },
+  { q: "Do I have to use every app?", a: "No. One account opens Mail, Calendar, Drive, Meets and Maps — use whichever you need." },
   { q: "How do customers book with me?", a: "Create a booking page in Calendar, add meeting types and hours, then share the link." },
   { q: "How much can I store in Drive?", a: "There's no overall limit today; single files can be up to 5 GB." },
+  { q: "Is Maps free to use?", a: "Yes. Maps is built on open map data, so search and directions are included with no extra cost — guests can open it without an account." },
   { q: "When is Meets available?", a: "Meets is live now at meet.3bi.io — included with every account, guests join by link with no sign-up." },
 ];
 
@@ -90,13 +92,13 @@ function Home() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden /> Mail · Calendar · Drive · Meets
+                <Sparkles className="h-3.5 w-3.5" aria-hidden /> Mail · Calendar · Drive · Meets · Maps
               </p>
               <h1 className="mt-4 text-balance font-display text-[2.5rem] font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
                 Your business, on <span className="text-primary">your own</span> domain.
               </h1>
               <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">
-                Email, bookings, files and video meetings in one private suite — at hello@yourbusiness.com, with AI that never acts without you.
+                Email, bookings, files, video meetings and maps in one private suite — at hello@yourbusiness.com, with AI that never acts without you.
               </p>
               <div className="mt-7"><DomainStart id="hero-domain" /></div>
               <p className="mt-3 text-sm text-muted-foreground">Free to start · No domain transfer · Any provider</p>
@@ -122,9 +124,9 @@ function Home() {
 
         <section aria-labelledby="suite" className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="suite" className="text-balance font-display text-3xl font-semibold sm:text-4xl">Four apps. One account.</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">Talk to customers, take bookings, keep files and meet — without stitching together five subscriptions.</p>
-            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:gap-4">
+            <h2 id="suite" className="text-balance font-display text-3xl font-semibold sm:text-4xl">Five apps. One account.</h2>
+            <p className="mt-3 max-w-2xl text-muted-foreground">Talk to customers, take bookings, keep files, meet and help customers find you — without stitching together five subscriptions.</p>
+            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5 lg:gap-4">
               {PRODUCTS.map((p) => (
                 <Link key={p.id} to={p.to} className="group flex w-[80%] shrink-0 snap-start flex-col rounded-2xl border border-border bg-card p-5 hover:border-primary/50 sm:w-auto">
                   <div className="flex items-center justify-between">

@@ -20,6 +20,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as BookingTokenRouteImport } from './routes/booking.$token'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
@@ -27,6 +28,8 @@ import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_auth
 import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
+import { Route as BookPageIndexRouteImport } from './routes/book.$page.index'
+import { Route as BookPageTypeRouteImport } from './routes/book.$page.$type'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth.gmail.return'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +86,11 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BookingTokenRoute = BookingTokenRouteImport.update({
+  id: '/booking/$token',
+  path: '/booking/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCalendarIndexRoute =
   AuthenticatedCalendarIndexRouteImport.update({
     id: '/calendar/',
@@ -122,6 +130,16 @@ const ApiPublicMcpRoute = ApiPublicMcpRouteImport.update({
   path: '/api/public/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookPageIndexRoute = BookPageIndexRouteImport.update({
+  id: '/book/$page/',
+  path: '/book/$page/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookPageTypeRoute = BookPageTypeRouteImport.update({
+  id: '/book/$page/$type',
+  path: '/book/$page/$type',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthGmailReturnRoute = OauthGmailReturnRouteImport.update({
   id: '/oauth/gmail/return',
   path: '/oauth/gmail/return',
@@ -139,14 +157,17 @@ export interface FileRoutesByFullPath {
   '/domains': typeof AuthenticatedDomainsRoute
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/booking/$token': typeof BookingTokenRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/book/$page/': typeof BookPageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -159,14 +180,17 @@ export interface FileRoutesByTo {
   '/domains': typeof AuthenticatedDomainsRoute
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/booking/$token': typeof BookingTokenRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/calendar': typeof AuthenticatedCalendarIndexRoute
+  '/book/$page': typeof BookPageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -181,14 +205,17 @@ export interface FileRoutesById {
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/booking/$token': typeof BookingTokenRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/book/$page/': typeof BookPageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -203,14 +230,17 @@ export interface FileRouteTypes {
     | '/domains'
     | '/gmail'
     | '/welcome'
+    | '/booking/$token'
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
     | '/api/public/inbound'
     | '/api/public/mcp'
+    | '/book/$page/$type'
     | '/oauth/gmail/return'
     | '/calendar/'
+    | '/book/$page/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -223,14 +253,17 @@ export interface FileRouteTypes {
     | '/domains'
     | '/gmail'
     | '/welcome'
+    | '/booking/$token'
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
     | '/api/public/inbound'
     | '/api/public/mcp'
+    | '/book/$page/$type'
     | '/oauth/gmail/return'
     | '/calendar'
+    | '/book/$page'
   id:
     | '__root__'
     | '/'
@@ -244,14 +277,17 @@ export interface FileRouteTypes {
     | '/_authenticated/domains'
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
+    | '/booking/$token'
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
     | '/api/public/booking-reminders'
     | '/api/public/inbound'
     | '/api/public/mcp'
+    | '/book/$page/$type'
     | '/oauth/gmail/return'
     | '/_authenticated/calendar/'
+    | '/book/$page/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,10 +298,13 @@ export interface RootRouteChildren {
   IntegrationsRoute: typeof IntegrationsRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  BookingTokenRoute: typeof BookingTokenRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
+  BookPageTypeRoute: typeof BookPageTypeRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
+  BookPageIndexRoute: typeof BookPageIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -347,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/booking/$token': {
+      id: '/booking/$token'
+      path: '/booking/$token'
+      fullPath: '/booking/$token'
+      preLoaderRoute: typeof BookingTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/calendar/': {
       id: '/_authenticated/calendar/'
       path: '/calendar'
@@ -396,6 +442,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/book/$page/': {
+      id: '/book/$page/'
+      path: '/book/$page'
+      fullPath: '/book/$page/'
+      preLoaderRoute: typeof BookPageIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book/$page/$type': {
+      id: '/book/$page/$type'
+      path: '/book/$page/$type'
+      fullPath: '/book/$page/$type'
+      preLoaderRoute: typeof BookPageTypeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/gmail/return': {
       id: '/oauth/gmail/return'
       path: '/oauth/gmail/return'
@@ -440,10 +500,13 @@ const rootRouteChildren: RootRouteChildren = {
   IntegrationsRoute: IntegrationsRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  BookingTokenRoute: BookingTokenRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
+  BookPageTypeRoute: BookPageTypeRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,
+  BookPageIndexRoute: BookPageIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

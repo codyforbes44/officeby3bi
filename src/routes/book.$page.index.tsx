@@ -1,10 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { BookingShell, pageQuery } from "@/components/calendar/BookingShell";
 import { Clock, MapPin } from "lucide-react";
-import { getBookingPage } from "@/lib/booking.functions";
-
-export const pageQuery = (slug: string) =>
-  queryOptions({ queryKey: ["booking-page", slug], queryFn: () => getBookingPage({ data: { slug } }) });
 
 export const Route = createFileRoute("/book/$page/")({
   loader: async ({ context, params }) => {
@@ -25,17 +22,6 @@ export const Route = createFileRoute("/book/$page/")({
   errorComponent: ({ error }) => <BookingShell><p className="text-center text-destructive">{error.message}</p></BookingShell>,
   component: BookingPage,
 });
-
-export function BookingShell({ children, color }: { children: React.ReactNode; color?: string }) {
-  return (
-    <div className="min-h-dvh bg-background px-4 py-8 pt-[max(2rem,env(safe-area-inset-top))]">
-      <main className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8" style={color ? { borderTop: `4px solid ${color}` } : undefined}>
-        {children}
-      </main>
-      <p className="mt-6 text-center text-xs text-muted-foreground">Scheduling by <span className="text-primary">3ʙɪ</span> Calendar</p>
-    </div>
-  );
-}
 
 function BookingPage() {
   const { page } = Route.useParams();

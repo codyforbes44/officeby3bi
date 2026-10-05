@@ -8,7 +8,7 @@ import { cancelManagedBooking, getManagedBooking, rescheduleManagedBooking } fro
 import { SlotPicker } from "@/components/calendar/SlotPicker";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { BookingShell } from "./book.$page.index";
+import { BookingShell } from "@/components/calendar/BookingShell";
 
 export const Route = createFileRoute("/booking/$token")({
   head: () => ({ meta: [

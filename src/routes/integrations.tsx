@@ -10,7 +10,7 @@ import { IntegrationsShowcase } from "@/components/landing/IntegrationsShowcase"
 import showcase from "@/assets/integrations-showcase.jpg";
 
 const TITLE = "3ʙɪ Integrations — Works with the tools you already use";
-const OG = "https://3bi.io/og-integrations.jpg?v=1";
+const OG = "https://3bi.io/og-integrations.jpg?v=11";
 const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Mapbox-powered Maps.";
 
 export const Route = createFileRoute("/integrations")({

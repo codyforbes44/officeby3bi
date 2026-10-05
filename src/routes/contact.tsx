@@ -6,7 +6,7 @@ import { InquiryForm } from "@/components/landing/InquiryForm";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
 
 const TITLE = "3ʙɪ — Contact us";
-const OG = "https://3bi.io/og-integrations.jpg?v=1";
+const OG = "https://3bi.io/og-mail.jpg?v=11";
 const DESC = "Questions about 3ʙɪ Mail, Calendar, Drive, Meets or Maps? Email us, send a request through the form, or report abuse — every message lands in our team's inbox.";
 
 export const Route = createFileRoute("/contact")({

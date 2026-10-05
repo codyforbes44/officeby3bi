@@ -6,7 +6,7 @@ import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { Button } from "@/components/ui/button";
 
 const TITLE = "3ʙɪ for Business — Pricing, support and about us";
-const OG = "https://3bi.io/og.jpg?v=4";
+const OG = "https://3bi.io/og.jpg?v=11";
 const DESC = "3ʙɪ Mail, Calendar, Drive, Meets and Maps are free during early access. Email support with setup help, replies within one business day. Built by Cody Forbes in 2026.";
 
 export const Route = createFileRoute("/business")({

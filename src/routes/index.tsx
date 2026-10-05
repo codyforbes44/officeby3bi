@@ -30,8 +30,8 @@ export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: TITLE }, { name: "description", content: DESC }, { property: "og:title", content: TITLE },
     { property: "og:description", content: DESC }, { property: "og:type", content: "website" },
-    { property: "og:image", content: "https://3bi.io/og.jpg?v=5" }, { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" }, { name: "twitter:image", content: "https://3bi.io/og.jpg?v=5" },
+    { property: "og:image", content: "https://3bi.io/og.jpg?v=11" }, { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" }, { name: "twitter:image", content: "https://3bi.io/og.jpg?v=11" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: Home,

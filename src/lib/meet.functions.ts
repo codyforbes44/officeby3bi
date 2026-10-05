@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import {
   admin, deleteRoom, listRooms, livekitEnv, mutePublishedTrack, newCode, newIdentity, removeParticipant,
@@ -49,7 +50,7 @@ export const requestJoin = createServerFn({ method: "POST" })
   .inputValidator((input: { code: string; name: string; slug?: boolean }) => input)
   .handler(async ({ data }): Promise<JoinInfo> => {
     const db = await admin();
-    const code = data.slug ? data.code : data.code;
+    const code = data.code; // slug = personal room
     let meetingId: string, waitingRoom: boolean, locked: boolean, title: string;
     if (data.slug) {
       const { data: room, error } = await db.from("personal_rooms").select("id,title,waiting_room").eq("slug", code).maybeSingle();
@@ -149,7 +150,7 @@ export const getJoinToken = createServerFn({ method: "POST" })
 
 /** Authenticated: signed-in host (or account user) joins and bypasses the waiting room. */
 export const joinAsHost = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string; name?: string; slug?: boolean }) => input)
   .handler(async ({ data, context }): Promise<{ url: string; token: string; name: string; code: string }> => {
     const db = await admin();
@@ -183,7 +184,7 @@ export const joinAsHost = createServerFn({ method: "POST" })
 
 /** Authenticated: create a meeting (instant or scheduled) with a short code. */
 export const createMeeting = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { title?: string; scheduled_at?: string | null; scheduled_end?: string | null; waiting_room?: boolean; calendar_event_id?: string | null }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -206,7 +207,7 @@ export const createMeeting = createServerFn({ method: "POST" })
 
 /** Authenticated: update meeting settings. */
 export const updateMeeting = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; waiting_room?: boolean; locked?: boolean; title?: string; scheduled_at?: string | null; scheduled_end?: string | null }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -219,7 +220,7 @@ export const updateMeeting = createServerFn({ method: "POST" })
 
 /** Authenticated: list this user's meetings. */
 export const listMeetings = createServerFn({ method: "GET" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await admin();
     const { data: meetings } = await db
@@ -227,7 +228,7 @@ export const listMeetings = createServerFn({ method: "GET" })
       .eq("owner_id", context.userId).order("created_at", { ascending: false }).limit(50);
     const { data: rooms } = await db.from("personal_rooms").select("id,slug,title,waiting_room,created_at").eq("owner_id", context.userId);
     const { data: recs } = await db
-      .from("meeting_recordings").select("id,meeting_id,egress_id,status,drive_item_id,started_at,ended_at,drive_item_id")
+      .from("meeting_recordings").select("id,meeting_id,egress_id,status,started_at,ended_at")
       .eq("owner_id", context.userId).order("started_at", { ascending: false }).limit(50);
     const { data: notes } = await db
       .from("meeting_transcripts").select("id,meeting_id,summary,action_items,created_at")
@@ -237,7 +238,7 @@ export const listMeetings = createServerFn({ method: "GET" })
 
 /** Authenticated: ensure a personal room exists, return it. */
 export const ensurePersonalRoom = createServerFn({ method: "GET" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await admin();
     const { data: room } = await db.from("personal_rooms").select("id,slug,title,waiting_room,created_at").eq("owner_id", context.userId).maybeSingle();
@@ -252,7 +253,7 @@ export const ensurePersonalRoom = createServerFn({ method: "GET" })
 
 /** Authenticated: live participants for the waiting room / people list. */
 export const listParticipants = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -266,7 +267,7 @@ export const listParticipants = createServerFn({ method: "POST" })
 
 /** Authenticated: admit or deny someone from the waiting room. */
 export const decideParticipant = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; admit: boolean }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -279,7 +280,7 @@ export const decideParticipant = createServerFn({ method: "POST" })
 
 /** Authenticated: host controls that go straight to the LiveKit server. */
 export const hostAction = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string; action: "mute" | "remove" | "end"; identity?: string }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -297,7 +298,7 @@ export const hostAction = createServerFn({ method: "POST" })
 
 /** Authenticated: mark a co-host (token takes effect on their next join). */
 export const setCoHost = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; coHost: boolean }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -309,7 +310,7 @@ export const setCoHost = createServerFn({ method: "POST" })
 
 /** Authenticated: start a room recording (LiveKit composite egress). */
 export const startRecording = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -322,7 +323,7 @@ export const startRecording = createServerFn({ method: "POST" })
 
 /** Authenticated: stop the active recording; the file arrives via the LiveKit webhook. */
 export const stopRecording = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -337,7 +338,7 @@ export const stopRecording = createServerFn({ method: "POST" })
 
 /** Authenticated: append live caption segments to the meeting transcript. */
 export const appendCaptions = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string; segments: { speaker: string; text: string; at: string }[] }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();
@@ -355,7 +356,7 @@ export const appendCaptions = createServerFn({ method: "POST" })
 
 /** Authenticated: finish the meeting — stop recording, end room, then summarize and email notes. */
 export const endAndFinalize = createServerFn({ method: "POST" })
-  .middleware([(await import("@/integrations/supabase/auth-middleware")).requireSupabaseAuth])
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: { code: string }) => input)
   .handler(async ({ data, context }) => {
     const db = await admin();

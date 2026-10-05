@@ -3,6 +3,7 @@ import { Bike, CalendarDays, Gauge, Navigation, Search, Share2 } from "lucide-re
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
 import showcase from "@/assets/maps-showcase.jpg";
 import { MapsTry } from "@/components/landing/MapsTry";
+import { MapsShowcase } from "@/components/landing/MapsShowcase";
 
 export const Route = createFileRoute("/products/maps")({
   head: () => productHead("3ʙɪ Maps — Maps and live-traffic directions for your business", "Maps and live-traffic directions for your business, powered by Mapbox. Business search as you type, turn-by-turn routes, and directions on every booking page.", "og-maps.jpg"),
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/products/maps")({
         alt: "3ʙɪ Maps on desktop and phone: a dark map with a lime driving route and a live-traffic slowdown, place search suggestions, a booking card with a mini map and directions button, a share sheet and turn-by-turn steps.",
         labels: ["Search", "Live traffic", "Directions", "Booking pages", "Share"],
       }}
+      showcaseContent={<div className="mt-6"><MapsShowcase /></div>}
       steps={{ title: "How customers use it", steps: [
         { t: "They find you", d: "Your business shows up as they type, with your address on the map." },
         { t: "They get live-traffic directions", d: "Drive, walk or bike — or open the route in Apple or Google Maps." },

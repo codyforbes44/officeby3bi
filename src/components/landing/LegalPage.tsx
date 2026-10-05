@@ -1,17 +1,54 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
+type Heading = { id: string; text: string };
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
+  const body = useRef<HTMLDivElement>(null);
+  const [toc, setToc] = useState<Heading[]>([]);
+
+  // Build the "On this page" list from the section headings after mount.
+  useEffect(() => {
+    const hs = Array.from(body.current?.querySelectorAll("h2") ?? []);
+    setToc(hs.map((h) => {
+      if (!h.id) h.id = slug(h.textContent ?? "");
+      h.classList.add("scroll-mt-20");
+      return { id: h.id, text: h.textContent ?? "" };
+    }));
+  }, []);
+
+  const links = toc.map((h) => (
+    <li key={h.id}><a href={`#${h.id}`} className="block py-1.5 text-muted-foreground hover:text-foreground">{h.text}</a></li>
+  ));
+
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 className="font-display text-3xl font-semibold sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Last updated {updated}</p>
-        <div className="mt-8 space-y-6 leading-relaxed text-muted-foreground [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-primary">
-          {children}
+      <main id="main" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12">
+        <div className="min-w-0 max-w-3xl">
+          <h1 className="text-balance font-display text-3xl font-semibold sm:text-4xl">{title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Last updated {updated}</p>
+          {toc.length > 1 && (
+            <details className="mt-6 rounded-xl border border-border bg-card px-4 lg:hidden">
+              <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium">On this page</summary>
+              <ul className="pb-3 text-sm">{links}</ul>
+            </details>
+          )}
+          <div ref={body} className="mt-8 space-y-6 break-words leading-relaxed text-muted-foreground [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-primary">
+            {children}
+          </div>
         </div>
+        {toc.length > 1 && (
+          <nav aria-label="On this page" className="hidden lg:block">
+            <div className="sticky top-24 text-sm">
+              <p className="mb-2 font-medium">On this page</p>
+              <ul>{links}</ul>
+            </div>
+          </nav>
+        )}
       </main>
       <SiteFooter />
     </div>
@@ -22,9 +59,9 @@ export function legalHead(path: string, title: string, description: string) {
   const url = `https://3bi.io${path}`;
   return {
     meta: [
-      { title: `${title} — 3ʙɪ Mail` },
+      { title: `${title} — 3ʙɪ` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} — 3ʙɪ Mail` },
+      { property: "og:title", content: `${title} — 3ʙɪ` },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       { property: "og:url", content: url },

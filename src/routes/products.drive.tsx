@@ -11,7 +11,7 @@ export const Route = createFileRoute("/products/drive")({
       headline={<>Your files, <span className="text-primary">privately shared</span>.</>}
       lead="Keep contracts, photos and videos in one place. Preview anything without downloading, and share with a teammate or a protected link."
       note="Live now at drive.3bi.io — anyone can open a shared link, no account needed."
-      showcase={{ src: showcase, alt: "3ʙɪ Drive: a phone file list, a PDF preview on a computer, and a share sheet with password and expiry options", width: 1600, height: 1008, labels: ["Previews", "Share links", "Passwords & expiry", "Team access", "Big uploads", "Works with Mail"] }}
+      showcase={{ src: showcase, alt: "3ʙɪ Drive: a phone file list, a PDF preview on a computer, and a share sheet with password and expiry options", width: 1264, height: 848, labels: ["Previews", "Share links", "Passwords & expiry", "Team access", "Big uploads", "Works with Mail"] }}
       features={[
         { icon: Eye, t: "Instant previews", d: "Photos, video, PDFs, text and Office documents open right in the browser." },
         { icon: Link2, t: "Share by link", d: "Send a link anyone can open — no account needed on their side." },

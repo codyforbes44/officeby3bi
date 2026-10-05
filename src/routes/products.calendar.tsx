@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Bell, CalendarDays, Globe, Layers, Link2, Mail, MapPin, RefreshCw, Video } from "lucide-react";
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
+import { CalendarShowcase } from "@/components/landing/CalendarShowcase";
 import showcase from "@/assets/calendar-showcase.jpg";
 
 export const Route = createFileRoute("/products/calendar")({
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/products/calendar")({
       lead="Share one link. Customers pick a meeting type and a time in their own time zone, and get a confirmation and invite from your business address."
       note="Live now at calendar.3bi.io — guests book without an account."
       showcase={{ src: showcase, alt: "3ʙɪ Calendar: a phone booking page with meeting types and open times, a desktop week view, and a booking confirmation with Add to calendar and Join Meets buttons", width: 1600, height: 1008, labels: ["Booking pages", "Meeting types", "Time zones", "Invites from your address", "Reminders", "Meets links"] }}
+      showcaseContent={<div className="mt-6"><CalendarShowcase /></div>}
       features={[
         { icon: Link2, t: "Booking pages", d: "One link per business. Share it anywhere — website, email or social." },
         { icon: Layers, t: "Many meeting types", d: "Quote calls, visits, consults — each with its own length, buffer and location." },

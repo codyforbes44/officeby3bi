@@ -6,6 +6,7 @@ import { ArrowLeft, CheckCircle2, Clock, MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createBooking } from "@/lib/booking.functions";
+import { MiniMap } from "@/components/maps/MiniMap";
 import { SlotPicker } from "@/components/calendar/SlotPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +69,7 @@ function BookType() {
         {t.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {t.location}</span>}
       </div>
       {t.description && <p className="mt-3 text-sm">{t.description}</p>}
+      {t.address && <MiniMap address={t.address} />}
 
       <div className="mt-6">
         {done ? (

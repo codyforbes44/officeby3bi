@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as MapsRouteImport } from './routes/maps'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -26,6 +27,7 @@ import { Route as MCodeRouteImport } from './routes/m.$code'
 import { Route as ProductsCalendarRouteImport } from './routes/products.calendar'
 import { Route as ProductsDriveRouteImport } from './routes/products.drive'
 import { Route as ProductsMailRouteImport } from './routes/products.mail'
+import { Route as ProductsMapsRouteImport } from './routes/products.maps'
 import { Route as ProductsMeetRouteImport } from './routes/products.meet'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s.$token'
@@ -69,6 +71,11 @@ const AuthRoute = AuthRouteImport.update({
 const IntegrationsRoute = IntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapsRoute = MapsRouteImport.update({
+  id: '/maps',
+  path: '/maps',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -129,6 +136,11 @@ const ProductsDriveRoute = ProductsDriveRouteImport.update({
 const ProductsMailRoute = ProductsMailRouteImport.update({
   id: '/products/mail',
   path: '/products/mail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsMapsRoute = ProductsMapsRouteImport.update({
+  id: '/products/maps',
+  path: '/products/maps',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsMeetRoute = ProductsMeetRouteImport.update({
@@ -243,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/integrations': typeof IntegrationsRoute
+  '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -255,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
+  '/products/maps': typeof ProductsMapsRoute
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
@@ -281,6 +295,7 @@ export interface FileRoutesByTo {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/integrations': typeof IntegrationsRoute
+  '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -293,6 +308,7 @@ export interface FileRoutesByTo {
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
+  '/products/maps': typeof ProductsMapsRoute
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
@@ -321,6 +337,7 @@ export interface FileRoutesById {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/integrations': typeof IntegrationsRoute
+  '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -333,6 +350,7 @@ export interface FileRoutesById {
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
+  '/products/maps': typeof ProductsMapsRoute
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
@@ -361,6 +379,7 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/integrations'
+    | '/maps'
     | '/privacy'
     | '/terms'
     | '/admin'
@@ -373,6 +392,7 @@ export interface FileRouteTypes {
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
+    | '/products/maps'
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
@@ -399,6 +419,7 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/integrations'
+    | '/maps'
     | '/privacy'
     | '/terms'
     | '/admin'
@@ -411,6 +432,7 @@ export interface FileRouteTypes {
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
+    | '/products/maps'
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
@@ -438,6 +460,7 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/integrations'
+    | '/maps'
     | '/privacy'
     | '/terms'
     | '/_authenticated/admin'
@@ -450,6 +473,7 @@ export interface FileRouteTypes {
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
+    | '/products/maps'
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
@@ -478,6 +502,7 @@ export interface RootRouteChildren {
   AcceptableUseRoute: typeof AcceptableUseRoute
   AuthRoute: typeof AuthRoute
   IntegrationsRoute: typeof IntegrationsRoute
+  MapsRoute: typeof MapsRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
@@ -485,6 +510,7 @@ export interface RootRouteChildren {
   ProductsCalendarRoute: typeof ProductsCalendarRoute
   ProductsDriveRoute: typeof ProductsDriveRoute
   ProductsMailRoute: typeof ProductsMailRoute
+  ProductsMapsRoute: typeof ProductsMapsRoute
   ProductsMeetRoute: typeof ProductsMeetRoute
   RSlugRoute: typeof RSlugRoute
   STokenRoute: typeof STokenRoute
@@ -536,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/integrations'
       fullPath: '/integrations'
       preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maps': {
+      id: '/maps'
+      path: '/maps'
+      fullPath: '/maps'
+      preLoaderRoute: typeof MapsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -620,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/products/mail'
       fullPath: '/products/mail'
       preLoaderRoute: typeof ProductsMailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/maps': {
+      id: '/products/maps'
+      path: '/products/maps'
+      fullPath: '/products/maps'
+      preLoaderRoute: typeof ProductsMapsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products/meet': {
@@ -803,6 +843,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcceptableUseRoute: AcceptableUseRoute,
   AuthRoute: AuthRoute,
   IntegrationsRoute: IntegrationsRoute,
+  MapsRoute: MapsRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
@@ -810,6 +851,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsCalendarRoute: ProductsCalendarRoute,
   ProductsDriveRoute: ProductsDriveRoute,
   ProductsMailRoute: ProductsMailRoute,
+  ProductsMapsRoute: ProductsMapsRoute,
   ProductsMeetRoute: ProductsMeetRoute,
   RSlugRoute: RSlugRoute,
   STokenRoute: STokenRoute,

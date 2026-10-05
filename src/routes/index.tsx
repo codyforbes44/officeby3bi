@@ -28,6 +28,7 @@ export const Route = createFileRoute("/")({
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
     if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
     if (/^meet\./i.test(currentHost())) throw redirect({ to: "/products/meet" });
+    if (/^maps\./i.test(currentHost())) throw redirect({ to: "/maps" });
   },
   head: () => ({
     meta: [
@@ -101,7 +102,7 @@ function Home() {
               <p className="mt-3 text-sm text-muted-foreground">Free to start · No domain transfer · Any provider</p>
             </div>
             <div className="mx-auto w-full max-w-md lg:max-w-none">
-              <div role="tablist" aria-label="Preview an app" className="mb-3 grid grid-cols-4 gap-1 rounded-2xl border border-border bg-card p-1">
+              <div role="tablist" aria-label="Preview an app" className="mb-3 grid grid-cols-5 gap-1 rounded-2xl border border-border bg-card p-1">
                 {PRODUCTS.map((p) => (
                   <button
                     key={p.id}

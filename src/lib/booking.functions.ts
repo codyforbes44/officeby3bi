@@ -22,7 +22,7 @@ export const getBookingPage = createServerFn({ method: "GET" })
     if (!r) return null;
     return {
       name: r.page.name, slug: r.page.slug, description: r.page.description, color: r.page.color, timeZone: r.page.time_zone,
-      types: r.types.map((t) => ({ slug: t.slug, name: t.name, description: t.description, duration: t.duration_min, location: locationText(t), questions: questionsOf(t.questions) })),
+      types: r.types.map((t) => ({ slug: t.slug, name: t.name, description: t.description, duration: t.duration_min, location: locationText(t), address: t.location_kind === "in_person" ? t.location_detail : "", questions: questionsOf(t.questions) })),
     };
   });
 
@@ -104,7 +104,7 @@ export const createBooking = createServerFn({ method: "POST" })
       if (meet) meetLink = `${bs.BOOKING_BASE_URL}/m/${meet.code}`;
     }
     const mail = await bs.sendFromPage(page, data.email, `Confirmed: ${type.name} — ${guestWhen}`,
-      `Hi ${data.name},\n\nYou're booked with ${page.name}.\n\n${type.name} (${type.duration_min} min)\n${guestWhen}${location ? `\n${location}` : ""}${meetLink ? `\nJoin the video meeting: ${meetLink}` : ""}\n\nNeed to change it? Cancel or reschedule here:\n${manage}\n\n— ${page.name}`,
+      `Hi ${data.name},\n\nYou're booked with ${page.name}.\n\n${type.name} (${type.duration_min} min)\n${guestWhen}${location ? `\n${location}` : ""}${type.location_kind === "in_person" && type.location_detail ? `\nDirections: ${bs.BOOKING_BASE_URL}/maps?to=${encodeURIComponent(type.location_detail)}` : ""}${meetLink ? `\nJoin the video meeting: ${meetLink}` : ""}\n\nNeed to change it? Cancel or reschedule here:\n${manage}\n\n— ${page.name}`,
       { content: bs.buildIcs({ uid: String(id), start, end, title: `${type.name} — ${page.name}`, description: `Manage: ${manage}${meetLink ? ` — Join video meeting: ${meetLink}` : ""}`, location: location || meetLink, organizer: "bookings@3bi.io", attendee: data.email }) },
     ).catch((e) => { console.error("Booking confirmation failed", e); return { sent: false as const }; });
     await bs.noticeToOwner(page, data.name, data.email, `New booking: ${type.name} — ${bs.whenText(start, page.time_zone)}`,

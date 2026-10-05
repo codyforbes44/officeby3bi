@@ -7,7 +7,7 @@ export const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
 export type MapMarker = { lng: number; lat: number; kind?: "a" | "b" | "pin" };
 
 /**
- * MapLibre map loaded only in the browser (dynamic import inside an effect),
+ * Mapbox map loaded only in the browser (dynamic import inside an effect),
  * so the map library never runs during server rendering.
  */
 export function MapView({

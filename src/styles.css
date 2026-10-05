@@ -153,11 +153,11 @@
 .hero-pulse-image { animation: hero-breathe 18s ease-in-out infinite; }
 .hero-pulse-glow { animation: hero-glow 8s ease-in-out infinite; }
 
-/* 3ʙɪ Maps pins (MapLibre markers are plain DOM, styled here). */
+/* 3ʙɪ Maps pins (Mapbox markers are plain DOM, styled here). */
 .map-pin {
   width: 18px; height: 18px; border-radius: 9999px;
   background: var(--primary); border: 3px solid var(--background);
   box-shadow: 0 0 0 2px var(--primary), 0 4px 12px rgb(0 0 0 / 0.4);
 }
 .map-pin-b { background: var(--background); }
-.maplibregl-ctrl-attrib { font-size: 11px; }
+.mapboxgl-ctrl-attrib { font-size: 11px; }

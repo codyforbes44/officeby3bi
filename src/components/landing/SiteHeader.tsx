@@ -12,8 +12,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
-          <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
+        <Link to="/" className="flex items-center gap-2 font-display text-sm font-bold">
+          <img src={logoIcon} alt="" width={28} height={28} className="h-6 w-6" />
           <span><span className="text-primary">3ʙɪ</span> Suite</span>
         </Link>
         <nav className="ml-auto flex items-center gap-1 sm:gap-2">

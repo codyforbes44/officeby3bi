@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, Plus, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DomainStart } from "./DomainStart";
 import { ProductMock } from "./ProductMock";
@@ -18,9 +18,10 @@ export type ProductPageProps = {
   heroAction?: React.ReactNode;
   /** Optional numbered "how it works" strip. */
   steps?: { title: string; steps: { t: string; d: string }[] };
+  faq?: { q: string; a: string }[];
 };
 
-export function ProductPage({ id, headline, lead, features, note, showcase, heroAction, steps }: ProductPageProps) {
+export function ProductPage({ id, headline, lead, features, note, showcase, heroAction, steps, faq }: ProductPageProps) {
   const p = PRODUCTS.find((x) => x.id === id)!;
   const others = PRODUCTS.filter((x) => x.id !== id);
   return (
@@ -84,6 +85,25 @@ export function ProductPage({ id, headline, lead, features, note, showcase, hero
                   </li>
                 ))}
               </ol>
+            </div>
+          </section>
+        )}
+
+        {faq && (
+          <section aria-labelledby="faq" className="border-t border-border/60">
+            <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+              <h2 id="faq" className="font-display text-2xl font-semibold sm:text-4xl">Questions</h2>
+              <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card">
+                {faq.map((f) => (
+                  <details key={f.q} className="group px-5">
+                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                      <span className="min-w-0">{f.q}</span>
+                      <Plus className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden />
+                    </summary>
+                    <p className="pb-5 text-sm text-muted-foreground">{f.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
         )}

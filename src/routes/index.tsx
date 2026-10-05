@@ -7,11 +7,16 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import heroBg from "@/assets/hero-bg.jpg";
+import mailShot from "@/assets/mail-showcase.jpg";
+import calShot from "@/assets/calendar-showcase.jpg";
+import driveShot from "@/assets/drive-showcase.jpg";
+import meetShot from "@/assets/meet-showcase.jpg";
+import mapsShot from "@/assets/maps-showcase.jpg";
+import intShot from "@/assets/integrations-showcase.jpg";
 import { DomainStart } from "@/components/landing/DomainStart";
 import { ProductMock } from "@/components/landing/ProductMock";
-import { CtaBand } from "@/components/landing/ProductPage";
+import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS, type ProductId } from "@/components/landing/products";
@@ -72,6 +77,17 @@ const AUDIENCES = [
 
 const TRUST = ["Your domain stays where it is", "Keep existing Outlook or Google mail", "Mail and files visible only to you", "Email content safely isolated", "AI changes only after your review", "Installs on phone and desktop"];
 
+const STRIP = ["Your own domain", "No ads, ever", "Guests need no account", "Installs on any device"];
+
+const SHOWCASES = [
+  { name: "3ʙɪ Mail", to: "/products/mail", src: mailShot, alt: "3ʙɪ Mail inbox with aliases and an AI summary" },
+  { name: "3ʙɪ Calendar", to: "/products/calendar", src: calShot, alt: "3ʙɪ Calendar booking page and week view" },
+  { name: "3ʙɪ Drive", to: "/products/drive", src: driveShot, alt: "3ʙɪ Drive files with previews and share links" },
+  { name: "3ʙɪ Meets", to: "/products/meet", src: meetShot, alt: "3ʙɪ Meets video call with live captions" },
+  { name: "3ʙɪ Maps", to: "/products/maps", src: mapsShot, alt: "3ʙɪ Maps with a live-traffic route" },
+  { name: "Integrations", to: "/integrations", src: intShot, alt: "3ʙɪ connecting to your domain, calendars and AI tools" },
+] as const;
+
 const FAQ = [
   { q: "Do I need to move my domain?", a: "No. Your domain stays with your provider (GoDaddy, Cloudflare, Namecheap…). You only add a few records." },
   { q: "Will my current email stop working?", a: "Not if you use a subdomain like inbox.yourbusiness.com — your existing Outlook or Google mail keeps working." },
@@ -114,15 +130,15 @@ function Home() {
               <div className="mt-7"><DomainStart id="hero-domain" /></div>
               <p className="mt-3 text-sm text-muted-foreground">Free to start · No domain transfer · Any provider</p>
             </div>
-            <div className="mx-auto w-full max-w-md lg:max-w-none">
-              <div role="tablist" aria-label="Preview an app" className="mb-3 grid grid-cols-5 gap-1 rounded-2xl border border-border bg-card p-1">
+            <div className="mx-auto w-full min-w-0 max-w-md lg:max-w-none">
+              <div role="tablist" aria-label="Preview an app" className="-mx-4 mb-3 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-1 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-1 sm:px-1">
                 {PRODUCTS.map((p) => (
                   <button
                     key={p.id}
                     role="tab"
                     aria-selected={tab === p.id}
                     onClick={() => setTab(p.id)}
-                    className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors motion-reduce:transition-none sm:flex-row sm:gap-1.5 sm:text-sm ${tab === p.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex min-h-11 shrink-0 snap-start items-center justify-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors motion-reduce:transition-none sm:rounded-xl sm:border-0 sm:px-2 ${tab === p.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground sm:bg-transparent"}`}
                   >
                     <p.icon className="h-4 w-4" aria-hidden />{p.short}
                   </button>
@@ -133,6 +149,12 @@ function Home() {
           </div>
         </section>
 
+        <section aria-label="Why 3ʙɪ" className="border-t border-border/60 bg-sidebar">
+          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-3 px-4 py-5 text-sm sm:px-6 md:grid-cols-4">
+            {STRIP.map((x) => <li key={x} className="flex min-w-0 items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0">{x}</span></li>)}
+          </ul>
+        </section>
+
         <section aria-labelledby="suite" className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="suite" className="text-balance font-display text-3xl font-semibold sm:text-4xl">Five apps. One account.</h2>
@@ -140,9 +162,9 @@ function Home() {
             <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5 lg:gap-4">
               {PRODUCTS.map((p) => (
                 <Link key={p.id} to={p.to} className="group flex w-[80%] shrink-0 snap-start flex-col rounded-2xl border border-border bg-card p-5 hover:border-primary/50 sm:w-auto">
-                  <div className="flex items-center justify-between">
-                    <p.icon className="h-7 w-7 text-primary" aria-hidden />
-                    {p.soon && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">COMING SOON</span>}
+                  <div className="flex items-center justify-between gap-2">
+                    <p.icon className="h-7 w-7 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 truncate rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">Live · {p.host}</span>
                   </div>
                   <h3 className="mt-4 font-display text-xl font-semibold">{p.name}</h3>
                   <p className="text-sm text-muted-foreground">{p.tag}</p>
@@ -156,14 +178,21 @@ function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="meets-spot" className="border-t border-border/60">
-          <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-sm font-medium text-primary">New · 3ʙɪ Meets</p>
-              <h2 id="meets-spot" className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Video meetings that take their own notes.</h2>
-              <p className="mt-2 text-muted-foreground">Guest links, waiting rooms, recordings to Drive and AI summaries — included free with every account.</p>
+        <section aria-labelledby="action" className="border-t border-border/60">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="action" className="font-display text-3xl font-semibold sm:text-4xl">See it in action</h2>
+            <p className="mt-3 max-w-2xl text-muted-foreground">Real screens from every app, on phone and computer.</p>
+            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 lg:gap-4">
+              {SHOWCASES.map((s) => (
+                <Link key={s.to} to={s.to} className="group w-[85%] shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card hover:border-primary/50 sm:w-auto">
+                  <img src={s.src} alt={s.alt} width={1600} height={1000} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
+                  <div className="flex items-center justify-between gap-3 p-4">
+                    <span className="min-w-0 truncate font-semibold">{s.name}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                  </div>
+                </Link>
+              ))}
             </div>
-            <Link to="/products/meet" className="inline-flex h-12 shrink-0 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90">Explore Meets</Link>
           </div>
         </section>
 
@@ -238,25 +267,13 @@ function Home() {
             <Plug className="h-10 w-10 shrink-0 text-primary" aria-hidden />
             <div className="flex-1">
               <h2 id="integrations" className="font-display text-2xl font-semibold sm:text-3xl">Connects to your tools</h2>
-              <p className="mt-2 text-muted-foreground">An MCP server lets AI assistants work with your mail using scoped keys, and Meta Muse can organize your mailbox.</p>
+              <p className="mt-2 text-muted-foreground">Works with any domain provider, Gmail, Google/Apple/Outlook calendars and Mapbox — plus AI assistants through scoped keys.</p>
             </div>
             <Button asChild variant="outline" size="lg" className="h-12 self-start md:self-auto"><Link to="/integrations">See integrations <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
           </div>
         </section>
 
-        <section aria-labelledby="faq" className="border-t border-border/60">
-          <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="faq" className="font-display text-3xl font-semibold">Questions</h2>
-            <Accordion type="single" collapsible className="mt-6">
-              {FAQ.map((f) => (
-                <AccordionItem key={f.q} value={f.q}>
-                  <AccordionTrigger className="min-h-12 text-left text-base">{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-        </section>
+        <Faq items={FAQ} />
 
         <CtaBand />
       </main>

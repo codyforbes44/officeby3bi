@@ -183,7 +183,7 @@ function MapsPage() {
                 {res && !busy && (
                   <div className="rounded-xl border border-border bg-card">
                     <div className="border-b border-border p-3"><span className="font-display text-xl font-semibold text-primary">{fmtDur(res.duration)}</span> <span className="text-sm text-muted-foreground">· {fmtDist(res.distance)}</span></div>
-                    <ol className="max-h-72 divide-y divide-border overflow-y-auto text-sm md:max-h-none">
+                    <ol className="max-h-36 divide-y divide-border overflow-y-auto text-sm md:max-h-none">
                       {res.steps.map((s, i) => <li key={i} className="flex justify-between gap-3 px-3 py-2"><span>{s.text}</span>{s.distance > 0 && <span className="shrink-0 text-muted-foreground">{fmtDist(s.distance)}</span>}</li>)}
                     </ol>
                   </div>

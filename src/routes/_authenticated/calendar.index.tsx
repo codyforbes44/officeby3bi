@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { createMeeting } from "@/lib/meet.functions";
 import { occurrences, REPEAT_LABEL, repeatToRule, ruleToRepeat, type Repeat } from "@/lib/recurrence";
 
 export const Route = createFileRoute("/_authenticated/calendar/")({
@@ -28,7 +29,7 @@ type View = "month" | "week" | "day" | "agenda";
 type Cal = { id: string; name: string; color: string; visible: boolean };
 type Ev = {
   id: string; calendar_id: string; title: string; description: string; location: string; start_at: string; end_at: string;
-  all_day: boolean; rrule: string | null; color: string | null; guests: string[]; booking_id: string | null;
+  all_day: boolean; rrule: string | null; color: string | null; guests: string[]; booking_id: string | null; meeting_id: string | null;
 };
 type Inst = { ev: Ev; start: Date; end: Date; color: string };
 
@@ -347,6 +348,7 @@ function EventDialog({ ev, cals, onClose }: { ev: Partial<Ev>; cals: Cal[]; onCl
   const [guests, setGuests] = useState((ev.guests ?? []).join(", "));
   const [description, setDescription] = useState(ev.description ?? "");
   const [color, setColor] = useState(ev.color ?? "");
+  const [addMeet, setAddMeet] = useState(!!ev.meeting_id);
   const [busy, setBusy] = useState(false);
 
   async function save() {
@@ -357,9 +359,15 @@ function EventDialog({ ev, cals, onClose }: { ev: Partial<Ev>; cals: Cal[]; onCl
     if (list.some((g) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g))) return void toast.error("Check the guest email addresses.");
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
+    let meetingId: string | null = ev.meeting_id ?? null;
+    if (addMeet && !meetingId) {
+      try { const m = await createMeeting({ data: { title: title.trim() || "Meeting" } }); meetingId = m.code; }
+      catch { setBusy(false); return void toast.error("Could not create the video meeting."); }
+    } else if (!addMeet) meetingId = null;
     const row = {
       owner_id: u.user!.id, calendar_id: calendarId, title: title.trim(), description, location, all_day: allDay,
       start_at: sAt.toISOString(), end_at: eAt.toISOString(), rrule: repeatToRule(repeat), guests: list, color: color || null,
+      meeting_id: meetingId,
       updated_at: new Date().toISOString(),
     };
     const { error } = ev.id ? await supabase.from("calendar_events").update(row).eq("id", ev.id) : await supabase.from("calendar_events").insert(row);
@@ -388,6 +396,11 @@ function EventDialog({ ev, cals, onClose }: { ev: Partial<Ev>; cals: Cal[]; onCl
             <Label htmlFor="allday">All day</Label>
             <Switch id="allday" checked={allDay} onCheckedChange={setAllDay} />
           </div>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="addmeet">Video meeting (Meets)</Label>
+            <Switch id="addmeet" checked={addMeet} onCheckedChange={setAddMeet} />
+          </div>
+          {ev.meeting_id && <p className="text-xs text-muted-foreground break-all">Join link: {typeof window !== "undefined" ? `${window.location.origin}/m/${ev.meeting_id}` : ""}</p>}
           <div className="grid grid-cols-2 gap-2">
             <div><Label className="text-xs">Starts</Label><Input type="date" value={date} onChange={(e) => { setDate(e.target.value); if (endDate < e.target.value) setEndDate(e.target.value); }} /></div>
             <div><Label className="text-xs">Ends</Label><Input type="date" value={endDate} min={date} onChange={(e) => setEndDate(e.target.value)} /></div>

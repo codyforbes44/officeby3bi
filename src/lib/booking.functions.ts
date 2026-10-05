@@ -94,12 +94,21 @@ export const createBooking = createServerFn({ method: "POST" })
     const manage = `${bs.BOOKING_BASE_URL}/booking/${tok}`;
     const guestWhen = bs.whenText(start, data.timeZone);
     const qs = questionsOf(type.questions).filter((q) => data.answers[q.id]).map((q) => `${q.label}: ${data.answers[q.id]}`);
+    let meetLink = "";
+    if ((type as { add_meet_link?: boolean }).add_meet_link) {
+      const { newCode } = await import("./meet.server");
+      const { data: meet } = await db.from("meetings").insert({
+        owner_id: page.owner_id, code: newCode(), title: `${type.name} with ${data.name}`,
+        scheduled_at: start.toISOString(), scheduled_end: end.toISOString(), waiting_room: false,
+      }).select("code").single();
+      if (meet) meetLink = `${bs.BOOKING_BASE_URL}/m/${meet.code}`;
+    }
     const mail = await bs.sendFromPage(page, data.email, `Confirmed: ${type.name} — ${guestWhen}`,
-      `Hi ${data.name},\n\nYou're booked with ${page.name}.\n\n${type.name} (${type.duration_min} min)\n${guestWhen}${location ? `\n${location}` : ""}\n\nNeed to change it? Cancel or reschedule here:\n${manage}\n\n— ${page.name}`,
-      { content: bs.buildIcs({ uid: String(id), start, end, title: `${type.name} — ${page.name}`, description: `Manage: ${manage}`, location, organizer: "bookings@3bi.io", attendee: data.email }) },
+      `Hi ${data.name},\n\nYou're booked with ${page.name}.\n\n${type.name} (${type.duration_min} min)\n${guestWhen}${location ? `\n${location}` : ""}${meetLink ? `\nJoin the video meeting: ${meetLink}` : ""}\n\nNeed to change it? Cancel or reschedule here:\n${manage}\n\n— ${page.name}`,
+      { content: bs.buildIcs({ uid: String(id), start, end, title: `${type.name} — ${page.name}`, description: `Manage: ${manage}${meetLink ? ` — Join video meeting: ${meetLink}` : ""}`, location: location || meetLink, organizer: "bookings@3bi.io", attendee: data.email }) },
     ).catch((e) => { console.error("Booking confirmation failed", e); return { sent: false as const }; });
     await bs.noticeToOwner(page, data.name, data.email, `New booking: ${type.name} — ${bs.whenText(start, page.time_zone)}`,
-      `${data.name} <${data.email}>${data.phone ? `\nPhone: ${data.phone}` : ""}\n\n${type.name} (${type.duration_min} min)\n${bs.whenText(start, page.time_zone)}${data.notes ? `\n\nNotes: ${data.notes}` : ""}${qs.length ? `\n\n${qs.join("\n")}` : ""}\n\nBooked through ${page.name}.`);
+      `${data.name} <${data.email}>${data.phone ? `\nPhone: ${data.phone}` : ""}\n\n${type.name} (${type.duration_min} min)\n${bs.whenText(start, page.time_zone)}${meetLink ? `\nVideo meeting: ${meetLink}` : ""}${data.notes ? `\n\nNotes: ${data.notes}` : ""}${qs.length ? `\n\n${qs.join("\n")}` : ""}\n\nBooked through ${page.name}.`);
     return { ok: true, token: tok, emailed: mail.sent };
   });
 

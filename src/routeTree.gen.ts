@@ -22,19 +22,23 @@ import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as BookingTokenRouteImport } from './routes/booking.$token'
+import { Route as MCodeRouteImport } from './routes/m.$code'
 import { Route as ProductsCalendarRouteImport } from './routes/products.calendar'
 import { Route as ProductsDriveRouteImport } from './routes/products.drive'
 import { Route as ProductsMailRouteImport } from './routes/products.mail'
 import { Route as ProductsMeetRouteImport } from './routes/products.meet'
+import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
+import { Route as AuthenticatedMeetIndexRouteImport } from './routes/_authenticated/meet.index'
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
 import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
 import { Route as ApiPublicDrivePurgeRouteImport } from './routes/api/public/drive-purge'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
+import { Route as ApiPublicLivekitWebhookRouteImport } from './routes/api/public/livekit-webhook'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as BookPageIndexRouteImport } from './routes/book.$page.index'
 import { Route as BookPageTypeRouteImport } from './routes/book.$page.$type'
@@ -104,6 +108,11 @@ const BookingTokenRoute = BookingTokenRouteImport.update({
   path: '/booking/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MCodeRoute = MCodeRouteImport.update({
+  id: '/m/$code',
+  path: '/m/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsCalendarRoute = ProductsCalendarRouteImport.update({
   id: '/products/calendar',
   path: '/products/calendar',
@@ -122,6 +131,11 @@ const ProductsMailRoute = ProductsMailRouteImport.update({
 const ProductsMeetRoute = ProductsMeetRouteImport.update({
   id: '/products/meet',
   path: '/products/meet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RSlugRoute = RSlugRouteImport.update({
+  id: '/r/$slug',
+  path: '/r/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const STokenRoute = STokenRouteImport.update({
@@ -144,6 +158,11 @@ const AuthenticatedCalendarBookingRoute =
 const AuthenticatedMailFolderRoute = AuthenticatedMailFolderRouteImport.update({
   id: '/mail/$folder',
   path: '/mail/$folder',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMeetIndexRoute = AuthenticatedMeetIndexRouteImport.update({
+  id: '/meet/',
+  path: '/meet/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSettingsIntegrationsRoute =
@@ -172,6 +191,11 @@ const ApiPublicDrivePurgeRoute = ApiPublicDrivePurgeRouteImport.update({
 const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   id: '/api/public/inbound',
   path: '/api/public/inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLivekitWebhookRoute = ApiPublicLivekitWebhookRouteImport.update({
+  id: '/api/public/livekit-webhook',
+  path: '/api/public/livekit-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMcpRoute = ApiPublicMcpRouteImport.update({
@@ -208,10 +232,12 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/m/$code': typeof MCodeRoute
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
   '/products/meet': typeof ProductsMeetRoute
+  '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
@@ -220,10 +246,12 @@ export interface FileRoutesByFullPath {
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/meet/': typeof AuthenticatedMeetIndexRoute
   '/book/$page/': typeof BookPageIndexRoute
 }
 export interface FileRoutesByTo {
@@ -239,10 +267,12 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/m/$code': typeof MCodeRoute
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
   '/products/meet': typeof ProductsMeetRoute
+  '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
@@ -251,10 +281,12 @@ export interface FileRoutesByTo {
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/calendar': typeof AuthenticatedCalendarIndexRoute
+  '/meet': typeof AuthenticatedMeetIndexRoute
   '/book/$page': typeof BookPageIndexRoute
 }
 export interface FileRoutesById {
@@ -272,10 +304,12 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/m/$code': typeof MCodeRoute
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
   '/products/meet': typeof ProductsMeetRoute
+  '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
   '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
@@ -284,10 +318,12 @@ export interface FileRoutesById {
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
+  '/_authenticated/meet/': typeof AuthenticatedMeetIndexRoute
   '/book/$page/': typeof BookPageIndexRoute
 }
 export interface FileRouteTypes {
@@ -305,10 +341,12 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/m/$code'
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
     | '/products/meet'
+    | '/r/$slug'
     | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
@@ -317,10 +355,12 @@ export interface FileRouteTypes {
     | '/api/public/booking-reminders'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
+    | '/api/public/livekit-webhook'
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
     | '/calendar/'
+    | '/meet/'
     | '/book/$page/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -336,10 +376,12 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/m/$code'
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
     | '/products/meet'
+    | '/r/$slug'
     | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
@@ -348,10 +390,12 @@ export interface FileRouteTypes {
     | '/api/public/booking-reminders'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
+    | '/api/public/livekit-webhook'
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
     | '/calendar'
+    | '/meet'
     | '/book/$page'
   id:
     | '__root__'
@@ -368,10 +412,12 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/booking/$token'
+    | '/m/$code'
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
     | '/products/meet'
+    | '/r/$slug'
     | '/s/$token'
     | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
@@ -380,10 +426,12 @@ export interface FileRouteTypes {
     | '/api/public/booking-reminders'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
+    | '/api/public/livekit-webhook'
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
     | '/_authenticated/calendar/'
+    | '/_authenticated/meet/'
     | '/book/$page/'
   fileRoutesById: FileRoutesById
 }
@@ -396,14 +444,17 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
+  MCodeRoute: typeof MCodeRoute
   ProductsCalendarRoute: typeof ProductsCalendarRoute
   ProductsDriveRoute: typeof ProductsDriveRoute
   ProductsMailRoute: typeof ProductsMailRoute
   ProductsMeetRoute: typeof ProductsMeetRoute
+  RSlugRoute: typeof RSlugRoute
   STokenRoute: typeof STokenRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
+  ApiPublicLivekitWebhookRoute: typeof ApiPublicLivekitWebhookRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   BookPageTypeRoute: typeof BookPageTypeRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
@@ -503,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/m/$code': {
+      id: '/m/$code'
+      path: '/m/$code'
+      fullPath: '/m/$code'
+      preLoaderRoute: typeof MCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/calendar': {
       id: '/products/calendar'
       path: '/products/calendar'
@@ -531,6 +589,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsMeetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$slug': {
+      id: '/r/$slug'
+      path: '/r/$slug'
+      fullPath: '/r/$slug'
+      preLoaderRoute: typeof RSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$token': {
       id: '/s/$token'
       path: '/s/$token'
@@ -557,6 +622,13 @@ declare module '@tanstack/react-router' {
       path: '/mail/$folder'
       fullPath: '/mail/$folder'
       preLoaderRoute: typeof AuthenticatedMailFolderRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/meet/': {
+      id: '/_authenticated/meet/'
+      path: '/meet'
+      fullPath: '/meet/'
+      preLoaderRoute: typeof AuthenticatedMeetIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/integrations': {
@@ -592,6 +664,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/inbound'
       fullPath: '/api/public/inbound'
       preLoaderRoute: typeof ApiPublicInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/livekit-webhook': {
+      id: '/api/public/livekit-webhook'
+      path: '/api/public/livekit-webhook'
+      fullPath: '/api/public/livekit-webhook'
+      preLoaderRoute: typeof ApiPublicLivekitWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/mcp': {
@@ -636,6 +715,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsIntegrationsRoute: typeof AuthenticatedSettingsIntegrationsRoute
   AuthenticatedSettingsSendersRoute: typeof AuthenticatedSettingsSendersRoute
   AuthenticatedCalendarIndexRoute: typeof AuthenticatedCalendarIndexRoute
+  AuthenticatedMeetIndexRoute: typeof AuthenticatedMeetIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -650,6 +730,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedSettingsIntegrationsRoute,
   AuthenticatedSettingsSendersRoute: AuthenticatedSettingsSendersRoute,
   AuthenticatedCalendarIndexRoute: AuthenticatedCalendarIndexRoute,
+  AuthenticatedMeetIndexRoute: AuthenticatedMeetIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -664,14 +745,17 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
+  MCodeRoute: MCodeRoute,
   ProductsCalendarRoute: ProductsCalendarRoute,
   ProductsDriveRoute: ProductsDriveRoute,
   ProductsMailRoute: ProductsMailRoute,
   ProductsMeetRoute: ProductsMeetRoute,
+  RSlugRoute: RSlugRoute,
   STokenRoute: STokenRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
+  ApiPublicLivekitWebhookRoute: ApiPublicLivekitWebhookRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   BookPageTypeRoute: BookPageTypeRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,

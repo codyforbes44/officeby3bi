@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/calendar/booking")({
 });
 
 type Page = { id: string; slug: string; name: string; description: string; color: string; time_zone: string; mailbox_id: string | null; active: boolean };
-type EType = { id: string; page_id: string; slug: string; name: string; description: string; duration_min: number; location_kind: string; location_detail: string; buffer_min: number; min_notice_min: number; max_days_ahead: number; daily_limit: number | null; questions: any; active: boolean };
+type EType = { id: string; page_id: string; slug: string; name: string; description: string; duration_min: number; location_kind: string; location_detail: string; buffer_min: number; min_notice_min: number; max_days_ahead: number; daily_limit: number | null; questions: any; active: boolean; add_meet_link: boolean };
 type Rule = { id: string; page_id: string; weekday: number | null; on_date: string | null; start_time: string | null; end_time: string | null };
 type Booking = { id: string; page_id: string; guest_name: string; guest_email: string; guest_phone: string | null; notes: string | null; start_at: string; end_at: string; status: string; event_type_id: string | null };
 
@@ -184,7 +184,7 @@ function TypeDialog({ page, t, onClose, onSaved }: { page: Page; t: Partial<ETyp
       owner_id: await uid(), page_id: page.id, name: f.name.trim(), slug: slugify(f.slug || f.name), description: f.description ?? "",
       duration_min: f.duration_min ?? 30, location_kind: f.location_kind ?? "phone", location_detail: f.location_detail ?? "",
       buffer_min: f.buffer_min ?? 0, min_notice_min: f.min_notice_min ?? 0, max_days_ahead: f.max_days_ahead ?? 60,
-      daily_limit: f.daily_limit || null, questions, active: f.active ?? true,
+      daily_limit: f.daily_limit || null, questions, active: f.active ?? true, add_meet_link: f.add_meet_link ?? false,
     };
     const { error } = t.id ? await supabase.from("booking_event_types").update(row).eq("id", t.id) : await supabase.from("booking_event_types").insert(row);
     if (error) return void toast.error(error.code === "23505" ? "Another meeting type uses that name." : error.message);
@@ -214,6 +214,7 @@ function TypeDialog({ page, t, onClose, onSaved }: { page: Page; t: Partial<ETyp
           <div><Label>Book up to (days ahead)</Label><Input type="number" min={1} max={365} value={f.max_days_ahead ?? 60} onChange={num("max_days_ahead")} /></div>
           <div><Label>Max per day</Label><Input type="number" min={1} value={f.daily_limit ?? ""} onChange={num("daily_limit")} placeholder="No limit" /></div>
           <div className="flex items-end justify-between pb-2"><Label htmlFor="t-active">Open for booking</Label><Switch id="t-active" checked={f.active ?? true} onCheckedChange={(v) => setF({ ...f, active: v })} /></div>
+          <div className="col-span-2 flex items-end justify-between pb-2"><Label htmlFor="t-meet">Add a 3ʙɪ Meets video link to invites</Label><Switch id="t-meet" checked={f.add_meet_link ?? false} onCheckedChange={(v) => setF({ ...f, add_meet_link: v })} /></div>
           <div className="col-span-2"><Label>Questions for the guest (one per line, end with * if required)</Label><Textarea rows={3} value={qText} onChange={(e) => setQText(e.target.value)} placeholder={"Home address *\nNumber of bedrooms"} /></div>
         </form>
         <DialogFooter className="gap-2 sm:justify-between">

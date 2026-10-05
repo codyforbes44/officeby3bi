@@ -71,9 +71,10 @@ export async function uploadFile(file: File | Blob, name: string, parentId: stri
 }
 
 export async function createFolder(name: string, parentId: string | null, ownerId: string) {
-  const { data, error } = await supabase.from("drive_items").insert({ owner_id: ownerId, parent_id: parentId, kind: "folder", name: name.slice(0, 255) }).select("id").single();
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from("drive_items").insert({ id, owner_id: ownerId, parent_id: parentId, kind: "folder", name: name.slice(0, 255) });
   if (error) throw new Error(error.message);
-  return data.id as string;
+  return id;
 }
 
 type Sub = { id: string; parent_id: string | null; kind: string; name: string; storage_path: string | null; size: number };

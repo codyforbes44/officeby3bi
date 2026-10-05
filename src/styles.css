@@ -65,42 +65,42 @@
 
 :root {
   --radius: 0.75rem;
-  --gradient-hero: radial-gradient(60% 50% at 80% 10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%), radial-gradient(40% 40% at 0% 100%, color-mix(in oklab, var(--primary) 8%, transparent), transparent 70%);
-  --shadow-glow: 0 30px 80px -30px color-mix(in oklab, var(--primary) 35%, transparent);
-  --background: oklch(0.16 0.012 260);
-  --foreground: oklch(0.95 0.008 95);
-  --card: oklch(0.2 0.014 260);
-  --card-foreground: oklch(0.95 0.008 95);
-  --popover: oklch(0.21 0.014 260);
-  --popover-foreground: oklch(0.95 0.008 95);
-  --primary: oklch(0.88 0.19 125);
-  --primary-foreground: oklch(0.18 0.03 130);
-  --secondary: oklch(0.25 0.016 260);
-  --secondary-foreground: oklch(0.95 0.008 95);
-  --muted: oklch(0.24 0.014 260);
-  --muted-foreground: oklch(0.68 0.02 260);
-  --accent: oklch(0.27 0.02 260);
-  --accent-foreground: oklch(0.97 0.008 95);
+  --gradient-hero: radial-gradient(60% 55% at 72% 15%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%);
+  --shadow-glow: 0 28px 90px -36px color-mix(in oklab, var(--primary) 55%, transparent);
+  --background: oklch(0.145 0.015 220);
+  --foreground: oklch(0.965 0.012 205);
+  --card: oklch(0.205 0.022 220);
+  --card-foreground: oklch(0.965 0.012 205);
+  --popover: oklch(0.205 0.022 220);
+  --popover-foreground: oklch(0.965 0.012 205);
+  --primary: oklch(0.81 0.135 200);
+  --primary-foreground: oklch(0.145 0.015 220);
+  --secondary: oklch(0.24 0.025 220);
+  --secondary-foreground: oklch(0.965 0.012 205);
+  --muted: oklch(0.24 0.02 220);
+  --muted-foreground: oklch(0.7 0.025 215);
+  --accent: oklch(0.27 0.035 215);
+  --accent-foreground: oklch(0.965 0.012 205);
   --destructive: oklch(0.65 0.21 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.3 0.015 260);
-  --input: oklch(0.3 0.015 260);
-  --ring: oklch(0.88 0.19 125);
-  --chart-1: oklch(0.88 0.19 125);
+  --border: oklch(0.33 0.035 210);
+  --input: oklch(0.33 0.035 210);
+  --ring: oklch(0.81 0.135 200);
+  --chart-1: oklch(0.81 0.135 200);
   --chart-2: oklch(0.7 0.15 200);
   --chart-3: oklch(0.75 0.16 70);
   --chart-4: oklch(0.65 0.2 300);
   --chart-5: oklch(0.65 0.21 25);
-  --sidebar: oklch(0.13 0.01 260);
-  --sidebar-foreground: oklch(0.9 0.008 95);
-  --sidebar-primary: oklch(0.88 0.19 125);
-  --sidebar-primary-foreground: oklch(0.18 0.03 130);
-  --sidebar-accent: oklch(0.22 0.016 260);
-  --sidebar-accent-foreground: oklch(0.97 0.008 95);
-  --sidebar-border: oklch(0.26 0.015 260);
-  --sidebar-ring: oklch(0.88 0.19 125);
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --sidebar: oklch(0.18 0.02 220);
+  --sidebar-foreground: oklch(0.93 0.012 205);
+  --sidebar-primary: oklch(0.81 0.135 200);
+  --sidebar-primary-foreground: oklch(0.145 0.015 220);
+  --sidebar-accent: oklch(0.24 0.025 220);
+  --sidebar-accent-foreground: oklch(0.965 0.012 205);
+  --sidebar-border: oklch(0.3 0.03 215);
+  --sidebar-ring: oklch(0.81 0.135 200);
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -164,7 +164,7 @@
 @media (max-width: 767px) { .mapboxgl-ctrl-top-right { margin-top: env(safe-area-inset-top); } }
 .mapboxgl-ctrl-attrib { font-size: 11px; }
 
-/* Homepage-selected Electric Cyan system. Scoped so signed-in product surfaces retain their established theme. */
+/* Shared Electric Cyan system for public and authenticated product surfaces. */
 .public-electric,
 .home-electric {
   --background: oklch(0.145 0.015 220);
@@ -206,3 +206,58 @@
 .public-electric details, .public-electric article { border-color: color-mix(in oklab, var(--primary) 16%, transparent); }
 .home-gradient-text { color: var(--primary); }
 .home-signal { background-image: linear-gradient(color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 80%); }
+
+/* Authenticated workspace chrome. Keep these selectors away from email/file preview content. */
+.secure-electric {
+  color-scheme: dark;
+  font-family: var(--font-body);
+  background-color: var(--background);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--primary) 3.5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary) 3.5%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.secure-electric .app-sidebar,
+.secure-electric .app-mobile-header {
+  background: color-mix(in oklab, var(--sidebar) 92%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 14%, var(--sidebar-border));
+  backdrop-filter: blur(18px);
+}
+.secure-electric .app-main {
+  background: linear-gradient(145deg, color-mix(in oklab, var(--background) 96%, transparent), color-mix(in oklab, var(--primary) 3%, var(--background)));
+}
+.secure-electric .app-panel,
+.secure-electric .app-workspace {
+  background-color: color-mix(in oklab, var(--background) 94%, transparent);
+}
+.secure-electric .app-toolbar {
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 16%, var(--border));
+  backdrop-filter: blur(16px);
+}
+.secure-electric .app-card {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 18%, var(--border));
+  box-shadow: 0 18px 48px -34px color-mix(in oklab, var(--primary) 45%, transparent);
+}
+.secure-electric input,
+.secure-electric textarea,
+.secure-electric select {
+  background-color: color-mix(in oklab, var(--card) 90%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 20%, var(--input));
+}
+.secure-electric [data-slot="dialog-content"],
+.secure-electric [data-slot="sheet-content"],
+.secure-overlay {
+  background-color: color-mix(in oklab, var(--popover) 96%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 22%, var(--border));
+  box-shadow: var(--shadow-glow);
+}
+.secure-electric [data-lk-theme="default"] {
+  --lk-bg: var(--background);
+  --lk-bg2: var(--card);
+  --lk-accent-bg: var(--primary);
+  --lk-accent-fg: var(--primary-foreground);
+  --lk-control-bg: var(--secondary);
+  --lk-border-color: var(--border);
+}

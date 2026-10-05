@@ -132,13 +132,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMenuOpen(false);
     setCompose(init ?? {});
   };
-  const navItem = "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground hover:bg-sidebar-accent lg:min-h-9";
+  const navItem = "flex min-h-11 items-center gap-3 rounded-md border border-transparent px-3 text-sm text-sidebar-foreground transition-colors hover:border-primary/15 hover:bg-sidebar-accent lg:min-h-9";
 
   const sidebar = (
     <>
       <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
         <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
-        <span><span className="text-primary">3ʙɪ</span></span>
+        <span className="text-primary">3ʙɪ</span>
       </Link>
       <Button className="mb-6 hidden justify-start gap-2 lg:flex" onClick={() => openCompose()}>
         <PenSquare className="h-4 w-4" /> Compose
@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {boxes.length > 0 && (
         <nav aria-label="Addresses" className="mt-6 border-t border-sidebar-border pt-4">
-          <div className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Addresses</div>
+          <div className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground">Addresses</div>
           <Link
             to="/mail/$folder"
             params={{ folder: "inbox" }}
@@ -253,11 +253,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <ComposeCtx.Provider value={openCompose}>
-      <div className="flex h-dvh flex-col overflow-hidden bg-background lg:flex-row">
+      <div className="secure-electric flex h-dvh flex-col overflow-hidden bg-background lg:flex-row">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
           Skip to content
         </a>
-        <header className="flex shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
+        <header className="app-mobile-header flex shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="relative h-11 w-11" aria-label={unreadRows.length ? `Open menu, ${unreadRows.length} unread` : "Open menu"}>
@@ -269,7 +269,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex w-[85vw] max-w-xs flex-col overflow-y-auto bg-sidebar p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+            <SheetContent side="left" className="secure-electric app-sidebar flex w-[85vw] max-w-xs flex-col overflow-y-auto bg-sidebar p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               {sidebar}
             </SheetContent>
@@ -279,8 +279,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="truncate"><span className="text-primary">3ʙɪ</span></span>
           </Link>
         </header>
-        <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex">{sidebar}</aside>
-        <main id="main" className="flex min-h-0 min-w-0 flex-1">{children}</main>
+        <aside className="app-sidebar hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex">{sidebar}</aside>
+        <main id="main" className="app-main flex min-h-0 min-w-0 flex-1">{children}</main>
       </div>
       {!compose && (
         <Button

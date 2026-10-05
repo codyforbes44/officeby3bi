@@ -196,7 +196,7 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
       aria-modal="true"
       aria-labelledby="compose-title"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="fixed inset-0 z-50 flex flex-col bg-popover pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:inset-auto sm:bottom-4 sm:right-4 sm:max-h-[calc(100dvh-2rem)] sm:w-[560px] sm:max-w-[calc(100vw-2rem)] sm:rounded-xl sm:border sm:border-border sm:p-0 sm:shadow-2xl"
+      className="secure-electric secure-overlay fixed inset-0 z-50 flex flex-col bg-popover pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:inset-auto sm:bottom-4 sm:right-4 sm:max-h-[calc(100dvh-2rem)] sm:w-[560px] sm:max-w-[calc(100vw-2rem)] sm:rounded-lg sm:border sm:border-border sm:p-0"
     >
       <div className="flex items-center justify-between gap-2 border-b border-border px-2 py-1 sm:px-4 sm:py-2">
         <button onClick={onClose} className="grid h-11 w-11 place-items-center rounded-md text-muted-foreground hover:text-foreground sm:order-last sm:h-9 sm:w-9" aria-label="Close">

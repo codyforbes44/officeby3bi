@@ -98,7 +98,7 @@ function MapsPage() {
   function pick(p: Place) { setPlace(p); setCenter([p.lng, p.lat]); setZoomed(true); navigate({ search: { q: p.name + (p.detail ? `, ${p.detail}` : "") }, replace: true }); }
 
   function myLocation() {
-    if (!navigator.geolocation) return toast.error("Location isn't available on this device");
+    if (!navigator.geolocation) { toast.error("Location isn't available on this device"); return; };
     navigator.geolocation.getCurrentPosition(
       (pos) => setFrom({ name: "My location", detail: "", lat: pos.coords.latitude, lng: pos.coords.longitude }),
       () => toast.error("Couldn't get your location — check location permission"),
@@ -111,11 +111,11 @@ function MapsPage() {
   }
 
   async function savePlace(p: Place) {
-    if (!userId) return toast("Sign in to save places");
+    if (!userId) { toast("Sign in to save places"); return; }
     const label = window.prompt("Label (e.g. Home, Work, customer name)", p.name)?.trim();
     if (label == null) return;
     const { data, error } = await supabase.from("saved_places").insert({ owner_id: userId, label, name: p.name + (p.detail ? `, ${p.detail}` : ""), lat: p.lat, lng: p.lng }).select("id,label,name,lat,lng").single();
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSaved((s) => [...s, data]); toast.success("Saved");
   }
 

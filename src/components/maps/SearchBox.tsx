@@ -6,7 +6,7 @@ import { searchPlaces, type Place } from "@/lib/maps.functions";
 
 export function SearchBox({
   value, onPick, placeholder = "Search places or addresses", near, autoFocus, label,
-}: { value?: string; onPick: (p: Place) => void; placeholder?: string; near?: { lat: number; lng: number }; autoFocus?: boolean; label: string }) {
+}: { value?: string | undefined; onPick: (p: Place) => void; placeholder?: string; near?: { lat: number; lng: number } | undefined; autoFocus?: boolean; label: string }) {
   const search = useServerFn(searchPlaces);
   const id = useId();
   const [q, setQ] = useState(value ?? "");

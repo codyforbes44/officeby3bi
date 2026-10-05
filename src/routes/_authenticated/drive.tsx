@@ -300,7 +300,7 @@ function DrivePage() {
         onDragLeave={(e) => { if (e.currentTarget === e.target) setDragOver(false); }}
         onDrop={onDrop}
       >
-        <header className="space-y-3 border-b border-border p-3 md:p-4">
+        <header className="app-toolbar space-y-3 border-b border-border p-3 md:p-4">
           <div className="flex items-center gap-2">
             <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); void navigate({ search: { view, q: qInput.trim() || undefined } }); }}>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -390,7 +390,7 @@ function DrivePage() {
         </div>
         {inTrash && <p className="px-4 pb-2 text-xs text-muted-foreground">Items in Trash are deleted forever after 30 days.</p>}
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-24 md:px-4">
+        <div className="app-workspace min-h-0 flex-1 overflow-y-auto px-2 pb-[max(6rem,env(safe-area-inset-bottom))] md:px-4 lg:pb-4">
           {isLoading ? (
             <p className="p-6 text-sm text-muted-foreground">Loading…</p>
           ) : sorted.length === 0 ? (
@@ -427,7 +427,7 @@ function DrivePage() {
         </div>
 
         {uploads.length > 0 && (
-          <div className="fixed bottom-4 right-4 z-40 w-72 space-y-2 rounded-lg border border-border bg-card p-3 shadow-lg" role="status">
+          <div className="app-card fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 w-72 space-y-2 rounded-lg border border-border bg-card p-3" role="status">
             <div className="text-sm font-semibold">Uploading {uploads.length}…</div>
             {uploads.slice(0, 5).map((u) => (
               <div key={u.id}>
@@ -460,7 +460,7 @@ function GridCard({ it, selected, onToggle, onOpen, menu }: { it: Row; selected:
   const isImg = it.kind === "file" && previewKind(it.name, it.mime) === "image" && it.size < 15 * 1024 * 1024;
   const { data: thumb } = useQuery({ queryKey: ["drive-thumb", it.id], enabled: isImg, staleTime: 50 * 60_000, queryFn: () => signedUrl(it.storage_path!) });
   return (
-    <li className={`group relative overflow-hidden rounded-lg border bg-card ${selected ? "border-primary" : "border-border"}`}>
+    <li className={`app-card group relative overflow-hidden rounded-lg border bg-card ${selected ? "border-primary" : "border-border"}`}>
       <button type="button" onClick={onOpen} className="flex aspect-[4/3] w-full items-center justify-center bg-muted" aria-label={`Open ${it.name}`}>
         {thumb ? <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" /> : <I className={`h-10 w-10 ${it.kind === "folder" ? "text-primary" : "text-muted-foreground"}`} />}
       </button>

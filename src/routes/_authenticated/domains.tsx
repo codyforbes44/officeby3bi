@@ -92,7 +92,7 @@ function DomainsPage() {
 
   return (
     <div className="flex min-w-0 flex-1 overflow-hidden">
-      <aside className={`${showDetail ? "hidden md:flex" : "flex"} w-full flex-col overflow-y-auto border-r border-border p-4 pb-24 md:w-72 md:shrink-0 lg:pb-4`}>
+      <aside className={`app-panel ${showDetail ? "hidden md:flex" : "flex"} w-full flex-col overflow-y-auto border-r border-border p-4 pb-[max(6rem,env(safe-area-inset-bottom))] md:w-72 md:shrink-0 lg:pb-4`}>
         <h1 className="font-display text-xl font-semibold">Domains</h1>
         <p className="mb-4 text-xs text-muted-foreground">{domains.length} connected</p>
         <Button variant={showAdd ? "secondary" : "default"} className="mb-4 h-11 justify-start gap-2 md:h-9" onClick={() => setShowAdd((v) => !v)}>
@@ -108,7 +108,7 @@ function DomainsPage() {
                 key={d.id}
                 onClick={() => navigate({ search: { d: d.id } })}
                 aria-current={current?.id === d.id ? "true" : undefined}
-                className={`min-h-11 w-full rounded-lg px-3 py-2 text-left hover:bg-accent ${current?.id === d.id ? "md:bg-accent" : ""}`}
+                className={`min-h-11 w-full rounded-md border border-transparent px-3 py-2 text-left transition-colors hover:border-primary/15 hover:bg-accent ${current?.id === d.id ? "md:border-primary/20 md:bg-primary/10" : ""}`}
               >
                 <div className="truncate text-sm font-semibold">{d.name}</div>
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
@@ -120,7 +120,7 @@ function DomainsPage() {
           })}
         </div>
       </aside>
-      <div className={`${showDetail ? "block" : "hidden md:block"} min-w-0 flex-1 overflow-y-auto p-3 pb-24 sm:p-6 lg:p-8`}>
+      <div className={`app-workspace ${showDetail ? "block" : "hidden md:block"} min-w-0 flex-1 overflow-y-auto p-3 pb-[max(6rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8`}>
         {showDetail && (
           <Button variant="ghost" className="mb-2 h-11 gap-1 px-2 md:hidden" onClick={() => navigate({ search: {} })}>
             <ArrowLeft className="h-4 w-4" /> All domains
@@ -203,7 +203,7 @@ function DomainCard({ d }: { d: DomainRow }) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card">
+    <div className="app-card rounded-lg border border-border bg-card">
       <div className="flex flex-wrap items-center gap-3 border-b border-border p-4 sm:p-5">
         <h2 className="min-w-0 break-all font-display text-lg font-semibold">{d.name}</h2>
         <Badge variant={verified ? "default" : d.status.includes("failed") ? "destructive" : "secondary"}>{statusLabel(d.status)}</Badge>

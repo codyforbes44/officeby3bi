@@ -44,7 +44,7 @@ function BookingSettings() {
 
   return (
     <AppShell>
-      <div className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+      <div className="app-workspace min-w-0 flex-1 overflow-y-auto p-4 pb-[max(6rem,env(safe-area-inset-bottom))] md:p-6 lg:pb-6">
         <div className="mx-auto max-w-4xl space-y-6">
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="ghost" size="icon" aria-label="Back to calendar"><Link to="/calendar"><ArrowLeft className="h-4 w-4" /></Link></Button>
@@ -52,7 +52,7 @@ function BookingSettings() {
             <Button onClick={() => setEditPage({ name: "", slug: "", description: "", color: "#a3e635", time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, mailbox_id: null, active: true })} className="gap-2"><Plus className="h-4 w-4" /> New page</Button>
           </div>
           {pages.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">
+            <div className="app-card rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
               Create a booking page for each business — for example one for Magnolia Maids sending from hello@magnoliamaids.pro.
             </div>
           ) : (
@@ -133,7 +133,7 @@ function PageDetail({ page, onEdit }: { page: Page; onEdit: () => void }) {
   const url = typeof window !== "undefined" ? `${window.location.origin}/book/${page.slug}` : `/book/${page.slug}`;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-4">
+      <div className="app-card flex flex-wrap items-center gap-2 rounded-lg border border-border p-4">
         <div className="min-w-0 flex-1">
           <div className="font-semibold">{page.name} {!page.active && <span className="text-xs text-muted-foreground">(off)</span>}</div>
           <div className="truncate text-sm text-muted-foreground">{url}</div>

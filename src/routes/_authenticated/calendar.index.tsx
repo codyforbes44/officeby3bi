@@ -134,13 +134,13 @@ function CalendarPage() {
   return (
     <AppShell>
       <div className="flex min-h-0 min-w-0 flex-1">
-        <aside className="hidden w-56 shrink-0 flex-col gap-4 overflow-y-auto border-r border-border p-4 xl:flex">
+        <aside className="app-panel hidden w-56 shrink-0 flex-col gap-4 overflow-y-auto border-r border-border p-4 xl:flex">
           <Button onClick={() => newAt(new Date())} className="gap-2"><Plus className="h-4 w-4" /> New event</Button>
           <CalendarList cals={cals} />
           <Button asChild variant="outline" className="gap-2"><Link to="/calendar/booking"><CalendarClock className="h-4 w-4" /> Booking pages</Link></Button>
         </aside>
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <header className="flex flex-wrap items-center gap-2 border-b border-border p-2 md:p-3">
+        <section className="app-workspace flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="app-toolbar flex flex-wrap items-center gap-2 border-b border-border p-2 md:p-3">
             <div className="flex items-center gap-1">
               <Button variant="ghost" size="icon" aria-label="Previous" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></Button>
               <Button variant="outline" size="sm" onClick={() => setCursor(new Date())}>Today</Button>

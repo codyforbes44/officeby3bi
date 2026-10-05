@@ -32,8 +32,8 @@ const patternRe = /^(@[a-z0-9.-]+\.[a-z]{2,}|[^\s@]+@[a-z0-9.-]+\.[a-z]{2,})$/;
 
 function SendersPage() {
   return (
-    <div id="main" className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl space-y-10 px-4 py-6 pb-24 sm:px-6 lg:pb-6">
+    <div className="app-workspace h-full overflow-y-auto">
+      <div className="mx-auto max-w-3xl space-y-10 px-4 py-6 pb-[max(6rem,env(safe-area-inset-bottom))] sm:px-6 lg:pb-6">
         <h1 className="font-display text-2xl font-semibold">Spam & senders</h1>
         <Rules kind="block" />
         <Rules kind="allow" />

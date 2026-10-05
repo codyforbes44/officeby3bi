@@ -174,8 +174,8 @@ function Meeting(props: CallProps & { connected: boolean }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black text-white">
-      <header className="flex items-center gap-2 px-4 py-2.5 bg-black/60">
+    <div className="secure-electric fixed inset-0 z-50 flex flex-col bg-background text-foreground">
+      <header className="app-toolbar flex items-center gap-2 border-b border-border px-4 py-2.5">
         <span className="text-sm font-semibold truncate">{props.code}</span>
         {recording && <span className="flex items-center gap-1 text-[11px] bg-red-600 rounded-full px-2 py-0.5"><Radio className="h-3 w-3 animate-pulse" /> Recording</span>}
         <div className="ml-auto flex items-center gap-1">
@@ -211,11 +211,11 @@ function Meeting(props: CallProps & { connected: boolean }) {
         </main>
 
         {peopleOpen && (
-          <aside className="w-72 bg-neutral-900 border-l border-neutral-700 flex flex-col min-h-0">
-            <div className="flex items-center gap-2 px-3 py-2.5 border-b border-neutral-700"><Users className="h-4 w-4" /> People <button className="ml-auto" onClick={() => setPeopleOpen(false)}><X className="h-4 w-4" /></button></div>
+          <aside className="app-panel flex min-h-0 w-72 flex-col border-l border-border bg-card max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:w-[min(20rem,88vw)]">
+            <div className="app-toolbar flex items-center gap-2 border-b border-border px-3 py-2.5"><Users className="h-4 w-4" /> People <button className="ml-auto" onClick={() => setPeopleOpen(false)}><X className="h-4 w-4" /></button></div>
             <div className="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
               {waiting.filter((w) => w.status === "waiting").map((w) => (
-                <div key={w.id} className="flex items-center gap-2 rounded-lg bg-neutral-800 p-2">
+                <div key={w.id} className="flex items-center gap-2 rounded-lg bg-muted p-2">
                   <span className="truncate flex-1">{w.name}</span>
                   <button className="p-1 hover:bg-neutral-700 rounded" title="Admit" onClick={() => decideFn({ data: { id: w.id, admit: true } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Check className="h-4 w-4 text-green-400" /></button>
                   <button className="p-1 hover:bg-neutral-700 rounded" title="Deny" onClick={() => decideFn({ data: { id: w.id, admit: false } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Ban className="h-4 w-4 text-red-400" /></button>
@@ -233,7 +233,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
                   )}
                 </div>
               ))}
-              {waiting.length === 0 && <p className="text-neutral-400">Only you right now.</p>}
+              {waiting.length === 0 && <p className="text-muted-foreground">Only you right now.</p>}
               {isHost && (
                 <div className="pt-3 space-y-2 border-t border-neutral-700">
                   <Button className="w-full" variant={recording ? "destructive" : "secondary"} onClick={() => {
@@ -250,17 +250,17 @@ function Meeting(props: CallProps & { connected: boolean }) {
         )}
 
         {chatOpen && (
-          <aside className="w-72 bg-neutral-900 border-l border-neutral-700 flex flex-col min-h-0">
-            <div className="flex items-center gap-2 px-3 py-2.5 border-b border-neutral-700"><MessageSquare className="h-4 w-4" /> Chat <button className="ml-auto" onClick={() => setChatOpen(false)}><X className="h-4 w-4" /></button></div>
+          <aside className="app-panel flex min-h-0 w-72 flex-col border-l border-border bg-card max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-20 max-md:w-[min(20rem,88vw)]">
+            <div className="app-toolbar flex items-center gap-2 border-b border-border px-3 py-2.5"><MessageSquare className="h-4 w-4" /> Chat <button className="ml-auto" onClick={() => setChatOpen(false)}><X className="h-4 w-4" /></button></div>
             <div className="flex-1 overflow-y-auto p-3 space-y-2 text-sm">
               {messages.map((m, i) => (
                 <div key={i} className="text-sm"><b className="text-primary">{m.name}</b><p className="break-words whitespace-pre-wrap">{m.text}</p></div>
               ))}
-              {messages.length === 0 && <p className="text-neutral-400">Messages stay in the call. Files sent here are saved to your Drive.</p>}
+              {messages.length === 0 && <p className="text-muted-foreground">Messages stay in the call. Files sent here are saved to your Drive.</p>}
             </div>
             <div className="flex items-center gap-1 p-2 border-t border-neutral-700">
               <label className="p-1.5 cursor-pointer rounded hover:bg-neutral-700"><Paperclip className="h-4 w-4" /><input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.currentTarget.value = ""; }} /></label>
-              <Input className="bg-neutral-800 border-neutral-700 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)}
+              <Input className="border-border bg-muted text-sm" value={draft} onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) { send(room as any, { text: draft }, "chat"); setMessages((p) => [...p, { name: `${name} (you)`, text: draft }]); setDraft(""); } }} placeholder="Message…" />
               <Button size="icon" variant="ghost" onClick={() => { if (draft.trim()) { send(room as any, { text: draft }, "chat"); setMessages((p) => [...p, { name: `${name} (you)`, text: draft }]); setDraft(""); } }}><Send className="h-4 w-4" /></Button>
             </div>
@@ -268,7 +268,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
         )}
       </div>
 
-      <footer className="flex items-center justify-center gap-2 px-3 py-3 bg-black/70">
+      <footer className="app-toolbar flex items-center justify-center gap-2 border-t border-border px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <Button size="icon" variant={micOn ? "secondary" : "destructive"} onClick={() => local?.setMicrophoneEnabled(!micOn)} title="Mic">{micOn ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}</Button>
         <Button size="icon" variant={camOn ? "secondary" : "destructive"} onClick={() => local?.setCameraEnabled(!camOn)} title="Camera">{camOn ? <Video className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}</Button>
         <Button size="icon" variant={sharing ? "default" : "secondary"} onClick={() => local?.setScreenShareEnabled(!sharing)} title="Share screen (with sound)"><MonitorUp className="h-5 w-5" /></Button>

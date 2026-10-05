@@ -1,0 +1,1 @@
+CREATE POLICY "Mailbox owners can read their mailbox domain" ON public.domains FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM public.mailboxes m WHERE m.domain_id = domains.id AND m.owner_id = auth.uid()));

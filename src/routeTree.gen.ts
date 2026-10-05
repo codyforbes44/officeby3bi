@@ -22,6 +22,7 @@ import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as BookingTokenRouteImport } from './routes/booking.$token'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
+import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
@@ -97,6 +98,12 @@ const AuthenticatedCalendarIndexRoute =
     path: '/calendar/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCalendarBookingRoute =
+  AuthenticatedCalendarBookingRouteImport.update({
+    id: '/calendar/booking',
+    path: '/calendar/booking',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMailFolderRoute = AuthenticatedMailFolderRouteImport.update({
   id: '/mail/$folder',
   path: '/mail/$folder',
@@ -158,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
@@ -181,6 +189,7 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
@@ -206,6 +215,7 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
@@ -278,6 +290,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/booking/$token'
+    | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
@@ -400,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCalendarIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/calendar/booking': {
+      id: '/_authenticated/calendar/booking'
+      path: '/calendar/booking'
+      fullPath: '/calendar/booking'
+      preLoaderRoute: typeof AuthenticatedCalendarBookingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mail/$folder': {
       id: '/_authenticated/mail/$folder'
       path: '/mail/$folder'
@@ -471,6 +491,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDomainsRoute: typeof AuthenticatedDomainsRoute
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
+  AuthenticatedCalendarBookingRoute: typeof AuthenticatedCalendarBookingRoute
   AuthenticatedMailFolderRoute: typeof AuthenticatedMailFolderRoute
   AuthenticatedSettingsIntegrationsRoute: typeof AuthenticatedSettingsIntegrationsRoute
   AuthenticatedSettingsSendersRoute: typeof AuthenticatedSettingsSendersRoute
@@ -482,6 +503,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDomainsRoute: AuthenticatedDomainsRoute,
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
+  AuthenticatedCalendarBookingRoute: AuthenticatedCalendarBookingRoute,
   AuthenticatedMailFolderRoute: AuthenticatedMailFolderRoute,
   AuthenticatedSettingsIntegrationsRoute:
     AuthenticatedSettingsIntegrationsRoute,

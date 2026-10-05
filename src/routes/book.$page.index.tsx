@@ -19,7 +19,7 @@ export const Route = createFileRoute("/book/$page/")({
     ] };
   },
   notFoundComponent: () => <BookingShell><p className="text-center text-muted-foreground">This booking page doesn't exist or is turned off.</p></BookingShell>,
-  errorComponent: ({ error }) => <BookingShell><p className="text-center text-destructive">{error.message}</p></BookingShell>,
+  errorComponent: ({ error }) => <BookingShell><p className="text-center text-destructive">{(error as Error).message}</p></BookingShell>,
   component: BookingPage,
 });
 

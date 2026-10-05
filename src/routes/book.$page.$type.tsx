@@ -30,7 +30,7 @@ export const Route = createFileRoute("/book/$page/$type")({
     ] };
   },
   notFoundComponent: () => <BookingShell><p className="text-center text-muted-foreground">This meeting type isn't available.</p></BookingShell>,
-  errorComponent: ({ error }) => <BookingShell><p className="text-center text-destructive">{error.message}</p></BookingShell>,
+  errorComponent: ({ error }) => <BookingShell><p className="text-center text-destructive">{(error as Error).message}</p></BookingShell>,
   component: BookType,
 });
 

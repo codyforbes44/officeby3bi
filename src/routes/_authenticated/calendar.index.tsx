@@ -126,7 +126,7 @@ function CalendarPage() {
   const newAt = (d: Date, allDay = false) => {
     const s = new Date(d);
     if (!allDay && s.getHours() === 0 && s.getMinutes() === 0) s.setHours(9);
-    setEditing({ calendar_id: cals[0]?.id, start_at: s.toISOString(), end_at: new Date(+s + 3600_000).toISOString(), all_day: allDay, title: "" });
+    setEditing({ ...(cals[0] ? { calendar_id: cals[0].id } : {}), start_at: s.toISOString(), end_at: new Date(+s + 3600_000).toISOString(), all_day: allDay, title: "" });
   };
 
   return (

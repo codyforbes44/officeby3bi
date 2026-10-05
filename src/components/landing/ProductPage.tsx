@@ -25,9 +25,10 @@ export type ProductPageProps = {
 
 /** Showcase picture as a dimmed, gently breathing hero background. */
 export function HeroBackdrop({ src }: { src: string }) {
+  const stableSrc = src.split("?")[0];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      <img src={src} alt="" className="hero-pulse-image absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-60 md:object-right md:opacity-80" />
+      <img src={stableSrc} alt="" className="hero-pulse-image absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-60 md:object-right md:opacity-80" />
       <div className="absolute inset-0 bg-background/70 md:bg-transparent md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/30" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
       <div className="hero-pulse-glow absolute inset-0 bg-[image:var(--gradient-hero)]" />

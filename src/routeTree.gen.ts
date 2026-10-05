@@ -20,6 +20,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
@@ -82,6 +83,12 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCalendarIndexRoute =
+  AuthenticatedCalendarIndexRouteImport.update({
+    id: '/calendar/',
+    path: '/calendar/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMailFolderRoute = AuthenticatedMailFolderRouteImport.update({
   id: '/mail/$folder',
   path: '/mail/$folder',
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
+  '/calendar/': typeof AuthenticatedCalendarIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,6 +166,7 @@ export interface FileRoutesByTo {
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
+  '/calendar': typeof AuthenticatedCalendarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +188,7 @@ export interface FileRoutesById {
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
+  '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/oauth/gmail/return'
+    | '/calendar/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/oauth/gmail/return'
+    | '/calendar'
   id:
     | '__root__'
     | '/'
@@ -239,6 +251,7 @@ export interface FileRouteTypes {
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/oauth/gmail/return'
+    | '/_authenticated/calendar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -334,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/calendar/': {
+      id: '/_authenticated/calendar/'
+      path: '/calendar'
+      fullPath: '/calendar/'
+      preLoaderRoute: typeof AuthenticatedCalendarIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mail/$folder': {
       id: '/_authenticated/mail/$folder'
       path: '/mail/$folder'
@@ -394,6 +414,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMailFolderRoute: typeof AuthenticatedMailFolderRoute
   AuthenticatedSettingsIntegrationsRoute: typeof AuthenticatedSettingsIntegrationsRoute
   AuthenticatedSettingsSendersRoute: typeof AuthenticatedSettingsSendersRoute
+  AuthenticatedCalendarIndexRoute: typeof AuthenticatedCalendarIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -405,6 +426,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsIntegrationsRoute:
     AuthenticatedSettingsIntegrationsRoute,
   AuthenticatedSettingsSendersRoute: AuthenticatedSettingsSendersRoute,
+  AuthenticatedCalendarIndexRoute: AuthenticatedCalendarIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

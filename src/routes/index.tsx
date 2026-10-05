@@ -265,7 +265,7 @@ function SuiteMock() {
     { icon: FileText, n: "Checklist.docx" },
   ];
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md pb-10 lg:max-w-none">
+    <div aria-hidden className="relative mx-auto w-full max-w-md lg:max-w-none">
       <div className="rounded-2xl border border-border bg-card shadow-[var(--shadow-glow)]">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <Inbox className="h-4 w-4 text-primary" />
@@ -309,7 +309,7 @@ function SuiteMock() {
           </ul>
         </div>
       </div>
-      <div className="absolute -bottom-2 right-2 w-60 rounded-xl border border-primary/40 bg-card p-3 shadow-xl sm:-right-4">
+      <div className="mt-4 rounded-xl border border-primary/40 bg-card p-3 shadow-xl">
         <div className="flex items-center gap-2 text-xs font-semibold text-primary"><Sparkles className="h-3.5 w-3.5" /> AI summary</div>
         <p className="mt-1.5 text-xs text-muted-foreground">Sarah wants a quote by <span className="text-foreground">Friday</span>. Suggested reply ready.</p>
       </div>

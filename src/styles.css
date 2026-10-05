@@ -140,6 +140,19 @@
   }
 }
 
+/* Hero backdrop: slow, elegant pulse for the lime-glow layers (global
+   prefers-reduced-motion block stops these for users who opt out). */
+@keyframes hero-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.88; }
+  50% { transform: scale(1.045); opacity: 1; }
+}
+@keyframes hero-glow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.95; }
+}
+.hero-pulse-image { animation: hero-breathe 18s ease-in-out infinite; }
+.hero-pulse-glow { animation: hero-glow 8s ease-in-out infinite; }
+
 /* 3ʙɪ Maps pins (MapLibre markers are plain DOM, styled here). */
 .map-pin {
   width: 18px; height: 18px; border-radius: 9999px;

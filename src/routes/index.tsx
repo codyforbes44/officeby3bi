@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://3bi.io/og.jpg" },
       { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
+      { property: "og:image:height", content: "640" },
       { name: "twitter:image", content: "https://3bi.io/og.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

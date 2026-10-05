@@ -1,0 +1,109 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Check, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DomainStart } from "./DomainStart";
+import { ProductMock } from "./ProductMock";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+import { PRODUCTS, type ProductId } from "./products";
+
+export type ProductPageProps = {
+  id: ProductId;
+  headline: React.ReactNode;
+  lead: string;
+  features: { icon: LucideIcon; t: string; d: string }[];
+  note?: string;
+};
+
+export function ProductPage({ id, headline, lead, features, note }: ProductPageProps) {
+  const p = PRODUCTS.find((x) => x.id === id)!;
+  const others = PRODUCTS.filter((x) => x.id !== id);
+  return (
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+      <SiteHeader />
+      <main>
+        <section className="relative">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:py-24">
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                <p.icon className="h-3.5 w-3.5" aria-hidden /> {p.name}{p.soon && " · New"}
+              </p>
+              <h1 className="mt-4 text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{headline}</h1>
+              <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">{lead}</p>
+              <div className="mt-7"><DomainStart id={`${id}-domain`} /></div>
+              {note && <p className="mt-3 text-sm text-muted-foreground">{note}</p>}
+            </div>
+            <div className="mx-auto w-full max-w-md lg:max-w-none"><ProductMock id={id} /></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="features" className="border-t border-border/60">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="features" className="font-display text-2xl font-semibold sm:text-4xl">What you get</h2>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+              {features.map((f) => (
+                <div key={f.t} className="rounded-2xl border border-border bg-card p-5">
+                  <f.icon className="h-6 w-6 text-primary" aria-hidden />
+                  <h3 className="mt-3 font-semibold">{f.t}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="suite" className="border-t border-border/60 bg-sidebar">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="suite" className="font-display text-2xl font-semibold sm:text-3xl">Included with the suite</h2>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+              {others.map((o) => (
+                <li key={o.id}>
+                  <Link to={o.to} className="group flex h-full min-h-14 items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary/50">
+                    <o.icon className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 flex-1"><span className="block font-semibold">{o.name}</span><span className="block text-sm text-muted-foreground">{o.tag}</span></span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <CtaBand />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
+
+export function CtaBand() {
+  return (
+    <section className="border-t border-border/60">
+      <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:px-6 md:py-24">
+        <h2 className="text-balance font-display text-3xl font-semibold sm:text-4xl">Start with <span className="text-primary">your domain</span>.</h2>
+        <p className="mt-3 text-muted-foreground">Mail, Calendar, Drive and Meets — one account.</p>
+        <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          {["Free to start", "No domain transfer", "Any domain provider"].map((x) => (
+            <li key={x} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" aria-hidden />{x}</li>
+          ))}
+        </ul>
+        <div className="mt-7 flex w-full justify-center"><DomainStart id="cta-domain" /></div>
+        <Button asChild variant="link" className="mt-2"><Link to="/auth">Already have an account? Sign in</Link></Button>
+      </div>
+    </section>
+  );
+}
+
+export function productHead(title: string, description: string) {
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  };
+}

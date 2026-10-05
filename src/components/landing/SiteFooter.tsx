@@ -1,47 +1,43 @@
 import { Link } from "@tanstack/react-router";
-import logoIcon from "@/assets/logo-icon.png";
+import { Brand } from "./SiteHeader";
+import { PRODUCTS } from "./products";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const link = "inline-flex min-h-10 items-center hover:text-foreground";
   return (
     <footer className="border-t border-border/60 pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 md:grid-cols-4">
-        <div className="space-y-3">
-          <Link to="/" className="flex items-center gap-2 font-display font-semibold">
-            <img src={logoIcon} alt="" className="h-7 w-7" />
-            <span><span className="text-primary">3ʙɪ</span> Mail</span>
-          </Link>
-          <p className="text-muted-foreground">Email on your own domain, with AI built in.</p>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="col-span-2 space-y-3 md:col-span-1">
+          <Brand />
+          <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive and Meets on the domain you already own.</p>
         </div>
-        <nav aria-label="Product" className="space-y-2">
-          <h2 className="font-display font-semibold">Product</h2>
-          <ul className="space-y-2 text-muted-foreground">
-            <li><Link to="/auth" search={{ mode: "up" }} className="hover:text-foreground">Get started</Link></li>
-            <li><Link to="/auth" className="hover:text-foreground">Sign in</Link></li>
-            <li><Link to="/integrations" hash="mcp" className="hover:text-foreground">MCP server</Link></li>
-            <li><Link to="/integrations" hash="muse" className="hover:text-foreground">Meta Muse</Link></li>
+        <nav aria-label="Products">
+          <h2 className="font-display font-semibold">Products</h2>
+          <ul className="mt-2 text-muted-foreground">
+            {PRODUCTS.map((p) => <li key={p.id}><Link to={p.to} className={link}>{p.short}</Link></li>)}
           </ul>
         </nav>
-        <nav aria-label="Legal" className="space-y-2">
+        <nav aria-label="Company">
+          <h2 className="font-display font-semibold">Company</h2>
+          <ul className="mt-2 text-muted-foreground">
+            <li><Link to="/integrations" className={link}>Integrations</Link></li>
+            <li><Link to="/auth" search={{ mode: "up" }} className={link}>Get started</Link></li>
+            <li><a href="mailto:c@3bi.io" className={link}>Contact</a></li>
+            <li><a href="mailto:c@3bi.io?subject=Abuse%20report" className={link}>Report abuse</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Legal">
           <h2 className="font-display font-semibold">Legal</h2>
-          <ul className="space-y-2 text-muted-foreground">
-            <li><Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link></li>
-            <li><Link to="/terms" className="hover:text-foreground">Terms of Service</Link></li>
-            <li><Link to="/acceptable-use" className="hover:text-foreground">Acceptable Use</Link></li>
-          </ul>
-        </nav>
-        <nav aria-label="Support" className="space-y-2">
-          <h2 className="font-display font-semibold">Support</h2>
-          <ul className="space-y-2 text-muted-foreground">
-            <li><a href="mailto:c@3bi.io" className="hover:text-foreground">Contact</a></li>
-            <li><a href="mailto:c@3bi.io?subject=Abuse%20report" className="hover:text-foreground">Report abuse</a></li>
+          <ul className="mt-2 text-muted-foreground">
+            <li><Link to="/privacy" className={link}>Privacy</Link></li>
+            <li><Link to="/terms" className={link}>Terms</Link></li>
+            <li><Link to="/acceptable-use" className={link}>Acceptable use</Link></li>
           </ul>
         </nav>
       </div>
       <div className="border-t border-border/60">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">
-          © {year} 3ʙɪ Mail. All rights reserved.
-        </p>
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">© {year} 3ʙɪ. All rights reserved.</p>
       </div>
     </footer>
   );

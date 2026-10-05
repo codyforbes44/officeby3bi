@@ -1,42 +1,111 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link } from "@tanstack/react-router";
+import { ChevronDown, Menu, Plug } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { PRODUCTS } from "./products";
 
-export function SiteHeader() {
+export function Brand() {
+  return (
+    <Link to="/" className="flex min-w-0 items-center gap-2 font-display font-bold" aria-label="3ʙɪ Suite home">
+      <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7 shrink-0" />
+      <span className="flex items-baseline gap-1.5">
+        <span className="text-2xl leading-none text-primary">3ʙɪ</span>
+        <span className="text-sm leading-none">Suite</span>
+      </span>
+    </Link>
+  );
+}
+
+function useSignedIn() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
   }, []);
+  return signedIn;
+}
+
+export function SiteHeader() {
+  const signedIn = useSignedIn();
+  const [open, setOpen] = useState(false);
+  const [products, setProducts] = useState(false);
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-display font-bold">
-          <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
-          <span className="flex items-baseline gap-1.5">
-            <span className="text-2xl leading-none text-primary">3ʙɪ</span>
-            <span className="text-sm leading-none">Suite</span>
-          </span>
-        </Link>
-        <nav className="ml-auto flex items-center gap-1 sm:gap-2">
-          <div className="hidden items-center md:flex">
-            {[["Mail", "#mail"], ["Calendar", "#calendar"], ["Drive", "#drive"]].map(([l, h]) => (
-              <Button key={l} asChild variant="ghost"><a href={`/${h}`}>{l}</a></Button>
-            ))}
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 md:flex">
+        <Brand />
+        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
+          <div className="relative" onMouseLeave={() => setProducts(false)}>
+            <Button variant="ghost" aria-expanded={products} aria-haspopup="true" onClick={() => setProducts((v) => !v)} onMouseEnter={() => setProducts(true)}>
+              Products <ChevronDown className="h-4 w-4" aria-hidden />
+            </Button>
+            {products && (
+              <div className="absolute left-0 top-full w-[34rem] pt-2">
+                <ul className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-popover p-2 shadow-xl">
+                  {PRODUCTS.map((p) => (
+                    <li key={p.id}>
+                      <Link to={p.to} onClick={() => setProducts(false)} className="flex gap-3 rounded-xl p-3 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10"><p.icon className="h-5 w-5 text-primary" aria-hidden /></span>
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-2 font-medium">{p.name}{p.soon && <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">NEW</span>}</span>
+                          <span className="block text-sm text-muted-foreground">{p.tag}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
-          <Button asChild variant="ghost" className="px-2 sm:px-4">
-            <Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link>
-          </Button>
+          {PRODUCTS.map((p) => (
+            <Button key={p.id} asChild variant="ghost" className="hidden lg:inline-flex">
+              <Link to={p.to} activeProps={{ className: "text-primary" }}>{p.short}</Link>
+            </Button>
+          ))}
+          <Button asChild variant="ghost"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
+        </nav>
+        <div className="flex items-center gap-1 md:ml-auto md:gap-2">
           {signedIn ? (
-            <Button asChild><Link to="/mail/$folder" params={{ folder: "inbox" }}>Open inbox</Link></Button>
+            <Button asChild className="h-11 md:h-10"><Link to="/mail/$folder" params={{ folder: "inbox" }}>Open app</Link></Button>
           ) : (
             <>
-              <Button asChild variant="ghost" className="hidden sm:inline-flex"><Link to="/auth">Sign in</Link></Button>
-              <Button asChild><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
+              <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to="/auth">Sign in</Link></Button>
+              <Button asChild className="h-11 px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
             </>
           )}
-        </nav>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Open menu"><Menu className="h-6 w-6" /></Button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted" />
+              <p className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Products</p>
+              <ul className="mt-2 grid grid-cols-2 gap-2">
+                {PRODUCTS.map((p) => (
+                  <li key={p.id}>
+                    <Link to={p.to} onClick={() => setOpen(false)} className="flex min-h-24 flex-col justify-between rounded-2xl border border-border bg-card p-4 active:bg-accent">
+                      <p.icon className="h-6 w-6 text-primary" aria-hidden />
+                      <span>
+                        <span className="block font-display font-semibold">{p.short}</span>
+                        <span className="block text-xs text-muted-foreground">{p.tag}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 grid gap-2">
+                <Link to="/integrations" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
+                  <Plug className="h-5 w-5 text-primary" aria-hidden /> Integrations
+                </Link>
+                {!signedIn && (
+                  <Button asChild variant="outline" size="lg" className="h-12"><Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link></Button>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );

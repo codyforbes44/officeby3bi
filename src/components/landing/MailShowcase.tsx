@@ -284,7 +284,9 @@ export function MailShowcase() {
     else if (event.key === "End") next = tabs.length - 1;
     else return;
     event.preventDefault();
-    setActive(tabs[next].id);
+    const nextTab = tabs[next];
+    if (!nextTab) return;
+    setActive(nextTab.id);
     tabRefs.current[next]?.focus();
   };
 

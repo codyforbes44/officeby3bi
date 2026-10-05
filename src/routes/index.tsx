@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
   beforeLoad: () => {
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
     if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
-    if (/^meet\./i.test(currentHost())) throw redirect({ to: "/meet" });
+    if (/^meet\./i.test(currentHost())) throw redirect({ to: "/products/meet" });
   },
   head: () => ({
     meta: [

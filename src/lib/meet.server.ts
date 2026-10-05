@@ -29,7 +29,7 @@ export type VideoGrant = {
 };
 
 /** Signs a LiveKit access token with HMAC SHA-256 via Web Crypto (no SDK needed on the Worker). */
-export async function signLivekitToken(o: { identity: string; name?: string; grant: VideoGrant; ttlSec?: number; metadata?: string }) {
+export async function signLivekitToken(o: { identity: string; name?: string; room?: string; grant: VideoGrant; ttlSec?: number; metadata?: string }) {
   const { key, secret } = await livekitEnv();
   const header = b64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const now = Math.floor(Date.now() / 1000);

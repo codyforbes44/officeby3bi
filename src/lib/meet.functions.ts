@@ -213,7 +213,7 @@ export const updateMeeting = createServerFn({ method: "POST" })
     const db = await admin();
     const patch: Record<string, unknown> = {};
     for (const k of ["waiting_room", "locked", "title", "scheduled_at", "scheduled_end"] as const) if (data[k] !== undefined) patch[k] = data[k];
-    const { error } = await db.from("meetings").update(patch).eq("id", data.id).eq("owner_id", context.userId);
+    const { error } = await db.from("meetings").update(patch as never).eq("id", data.id).eq("owner_id", context.userId);
     if (error) throw new Error("Could not update the meeting.");
     return { ok: true };
   });
@@ -347,7 +347,7 @@ export const appendCaptions = createServerFn({ method: "POST" })
     const { data: t } = await db.from("meeting_transcripts").select("id,segments").eq("meeting_id", meeting.id).maybeSingle();
     if (t) {
       const merged = [...(t.segments as unknown[]), ...data.segments].slice(-500);
-      await db.from("meeting_transcripts").update({ segments: merged }).eq("id", t.id);
+      await db.from("meeting_transcripts").update({ segments: merged as never }).eq("id", t.id);
     } else {
       await db.from("meeting_transcripts").insert({ meeting_id: meeting.id, owner_id: context.userId, segments: data.segments });
     }

@@ -121,6 +121,7 @@ export type Database = {
       booking_event_types: {
         Row: {
           active: boolean
+          add_meet_link: boolean
           buffer_min: number
           created_at: string
           daily_limit: number | null
@@ -139,6 +140,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          add_meet_link?: boolean
           buffer_min?: number
           created_at?: string
           daily_limit?: number | null
@@ -157,6 +159,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          add_meet_link?: boolean
           buffer_min?: number
           created_at?: string
           daily_limit?: number | null
@@ -324,6 +327,7 @@ export type Database = {
           guests: string[]
           id: string
           location: string
+          meeting_id: string | null
           owner_id: string
           rrule: string | null
           start_at: string
@@ -341,6 +345,7 @@ export type Database = {
           guests?: string[]
           id?: string
           location?: string
+          meeting_id?: string | null
           owner_id: string
           rrule?: string | null
           start_at: string
@@ -358,6 +363,7 @@ export type Database = {
           guests?: string[]
           id?: string
           location?: string
+          meeting_id?: string | null
           owner_id?: string
           rrule?: string | null
           start_at?: string
@@ -377,6 +383,13 @@ export type Database = {
             columns: ["calendar_id"]
             isOneToOne: false
             referencedRelation: "calendars"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calendar_events_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
             referencedColumns: ["id"]
           },
         ]
@@ -861,6 +874,195 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      meeting_participants: {
+        Row: {
+          created_at: string
+          id: string
+          identity: string
+          meeting_id: string
+          name: string
+          role: string
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          identity: string
+          meeting_id: string
+          name: string
+          role?: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          identity?: string
+          meeting_id?: string
+          name?: string
+          role?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_participants_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_recordings: {
+        Row: {
+          drive_item_id: string | null
+          egress_id: string | null
+          ended_at: string | null
+          id: string
+          meeting_id: string
+          owner_id: string
+          started_at: string
+          status: string
+          storage_path: string | null
+        }
+        Insert: {
+          drive_item_id?: string | null
+          egress_id?: string | null
+          ended_at?: string | null
+          id?: string
+          meeting_id: string
+          owner_id: string
+          started_at?: string
+          status?: string
+          storage_path?: string | null
+        }
+        Update: {
+          drive_item_id?: string | null
+          egress_id?: string | null
+          ended_at?: string | null
+          id?: string
+          meeting_id?: string
+          owner_id?: string
+          started_at?: string
+          status?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_recordings_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_transcripts: {
+        Row: {
+          action_items: Json
+          created_at: string
+          id: string
+          meeting_id: string
+          owner_id: string
+          segments: Json
+          summary: string | null
+        }
+        Insert: {
+          action_items?: Json
+          created_at?: string
+          id?: string
+          meeting_id: string
+          owner_id: string
+          segments?: Json
+          summary?: string | null
+        }
+        Update: {
+          action_items?: Json
+          created_at?: string
+          id?: string
+          meeting_id?: string
+          owner_id?: string
+          segments?: Json
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_transcripts_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meetings: {
+        Row: {
+          calendar_event_id: string | null
+          code: string
+          created_at: string
+          id: string
+          locked: boolean
+          owner_id: string
+          scheduled_at: string | null
+          scheduled_end: string | null
+          title: string
+          waiting_room: boolean
+        }
+        Insert: {
+          calendar_event_id?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          locked?: boolean
+          owner_id: string
+          scheduled_at?: string | null
+          scheduled_end?: string | null
+          title?: string
+          waiting_room?: boolean
+        }
+        Update: {
+          calendar_event_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          locked?: boolean
+          owner_id?: string
+          scheduled_at?: string | null
+          scheduled_end?: string | null
+          title?: string
+          waiting_room?: boolean
+        }
+        Relationships: []
+      }
+      personal_rooms: {
+        Row: {
+          created_at: string
+          id: string
+          owner_id: string
+          slug: string
+          title: string
+          waiting_room: boolean
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          owner_id: string
+          slug: string
+          title?: string
+          waiting_room?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          owner_id?: string
+          slug?: string
+          title?: string
+          waiting_room?: boolean
+        }
+        Relationships: []
       }
       profiles: {
         Row: {

@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import {
-  ArrowRight, Bell, Briefcase, CalendarDays, Check, Download, FileText, Folder, Globe, HardDrive,
+  ArrowRight, Bell, Briefcase, CalendarDays, Check, FileText, Folder, HardDrive,
   Inbox, Lock, Mail, Paperclip, Plug, Shield, Sparkles, Users, Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -317,5 +317,3 @@ function SuiteMock() {
   );
 }
 
-// Unused icon guard (kept list explicit above)
-void Globe; void Download;

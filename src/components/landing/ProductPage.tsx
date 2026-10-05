@@ -82,7 +82,7 @@ export function CtaBand() {
     <section className="border-t border-border/60">
       <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:px-6 md:py-24">
         <h2 className="text-balance font-display text-3xl font-semibold sm:text-4xl">Start with <span className="text-primary">your domain</span>.</h2>
-        <p className="mt-3 text-muted-foreground">Mail, Calendar, Drive and Meets — one account.</p>
+        <p className="mt-3 text-muted-foreground">Mail, Calendar, Drive, Meets and Maps — one account.</p>
         <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           {["Free to start", "No domain transfer", "Any domain provider"].map((x) => (
             <li key={x} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" aria-hidden />{x}</li>

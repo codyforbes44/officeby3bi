@@ -37,7 +37,7 @@ const COMPARE: [string, boolean, boolean][] = [
   ["AI summary emailed from your own domain", true, false],
   ["Recordings stored next to your files", true, false],
   ["Booking pages that add the link for you", true, false],
-  ["Mail, Calendar and Drive in the same account", true, false],
+  ["Mail, Calendar, Drive and Maps in the same account", true, false],
 ];
 
 const PLANS = [
@@ -48,7 +48,7 @@ const PLANS = [
   },
   {
     name: "3ʙɪ Suite", price: "Included", per: "with your account", featured: true,
-    d: "Everything in Meets, plus Mail, Calendar and Drive on your domain.",
+    d: "Everything in Meets, plus Mail, Calendar, Drive and Maps on your domain.",
     items: ["Unlimited meetings", "Personal room & waiting room", "Recordings saved to Drive", "AI transcript & summary", "Calendar & booking links", "Host and co-host controls"],
   },
 ];

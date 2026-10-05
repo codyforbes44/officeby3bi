@@ -16,9 +16,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — 3ʙɪ Mail" },
-      { name: "description", content: "Sign in or create your 3ʙɪ Mail account." },
+      { name: "description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:title", content: "Sign in — 3ʙɪ Mail" },
-      { property: "og:description", content: "Sign in or create your 3ʙɪ Mail account." },
+      { property: "og:description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://3bi.io/og.jpg?v=4" },
       { name: "twitter:image", content: "https://3bi.io/og.jpg?v=4" },

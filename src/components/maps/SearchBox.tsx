@@ -1,13 +1,12 @@
-import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MapPin, Search, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { searchPlaces, type Place } from "@/lib/maps.functions";
+import { searchPlaces, type Place } from "@/lib/maps-client";
 
 export function SearchBox({
   value, onPick, placeholder = "Search places or addresses", near, autoFocus, label,
 }: { value?: string | undefined; onPick: (p: Place) => void; placeholder?: string; near?: { lat: number; lng: number } | undefined; autoFocus?: boolean; label: string }) {
-  const search = useServerFn(searchPlaces);
+  const search = searchPlaces;
   const id = useId();
   const [q, setQ] = useState(value ?? "");
   const [open, setOpen] = useState(false);

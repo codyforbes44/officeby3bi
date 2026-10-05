@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Navigation } from "lucide-react";
 import { useEffect, useState } from "react";
-import { searchPlaces, type Place } from "@/lib/maps.functions";
+import { searchPlaces, type Place } from "@/lib/maps-client";
 import { MapView } from "./MapView";
 
 /** Small map for an address (booking pages). Renders nothing if the address can't be found. */
 export function MiniMap({ address }: { address: string }) {
-  const find = useServerFn(searchPlaces);
+  const find = searchPlaces;
   const [p, setP] = useState<Place | null>(null);
   useEffect(() => { find({ data: { q: address } }).then((r) => setP(r[0] ?? null)).catch(() => setP(null)); }, [address, find]);
   if (!p) return null;

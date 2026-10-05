@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
-import type { Map as MLMap, Marker } from "maplibre-gl";
+import type { Map as MLMap, Marker } from "mapbox-gl";
 
-export const MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
+/** Hosted Mapbox tiles (paid, scales with traffic). */
+export const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
 
 export type MapMarker = { lng: number; lat: number; kind?: "a" | "b" | "pin" };
 
 /**
- * MapLibre map loaded only in the browser (dynamic import inside an effect),
+ * Mapbox map loaded only in the browser (dynamic import inside an effect),
  * so the map library never runs during server rendering.
  */
 export function MapView({
@@ -17,7 +18,7 @@ export function MapView({
 }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
-  const lib = useRef<typeof import("maplibre-gl") | null>(null);
+  const lib = useRef<typeof import("mapbox-gl").default | null>(null);
   const pins = useRef<Marker[]>([]);
   const clickRef = useRef(onClick);
   clickRef.current = onClick;
@@ -26,10 +27,12 @@ export function MapView({
   useEffect(() => {
     let dead = false;
     ready.current = (async () => {
-      const [ml] = await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]);
+      const [mod] = await Promise.all([import("mapbox-gl"), import("mapbox-gl/dist/mapbox-gl.css")]);
       if (dead || !el.current) return;
+      const ml = mod.default;
+      ml.accessToken = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"] as string;
       lib.current = ml;
-      const m = new ml.Map({ container: el.current, style: MAP_STYLE, center, zoom, interactive, attributionControl: { compact: true } });
+      const m = new ml.Map({ container: el.current, style: MAP_STYLE, center, zoom, interactive, attributionControl: true });
       map.current = m;
       if (interactive) {
         m.addControl(new ml.NavigationControl({ showCompass: false }), "bottom-right");
@@ -64,11 +67,11 @@ export function MapView({
       const m = map.current, ml = lib.current;
       if (!m || !ml) return;
       const data = { type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: route ?? [] } };
-      const src = m.getSource("route") as import("maplibre-gl").GeoJSONSource | undefined;
+      const src = m.getSource("route") as import("mapbox-gl").GeoJSONSource | undefined;
       if (src) src.setData(data);
       else {
         m.addSource("route", { type: "geojson", data });
-        const color = "#b8f03c"; // MapLibre paint needs a plain color; matches the lime brand
+        const color = "#b8f03c"; // Mapbox paint needs a plain color; matches the lime brand
         m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": 6, "line-opacity": 0.9 } });
       }
       if (route?.length) {

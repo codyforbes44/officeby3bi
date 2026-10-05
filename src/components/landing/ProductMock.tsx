@@ -69,8 +69,12 @@ function CalendarMock() {
           </div>
         ))}
       </div>
-      <div className="mx-3 mb-3 rounded-xl border border-border p-3 text-xs">
-        <span className="font-semibold">Booking link</span> <span className="text-muted-foreground">· 3bi.io/book/magnolia</span>
+      <div className="mx-3 mb-3 rounded-xl border border-primary/40 p-3 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-semibold">New booking · Quote call</span>
+          <span className="ml-auto shrink-0 rounded-full bg-primary/15 px-2 text-[10px] font-medium text-primary">Meets link</span>
+        </div>
+        <p className="mt-1 truncate text-muted-foreground">via 3bi.io/book/magnolia · Thu 10:00</p>
       </div>
     </>
   );

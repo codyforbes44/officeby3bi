@@ -9,12 +9,9 @@ import { PRODUCTS } from "./products";
 
 export function Brand() {
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-2 font-display font-bold" aria-label="3ʙɪ Suite home">
+    <Link to="/" className="flex min-w-0 items-center gap-2 font-display font-bold" aria-label="3ʙɪ home">
       <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7 shrink-0" />
-      <span className="flex items-baseline gap-1.5">
-        <span className="text-2xl leading-none text-primary">3ʙɪ</span>
-        <span className="text-sm leading-none">Suite</span>
-      </span>
+      <span className="text-2xl leading-none text-primary">3ʙɪ</span>
     </Link>
   );
 }

@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowUpDown, Bike, Car, Footprints, Navigation, Share2, Star, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -8,7 +7,7 @@ import { MapView, type MapMarker } from "@/components/maps/MapView";
 import { SearchBox } from "@/components/maps/SearchBox";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { getRoute, searchPlaces, type Place, type RouteResult } from "@/lib/maps.functions";
+import { getRoute, searchPlaces, type Place, type RouteResult } from "@/lib/maps-client";
 
 const search = z.object({
   q: z.string().max(200).optional(),
@@ -41,8 +40,8 @@ function fmtDur(s: number) { const h = Math.floor(s / 3600), m = Math.round((s %
 function MapsPage() {
   const sp = Route.useSearch();
   const navigate = useNavigate({ from: "/maps" });
-  const find = useServerFn(searchPlaces);
-  const route = useServerFn(getRoute);
+  const find = searchPlaces;
+  const route = getRoute;
 
   const [place, setPlace] = useState<Place | null>(null);
   const [dirOpen, setDirOpen] = useState(false);

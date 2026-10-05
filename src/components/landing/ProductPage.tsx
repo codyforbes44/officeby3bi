@@ -13,9 +13,10 @@ export type ProductPageProps = {
   lead: string;
   features: { icon: LucideIcon; t: string; d: string }[];
   note?: string;
+  showcase?: { src: string; alt: string; width: number; height: number; labels: string[] };
 };
 
-export function ProductPage({ id, headline, lead, features, note }: ProductPageProps) {
+export function ProductPage({ id, headline, lead, features, note, showcase }: ProductPageProps) {
   const p = PRODUCTS.find((x) => x.id === id)!;
   const others = PRODUCTS.filter((x) => x.id !== id);
   return (
@@ -37,6 +38,20 @@ export function ProductPage({ id, headline, lead, features, note }: ProductPageP
             <div className="mx-auto w-full max-w-md lg:max-w-none"><ProductMock id={id} /></div>
           </div>
         </section>
+
+        {showcase && (
+          <section aria-labelledby="showcase" className="border-t border-border/60">
+            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+              <h2 id="showcase" className="font-display text-2xl font-semibold sm:text-4xl">See it in action</h2>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {showcase.labels.map((l) => (
+                  <li key={l} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
+                ))}
+              </ul>
+              <img src={showcase.src} alt={showcase.alt} width={showcase.width} height={showcase.height} loading="lazy" decoding="async" className="mt-6 h-auto w-full rounded-2xl border border-border" />
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="features" className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">

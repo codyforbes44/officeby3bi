@@ -70,6 +70,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
         if (m.k === "chat") setMessages((prev) => [...prev.slice(-200), { name: who, text: String(m.text).slice(0, 2000) }]);
         if (m.k === "hand") showToast(`${who} raised a hand ${["✋", "👍", "🎉", "❤️", "😂"][m.e ?? 0] ?? "✋"}`);
         if (m.k === "caption") { setCaptions((prev) => [...prev.slice(-12), { speaker: m.speaker ?? who, text: String(m.text) }]); if (isHost) capBuf.current.push({ speaker: m.speaker ?? who, text: String(m.text) }); }
+        if (m.k === "mute-request") room.localParticipant?.setMicrophoneEnabled(false);
       } catch {}
     };
     room.on(RoomEvent.DataReceived, onData);
@@ -215,8 +216,8 @@ function Meeting(props: CallProps & { connected: boolean }) {
               {waiting.filter((w) => w.status === "waiting").map((w) => (
                 <div key={w.id} className="flex items-center gap-2 rounded-lg bg-neutral-800 p-2">
                   <span className="truncate flex-1">{w.name}</span>
-                  <button className="p-1 hover:bg-neutral-700 rounded" title="Admit" onClick={() => decideFn({ data: { id: w.id, admit: true } }).then(tickAgain)}><Check className="h-4 w-4 text-green-400" /></button>
-                  <button className="p-1 hover:bg-neutral-700 rounded" title="Deny" onClick={() => decideFn({ data: { id: w.id, admit: false } }).then(tickAgain)}><Ban className="h-4 w-4 text-red-400" /></button>
+                  <button className="p-1 hover:bg-neutral-700 rounded" title="Admit" onClick={() => decideFn({ data: { id: w.id, admit: true } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Check className="h-4 w-4 text-green-400" /></button>
+                  <button className="p-1 hover:bg-neutral-700 rounded" title="Deny" onClick={() => decideFn({ data: { id: w.id, admit: false } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Ban className="h-4 w-4 text-red-400" /></button>
                 </div>
               ))}
               {waiting.filter((w) => w.status === "admitted").map((w) => (

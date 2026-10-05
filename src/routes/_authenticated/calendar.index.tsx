@@ -82,7 +82,7 @@ function CalendarPage() {
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (!uid) return;
-      ch = supabase.channel(`cal-${uid}`)
+      ch = supabase.channel(`cal-${uid}-${Math.random().toString(36).slice(2)}`)
         .on("postgres_changes", { event: "*", schema: "public", table: "calendar_events", filter: `owner_id=eq.${uid}` }, () =>
           qc.invalidateQueries({ queryKey: ["calendar_events"] }))
         .subscribe();

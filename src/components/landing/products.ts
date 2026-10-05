@@ -26,7 +26,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "drive", name: "3ʙɪ Drive", short: "Drive", tag: "Private file storage", icon: HardDrive, host: "drive.3bi.io", to: "/products/drive",
-    points: ["Previews for photos, video, PDFs and Office", "Share with teammates or by password link", "Resumable uploads up to 5 GB per file"],
+    points: ["Previews for photos, video, PDFs and Office", "Share with teammates or protected links", "Uploads up to 5 GB that resume on weak signal"],
   },
   {
     id: "meet", name: "3ʙɪ Meets", short: "Meets", tag: "Video meetings", icon: Video, host: "meet.3bi.io", to: "/products/meet",

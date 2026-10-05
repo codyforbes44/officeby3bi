@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Navigation, Bot, KeyRound, Mail, Send, Sparkles, FolderInput, Globe, Inbox, CalendarDays, Video, HardDrive, MapPin, Smartphone, Bell, Webhook } from "lucide-react";
+import { ArrowRight, Code2, Navigation, Bot, KeyRound, Mail, Send, Sparkles, FolderInput, Globe, Inbox, CalendarDays, Video, HardDrive, MapPin, Smartphone, Bell, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { InquiryForm } from "@/components/landing/InquiryForm";
+import { CtaBand, Faq } from "@/components/landing/ProductPage";
+import showcase from "@/assets/integrations-showcase.jpg";
 
-const TITLE = "Integrations — Connect the 3ʙɪ Suite to your tools";
+const TITLE = "3ʙɪ Integrations — Works with the tools you already use";
+const OG = "https://3bi.io/og-integrations.jpg?v=1";
 const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Mapbox-powered Maps.";
 
 export const Route = createFileRoute("/integrations")({
@@ -17,6 +20,10 @@ export const Route = createFileRoute("/integrations")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: OG },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: OG },
     ],
     links: [{ rel: "canonical", href: "https://3bi.io/integrations" }],
   }),
@@ -55,16 +62,23 @@ const TOOLS = [
 ];
 
 const CONNECTS = [
-  { icon: Globe, t: "Any domain provider", d: "GoDaddy, Cloudflare, Namecheap, Squarespace and more — add a few DNS records, no transfer." },
-  { icon: Inbox, t: "Keep Outlook or Google mail", d: "Use a subdomain like inbox.yourbusiness.com so your existing mail keeps working alongside 3ʙɪ." },
-  { icon: Mail, t: "Gmail", d: "Sign in with Google to read your Gmail in 3ʙɪ, move messages to Gmail Trash and organize with AI you approve." },
-  { icon: CalendarDays, t: "Google, Apple & Outlook calendars", d: "Booking confirmations include a standard calendar invite (.ics) that adds to any calendar app." },
-  { icon: Video, t: "3ʙɪ Meets in invites", d: "Calendar events and booking types can add a video link automatically; recordings land in Drive, AI notes in Mail." },
-  { icon: HardDrive, t: "Drive in Mail", d: "Attach Drive files to email, save received attachments to Drive, and share files by public or password link." },
-  { icon: Navigation, t: "Mapbox", d: "3ʙɪ Maps runs on Mapbox's hosted maps, place search and live-traffic directions, so it stays fast under heavy traffic." },
-  { icon: MapPin, t: "Maps directions links", d: "In-person bookings show a map, and confirmation emails include a directions link that opens on any device." },
-  { icon: Smartphone, t: "Install on any device", d: "Add 3ʙɪ to your home screen or desktop on iPhone, Android, Mac and Windows — with notifications." },
+  { icon: Globe, t: "Any domain provider", d: "GoDaddy, Cloudflare, Namecheap, Squarespace and more — add a few records, no transfer." },
+  { icon: Inbox, t: "Keep Outlook or Google mail", d: "Use a subdomain like inbox.yourbusiness.com so your existing mail keeps working." },
+  { icon: Mail, t: "Gmail", d: "Sign in with Google to read your Gmail in 3ʙɪ, move messages to Gmail Trash and tidy up with AI you approve." },
+  { icon: CalendarDays, t: "Google, Apple & Outlook calendars", d: "Every booking confirmation includes an invite that adds to any calendar app." },
+  { icon: Navigation, t: "Mapbox", d: "Maps, place search and live-traffic directions that stay fast under heavy traffic." },
+  { icon: Smartphone, t: "Install on any device", d: "Add 3ʙɪ to your home screen on iPhone, Android, Mac or Windows — with notifications." },
 ];
+
+const TOGETHER = [
+  { a: Video, b: CalendarDays, t: "Meets → Calendar", d: "Events and bookings get a video link automatically." },
+  { a: HardDrive, b: Mail, t: "Drive → Mail", d: "Attach Drive files and save received attachments in one tap." },
+  { a: MapPin, b: CalendarDays, t: "Maps → Bookings", d: "In-person bookings show a map and a directions link." },
+  { a: Video, b: HardDrive, t: "Meets → Drive", d: "Recordings land in a Meet Recordings folder." },
+  { a: Sparkles, b: Mail, t: "Meets → Mail", d: "AI notes arrive in your inbox from your own address." },
+];
+
+const JUMPS = [["#connect", "Everyday tools"], ["#together", "Apps together"], ["#mcp", "AI tools"], ["#muse", "Meta Muse"], ["#email", "Email standards"], ["#request-h", "Request one"]];
 
 function Code({ label, children }: { label: string; children: string }) {
   return (
@@ -75,99 +89,132 @@ function Code({ label, children }: { label: string; children: string }) {
   );
 }
 
+function Card({ icon: I, t, d }: { icon: typeof Mail; t: string; d: string }) {
+  return (
+    <div className="w-[78%] shrink-0 snap-start rounded-2xl border border-border bg-card p-5 sm:w-auto">
+      <I className="h-6 w-6 text-primary" aria-hidden />
+      <h3 className="mt-3 font-semibold">{t}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{d}</p>
+    </div>
+  );
+}
+
+const ROW = "-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-4";
+const H2 = "flex items-center gap-2 font-display text-2xl font-semibold sm:text-4xl";
+
 function IntegrationsPage() {
   return (
     <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main id="main">
-        <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6 md:py-20">
-          <p className="mb-3 text-sm font-medium text-primary">Integrations</p>
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Your business, connected to the tools you use.</h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Connect your domain, your calendar apps, your AI tools and your existing Gmail — and choose the AI engine behind 3ʙɪ's helpers.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild><a href="#connect">What connects</a></Button>
-            <Button asChild variant="secondary"><a href="#mcp">MCP for developers</a></Button>
-            <Button asChild variant="secondary"><a href="#muse">Meta Muse</a></Button>
+        <section className="relative">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
+          <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Integrations</p>
+            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Works with the <span className="text-primary">tools you already use</span>.</h1>
+            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Keep your domain, your calendar app and your Gmail. 3ʙɪ connects to them — and its five apps connect to each other — with nothing extra to install.</p>
+            <nav aria-label="On this page" className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+              {JUMPS.map(([h, l]) => (
+                <a key={h} href={h} className="inline-flex h-10 shrink-0 items-center rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary/50">{l}</a>
+              ))}
+            </nav>
+            <img src={showcase} alt="3ʙɪ connected to your domain, Gmail, calendars, Mapbox, AI assistants and your phone" width={1600} height={896} decoding="async" className="mt-10 h-auto w-full rounded-2xl border border-border" />
           </div>
         </section>
 
         <section id="connect" aria-labelledby="connect-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
-            <h2 id="connect-h" className="font-display text-3xl font-semibold">Works with what you already use</h2>
-            <p className="mt-3 text-muted-foreground">Built-in connections across Mail, Calendar, Drive, Meets and Maps — nothing extra to install.</p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {CONNECTS.map(({ icon: I, t, d }) => (
-                <div key={t} className="flex gap-4 rounded-lg border border-border bg-card p-5">
-                  <I className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-                  <div><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></div>
-                </div>
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="connect-h" className={H2}>Everyday tools</h2>
+            <p className="mt-2 max-w-2xl text-muted-foreground">Built in — just sign in or copy a few records.</p>
+            <div className={ROW}>{CONNECTS.map((c) => <Card key={c.t} {...c} />)}</div>
+          </div>
+        </section>
+
+        <section id="together" aria-labelledby="together-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="together-h" className={H2}>Apps that work together</h2>
+            <p className="mt-2 max-w-2xl text-muted-foreground">Mail, Calendar, Drive, Meets and Maps share one account, so they hand work to each other.</p>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+              {TOGETHER.map(({ a: A, b: B, t, d }) => (
+                <li key={t} className="flex gap-4 rounded-2xl border border-border bg-card p-4">
+                  <span className="flex shrink-0 items-center gap-1 text-primary"><A className="h-5 w-5" aria-hidden /><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /><B className="h-5 w-5" aria-hidden /></span>
+                  <span className="min-w-0"><span className="block font-semibold">{t}</span><span className="mt-0.5 block text-sm text-muted-foreground">{d}</span></span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
         <section id="mcp" aria-labelledby="mcp-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-4xl space-y-8 px-4 py-14 sm:px-6">
-            <div>
-              <h2 id="mcp-h" className="flex items-center gap-2 font-display text-3xl font-semibold"><Bot className="h-7 w-7 text-primary" aria-hidden /> MCP server</h2>
-              <p className="mt-3 text-muted-foreground">
-                3ʙɪ Mail speaks the Model Context Protocol (Streamable HTTP). Any MCP client can connect with a personal access key.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {TOOLS.map(({ icon: I, t, d }) => (
-                <div key={t} className="rounded-lg border border-border bg-card p-5">
-                  <I className="h-5 w-5 text-primary" aria-hidden />
-                  <h3 className="mt-3 font-semibold">{t}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{d}</p>
-                </div>
-              ))}
-            </div>
-            <ol className="space-y-3 text-sm">
-              <li className="flex gap-3"><KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                <span><strong>Create a key</strong> in 3ʙɪ Mail → Integrations. Pick what it can do: read, send, organize. The key is shown once.</span></li>
-              <li className="flex gap-3"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                <span><strong>Add the server</strong> <code className="rounded bg-muted px-1.5 py-0.5">{URL_}</code> to your tool with the header <code className="rounded bg-muted px-1.5 py-0.5">Authorization: Bearer YOUR_KEY</code>.</span></li>
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="mcp-h" className={H2}><Bot className="h-7 w-7 shrink-0 text-primary" aria-hidden /> AI tools</h2>
+            <p className="mt-2 max-w-2xl text-muted-foreground">Let AI assistants like Claude, Cursor or ChatGPT-style tools read, send and tidy your 3ʙɪ Mail — with a personal key you can turn off any time.</p>
+            <div className={ROW}>{TOOLS.map((c) => <Card key={c.t} {...c} />)}</div>
+            <ol className="mt-8 space-y-3 text-sm">
+              <li className="flex gap-3"><KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Create a key</strong> in 3ʙɪ Mail → Integrations and pick what it can do: read, send, organize. It's shown once.</span></li>
+              <li className="flex gap-3"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Add it to your AI tool</strong> using the setup below.</span></li>
             </ol>
-            <div className="grid gap-6 md:grid-cols-2">
-              <Code label="Cursor / Windsurf / VS Code">{cursor}</Code>
-              <Code label="Claude Desktop">{claude}</Code>
-            </div>
-            <Code label="Test with curl">{curl}</Code>
-            <p className="text-sm text-muted-foreground">Keys only see the account that created them. Revoke a key at any time and it stops working immediately.</p>
-            <Button asChild><Link to="/settings/integrations">Create an access key</Link></Button>
+            <details className="group mt-6 rounded-2xl border border-border bg-card">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                <Code2 className="h-5 w-5 shrink-0 text-primary" aria-hidden /><span className="min-w-0 flex-1">For developers: setup code</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
+              </summary>
+              <div className="min-w-0 space-y-6 border-t border-border p-5">
+                <p className="break-words text-sm text-muted-foreground">Server: <code className="rounded bg-muted px-1.5 py-0.5">{URL_}</code> (Model Context Protocol, Streamable HTTP) with header <code className="rounded bg-muted px-1.5 py-0.5">Authorization: Bearer YOUR_KEY</code>.</p>
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Code label="Cursor / Windsurf / VS Code">{cursor}</Code>
+                  <Code label="Claude Desktop">{claude}</Code>
+                </div>
+                <Code label="Test with curl">{curl}</Code>
+              </div>
+            </details>
+            <p className="mt-6 text-sm text-muted-foreground">Keys only see the account that created them. Revoke one and it stops working immediately. Today AI tools work with Mail.</p>
+            <Button asChild className="mt-4 h-12 w-full sm:w-auto"><Link to="/settings/integrations">Create an access key</Link></Button>
           </div>
         </section>
 
-        <section id="muse" aria-labelledby="muse-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-4xl space-y-6 px-4 py-14 sm:px-6">
-            <h2 id="muse-h" className="flex items-center gap-2 font-display text-3xl font-semibold"><Sparkles className="h-7 w-7 text-primary" aria-hidden /> Meta Muse</h2>
-            <p className="text-muted-foreground">
-              Use Meta's Muse model for 3ʙɪ's AI helpers: email summaries, key details and deadlines, suggested replies, drafts from a short prompt, and mailbox organization you review before anything changes.
-            </p>
-            <ul className="space-y-2 text-sm">
-              <li>• Switch any time in <strong>Integrations → AI engine</strong>. 3ʙɪ AI stays the default.</li>
-              <li>• Each answer shows which engine wrote it.</li>
-              <li>• If Muse can't answer, you get a clear message. 3ʙɪ Mail never quietly switches engines.</li>
+        <section id="muse" aria-labelledby="muse-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="muse-h" className={H2}><Sparkles className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Meta Muse</h2>
+            <p className="mt-2 max-w-2xl text-muted-foreground">Choose Meta's Muse model for 3ʙɪ's AI helpers: summaries, key dates, suggested replies, drafts and mailbox organizing you review before anything changes.</p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+              {["Switch any time in Integrations → AI engine. 3ʙɪ AI stays the default.", "Each answer shows which engine wrote it.", "If Muse can't answer, you get a clear message — 3ʙɪ never quietly switches."].map((x) => (
+                <li key={x} className="rounded-2xl border border-border bg-card p-4 text-sm">{x}</li>
+              ))}
             </ul>
-            <Button asChild variant="secondary"><Link to="/settings/integrations">Choose your AI engine</Link></Button>
+            <Button asChild variant="secondary" className="mt-6 h-12 w-full sm:w-auto"><Link to="/settings/integrations">Choose your AI engine</Link></Button>
           </div>
         </section>
 
         <section id="email" aria-labelledby="email-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-4xl space-y-4 px-4 py-14 sm:px-6">
-            <h2 id="email-h" className="flex items-center gap-2 font-display text-3xl font-semibold"><Bell className="h-7 w-7 text-primary" aria-hidden /> Email standards</h2>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• Mail is signed with SPF and DKIM on your domain so it lands in inboxes, not spam.</li>
-              <li>• One-click unsubscribe for newsletters (the standard Gmail and Yahoo require).</li>
-              <li>• Standard Message-ID threading, so replies stay together in any mail app.</li>
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="email-h" className={H2}><Bell className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Email standards</h2>
+            <p className="mt-2 max-w-2xl text-muted-foreground">The rules big inboxes expect, handled for you.</p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {["Signed mail (SPF & DKIM)", "One-click unsubscribe", "Threaded replies in any mail app", "Calendar invites (.ics)"].map((x) => (
+                <li key={x} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">{x}</li>
+              ))}
             </ul>
-            <p className="flex items-start gap-2 text-sm text-muted-foreground"><Webhook className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /> Need something else, like webhooks or access to Calendar and Drive from your AI tools? <a className="text-primary underline-offset-4 hover:underline" href="#request">Tell us what you need</a>.</p>
-            <InquiryForm />
           </div>
         </section>
+
+        <Faq items={[
+          { q: "Do I need to be technical?", a: "No. Most connections are built in — you sign in with Google or copy a few records into your domain provider, and we check them for you." },
+          { q: "Do I have to move my domain?", a: "No. Your domain stays where it is. You only add a few records." },
+          { q: "Can I keep Google or Outlook mail?", a: "Yes. Use a subdomain like inbox.yourbusiness.com for 3ʙɪ so your existing mail keeps working." },
+          { q: "Which AI tools work with 3ʙɪ?", a: "Any tool that supports the Model Context Protocol, like Claude Desktop, Cursor, Windsurf and VS Code. Today they can work with your Mail." },
+          { q: "What if I need something that isn't listed?", a: "Tell us with the form below — requests go straight to our team." },
+        ]} />
+
+        <section aria-labelledby="request-h" id="request-h" className="scroll-mt-20 border-t border-border/60">
+          <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 className={H2}><Webhook className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Request an integration</h2>
+            <p className="mt-2 text-muted-foreground">Need webhooks, AI access to Calendar or Drive, or something else? Tell us what you need.</p>
+            <div className="mt-6"><InquiryForm /></div>
+          </div>
+        </section>
+
+        <CtaBand />
       </main>
       <SiteFooter />
     </div>

@@ -5,11 +5,11 @@ import { ArrowRight, Briefcase, CalendarDays, Check, HardDrive, Lock, Mail, MapP
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
-import mailShot from "@/assets/mail-showcase.jpg";
-import calShot from "@/assets/calendar-showcase.jpg";
-import driveShot from "@/assets/drive-showcase.jpg";
-import meetShot from "@/assets/meet-showcase.jpg";
-import mapsShot from "@/assets/maps-showcase.jpg";
+const mailShot = "/og-mail.jpg";
+const calShot = "/og-calendar.jpg";
+const driveShot = "/og-drive.jpg";
+const meetShot = "/og-meet.jpg";
+const mapsShot = "/og-maps.jpg";
 import { DomainStart } from "@/components/landing/DomainStart";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -79,7 +79,7 @@ function SuiteMosaic() {
   if (!featured) return null;
   return <div className="grid gap-3 md:grid-cols-12 md:gap-4">
     <article className="group relative overflow-hidden rounded-xl border border-primary/20 bg-card md:col-span-8 md:row-span-2">
-      <img src={shots[active]} alt={`${featured.name} product interface`} width={1600} height={1000} className="aspect-[16/10] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.01] group-hover:opacity-100 motion-reduce:transition-none" />
+      <img src={shots[active]} alt={`${featured.name} product interface`} width={1200} height={630} className="aspect-[16/10] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.01] group-hover:opacity-100 motion-reduce:transition-none" />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-card via-card/90 to-transparent p-5 pt-16 sm:p-7 sm:pt-24">
         <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase text-primary">Live at {featured.host}</p><h3 className="mt-1 font-display text-2xl font-bold sm:text-3xl">{featured.name}</h3><p className="mt-1 max-w-lg text-sm text-muted-foreground">{featured.points[0]}</p></div><Button asChild size="icon" aria-label={`Explore ${featured.name}`}><Link to={featured.to}><ArrowRight /></Link></Button></div>
       </div>

@@ -65,7 +65,7 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
     const t = setInterval(async () => {
       try {
         const s = await statusFn({ data: { code, identity, slug: !!slug } });
-        if (s.status === "admitted") await admit(s.status ? call?.name ?? "" : "", identity);
+        if (s.status === "admitted") await admit("", identity);
         if (s.status === "denied") setStage("denied");
       } catch {}
     }, 3000);

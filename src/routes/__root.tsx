@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#14161c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
-      { name: "application-name", content: "3ʙɪ Mail" },
+      { name: "application-name", content: "3ʙɪ" },
       { name: "format-detection", content: "telephone=no" },
       { name: "msapplication-TileColor", content: "#14161c" },
       { name: "msapplication-TileImage", content: "/icon-192.png" },

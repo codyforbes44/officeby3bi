@@ -128,7 +128,7 @@ function MapsPage() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-background text-foreground">
-      <MapView center={center} zoom={zoomed ? 14 : 3} markers={markers} route={dirOpen ? res?.coords ?? null : null} locate className="absolute inset-0" />
+      <div className="absolute inset-0"><MapView center={center} zoom={zoomed ? 14 : 3} markers={markers} route={dirOpen ? res?.coords ?? null : null} locate className="h-full w-full" /></div>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 p-3 md:inset-y-0 md:right-auto md:w-96 md:p-4">
         <div className="pointer-events-auto flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-background/95 shadow-xl backdrop-blur md:max-h-full">

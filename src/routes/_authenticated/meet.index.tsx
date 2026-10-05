@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { AppShell } from "@/components/mail/AppShell";
 import { Copy, Link2, Radio, Users, Video } from "lucide-react";
 
 const TITLE = "3ʙɪ Meets";
@@ -66,7 +67,8 @@ function MeetDashboard() {
   const recent = (data?.meetings ?? []).filter((m: any) => !m.scheduled_at || +new Date(m.scheduled_at) <= now);
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 md:p-8 space-y-6">
+    <AppShell>
+    <div className="h-full overflow-y-auto"><div className="mx-auto w-full max-w-3xl p-4 md:p-8 space-y-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header>
         <h1 className="text-2xl font-semibold">Meets</h1>
         <p className="text-sm text-muted-foreground">Video meetings on your own links.</p>
@@ -75,8 +77,8 @@ function MeetDashboard() {
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       <section className="flex flex-col sm:flex-row gap-3">
-        <Button size="lg" className="flex-1" onClick={() => start(null)}><Video className="h-5 w-5" /> Start instant meeting</Button>
-        <Button size="lg" variant="outline" className="flex-1" disabled={!room} onClick={() => room && navigate({ to: "/r/$slug", params: { slug: room.slug } })}><Users className="h-5 w-5" /> Personal room</Button>
+        <Button size="lg" className="h-12 sm:flex-1" onClick={() => start(null)}><Video className="h-5 w-5" /> Start instant meeting</Button>
+        <Button size="lg" variant="outline" className="h-12 sm:flex-1" disabled={!room} onClick={() => room && navigate({ to: "/r/$slug", params: { slug: room.slug } })}><Users className="h-5 w-5" /> Personal room</Button>
       </section>
       <div className="text-sm space-y-1">
         {room && (
@@ -156,6 +158,7 @@ function MeetDashboard() {
           ))}
         </section>
       )}
-    </div>
+    </div></div>
+    </AppShell>
   );
 }

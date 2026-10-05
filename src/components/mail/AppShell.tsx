@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
         <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
-        <span><span className="text-primary">3ʙɪ</span> Mail</span>
+        <span><span className="text-primary">3ʙɪ</span></span>
       </Link>
       <Button className="mb-6 hidden justify-start gap-2 lg:flex" onClick={() => openCompose()}>
         <PenSquare className="h-4 w-4" /> Compose
@@ -276,7 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Sheet>
           <Link to="/mail/$folder" params={{ folder: "inbox" }} className="flex min-w-0 items-center gap-2 font-display text-lg font-bold">
             <img src={logoIcon} alt="" width={24} height={24} className="h-6 w-6 shrink-0" />
-            <span className="truncate"><span className="text-primary">3ʙɪ</span> Mail</span>
+            <span className="truncate"><span className="text-primary">3ʙɪ</span></span>
           </Link>
         </header>
         <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex">{sidebar}</aside>

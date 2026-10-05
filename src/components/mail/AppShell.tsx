@@ -1,7 +1,7 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2 } from "lucide-react";
+import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2, Video } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -211,6 +211,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <Link to="/drive" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <HardDrive className="h-4 w-4" aria-hidden /> Drive
+        </Link>
+        <Link to="/meet" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+          <Video className="h-4 w-4" aria-hidden /> Meets
         </Link>
         {isGoogleUser && (
           <Link to="/gmail" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>

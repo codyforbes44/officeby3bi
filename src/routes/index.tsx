@@ -23,10 +23,11 @@ const TITLE = "3ʙɪ — Mail, Calendar, Drive & Meets on your own domain";
 const DESC = "The 3ʙɪ productivity suite: business email, online booking, private file storage and video meetings, all on the domain you already own.";
 
 export const Route = createFileRoute("/")({
-  // calendar.* / drive.* hosts open their app instead of the suite homepage.
+  // calendar.* / drive.* / meet.* hosts open their app instead of the suite homepage.
   beforeLoad: () => {
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
     if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
+    if (/^meet\./i.test(currentHost())) throw redirect({ to: "/meet" });
   },
   head: () => ({
     meta: [
@@ -74,7 +75,7 @@ const FAQ = [
   { q: "Do I have to use every app?", a: "No. One account opens Mail, Calendar, Drive and Meets — use whichever you need." },
   { q: "How do customers book with me?", a: "Create a booking page in Calendar, add meeting types and hours, then share the link." },
   { q: "How much can I store in Drive?", a: "There's no overall limit today; single files can be up to 5 GB." },
-  { q: "When is Meets available?", a: "Meets is coming soon at meet.3bi.io and will be included with every account." },
+  { q: "When is Meets available?", a: "Meets is live now at meet.3bi.io — included with every account, guests join by link with no sign-up." },
 ];
 
 function Home() {

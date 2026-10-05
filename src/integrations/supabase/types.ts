@@ -438,6 +438,141 @@ export type Database = {
         }
         Relationships: []
       }
+      drive_items: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          mime: string | null
+          name: string
+          owner_id: string
+          parent_id: string | null
+          size: number
+          starred: boolean
+          storage_path: string | null
+          trashed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          mime?: string | null
+          name: string
+          owner_id: string
+          parent_id?: string | null
+          size?: number
+          starred?: boolean
+          storage_path?: string | null
+          trashed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          mime?: string | null
+          name?: string
+          owner_id?: string
+          parent_id?: string | null
+          size?: number
+          starred?: boolean
+          storage_path?: string | null
+          trashed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drive_items_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "drive_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drive_links: {
+        Row: {
+          allow_download: boolean
+          created_at: string
+          expires_at: string | null
+          id: string
+          item_id: string
+          owner_id: string
+          password_hash: string | null
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          allow_download?: boolean
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          item_id: string
+          owner_id: string
+          password_hash?: string | null
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          allow_download?: boolean
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          item_id?: string
+          owner_id?: string
+          password_hash?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drive_links_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "drive_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drive_shares: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          owner_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          owner_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          owner_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drive_shares_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "drive_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_attachments: {
         Row: {
           content_type: string | null
@@ -824,6 +959,25 @@ export type Database = {
           _token_hash: string
         }
         Returns: string
+      }
+      drive_can_access: {
+        Args: { _item: string; _min: string }
+        Returns: boolean
+      }
+      drive_object_access: {
+        Args: { _min: string; _name: string }
+        Returns: boolean
+      }
+      drive_subtree: {
+        Args: { _root: string }
+        Returns: {
+          id: string
+          kind: string
+          name: string
+          parent_id: string
+          size: number
+          storage_path: string
+        }[]
       }
       has_role: {
         Args: {

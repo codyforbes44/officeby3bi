@@ -34,8 +34,8 @@ export function BottomSheet({ snap, onSnap, header, children, label }: {
     <section
       ref={sheet} aria-label={label}
       style={{ ["--sheet-h" as string]: `${h}px` }}
-      className={`pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex h-[var(--sheet-h)] flex-col rounded-t-3xl border border-b-0 border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop-blur ${drag == null ? "transition-[height] duration-300 ease-out motion-reduce:transition-none" : ""}
-        md:absolute md:inset-y-4 md:left-4 md:right-auto md:h-auto md:w-96 md:rounded-3xl md:border-b md:pb-0 lg:w-[26rem]`}
+      className={`pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex h-[var(--sheet-h)] flex-col rounded-t-xl border border-b-0 border-primary/20 bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-glow)] backdrop-blur ${drag == null ? "transition-[height] duration-300 ease-out motion-reduce:transition-none" : ""}
+        md:absolute md:inset-y-4 md:left-4 md:right-auto md:h-auto md:w-96 md:rounded-lg md:border-b md:pb-0 lg:w-[26rem]`}
     >
       <div
         className="flex shrink-0 touch-none cursor-grab justify-center pb-1 pt-2.5 md:hidden"

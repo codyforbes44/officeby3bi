@@ -34,14 +34,14 @@ export function InquiryForm({ source = "integrations" }: { source?: "integration
 
   if (state === "done")
     return (
-      <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm" role="status">
+      <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm" role="status">
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
         <div><p className="font-medium">Message sent — it's in our inbox.</p><p className="mt-1 text-muted-foreground">Thanks{c ? "" : " for the request"}. We'll reply to the email you gave us, usually within one business day.</p><button type="button" className="mt-2 text-primary underline-offset-4 hover:underline" onClick={() => setState("idle")}>Send another</button></div>
       </div>
     );
 
   return (
-    <form id="request" onSubmit={onSubmit} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
+    <form id="request" onSubmit={onSubmit} className="grid gap-3 rounded-lg border border-primary/20 bg-card/90 p-4 shadow-[var(--shadow-glow)] sm:grid-cols-2">
       <div className="grid gap-1.5"><Label htmlFor="iq-name">Name</Label><Input id="iq-name" name="name" required maxLength={120} autoComplete="name" /></div>
       <div className="grid gap-1.5"><Label htmlFor="iq-email">Email</Label><Input id="iq-email" name="email" type="email" required maxLength={254} autoComplete="email" /></div>
       <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="iq-company">Business (optional)</Label><Input id="iq-company" name="company" maxLength={160} autoComplete="organization" /></div>

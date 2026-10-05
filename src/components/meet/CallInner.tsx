@@ -75,7 +75,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
       } catch {}
     };
     room.on(RoomEvent.DataReceived, onData);
-    return () => room.off(RoomEvent.DataReceived, onData);
+    return () => { room.off(RoomEvent.DataReceived, onData); };
   }, [room, isHost, showToast]);
 
   // Host: flush captions to the transcript every 10s.
@@ -143,7 +143,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
       } catch {}
     };
     room.on(RoomEvent.DataReceived, onData as any);
-    return () => room.off(RoomEvent.DataReceived, onData as any);
+    return () => { room.off(RoomEvent.DataReceived, onData as any); };
   }, [room, showToast]);
 
   const tile = (t: any, key: string, big: boolean) => {
@@ -285,7 +285,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
 export function CallInner(props: CallProps) {
   return (
     <LiveKitRoom token={props.token} serverUrl={props.url} audio video
-      className="h-full" data-lk-theme="default" style={{ height: "100dvh" }} onLeave={props.onLeave}>
+      className="h-full" data-lk-theme="default" style={{ height: "100dvh" }} onDisconnected={props.onLeave}>
       <RoomAudioRenderer />
       <Meeting {...props} connected />
     </LiveKitRoom>

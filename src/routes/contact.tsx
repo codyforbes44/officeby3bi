@@ -56,7 +56,7 @@ const WAYS = [
 
 function ContactPage() {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+    <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main id="main">
         <section className="relative">

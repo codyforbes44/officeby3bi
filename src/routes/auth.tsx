@@ -85,8 +85,8 @@ function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="hidden flex-col justify-between border-r border-border bg-sidebar p-12 lg:flex">
+    <div className="public-electric grid min-h-dvh overflow-hidden bg-background text-foreground lg:grid-cols-2">
+      <div className="home-signal relative hidden flex-col justify-between border-r border-primary/20 bg-sidebar p-12 lg:flex">
         <a href="/" className="flex items-center gap-3 font-display text-2xl font-bold">
           <img src={logoIcon} alt="" width={36} height={36} className="h-9 w-9" />
           <span className="text-primary">3ʙɪ</span>
@@ -108,12 +108,12 @@ function AuthPage() {
         </div>
         <span className="text-xs text-muted-foreground">© 3ʙɪ</span>
       </div>
-      <div className="flex flex-col items-center justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
+      <div className="relative flex flex-col items-center justify-center bg-[image:var(--gradient-hero)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
         <a href="/" className="mb-8 flex items-center gap-2 font-display text-2xl font-bold lg:hidden">
           <img src={logoIcon} alt="" width={32} height={32} className="h-8 w-8" />
           <span className="text-primary">3ʙɪ</span>
         </a>
-        <form onSubmit={submit} className="w-full max-w-sm space-y-5">
+        <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-lg border border-primary/20 bg-card/90 p-5 shadow-[var(--shadow-glow)] backdrop-blur-sm sm:p-7">
           <div>
             <h2 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
             <p className="text-sm text-muted-foreground">

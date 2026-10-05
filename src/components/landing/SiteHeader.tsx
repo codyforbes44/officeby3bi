@@ -75,7 +75,7 @@ export function SiteHeader() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Open menu"><Menu className="h-6 w-6" /></Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <SheetContent side="bottom" className="public-electric max-h-[90dvh] overflow-y-auto rounded-t-xl border-primary/20 bg-card pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted" />
               <p className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Products</p>

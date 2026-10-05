@@ -93,7 +93,7 @@ function SuiteMosaic() {
 }
 
 function Home() {
-  return <div className="home-electric min-h-dvh overflow-x-clip bg-background text-foreground">
+  return <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
     <SiteHeader />
     <main>
       <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden border-b border-primary/15">

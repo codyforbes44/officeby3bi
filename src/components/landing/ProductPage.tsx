@@ -39,14 +39,14 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
   const p = PRODUCTS.find((x) => x.id === id)!;
   const others = PRODUCTS.filter((x) => x.id !== id);
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+    <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main>
         <section className="relative overflow-hidden">
           {showcase ? <HeroBackdrop src={showcase.src} /> : <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />}
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:py-24">
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <p className="inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <p.icon className="h-3.5 w-3.5" aria-hidden /> {p.name}{p.soon && " · New"}
               </p>
               <h1 className="mt-4 text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{headline}</h1>
@@ -66,7 +66,7 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
                 <>
                   <ul className="mt-5 flex flex-wrap gap-2">
                     {showcase.labels.map((l) => (
-                      <li key={l} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
+                      <li key={l} className="rounded-md border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
                     ))}
                   </ul>
                   <img src={showcase.src} alt={showcase.alt} width={showcase.width} height={showcase.height} loading="lazy" decoding="async" className="mt-6 h-auto w-full rounded-2xl border border-border" />
@@ -81,7 +81,7 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
             <h2 id="features" className="font-display text-2xl font-semibold sm:text-4xl">What you get</h2>
             <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-4">
               {features.map((f) => (
-                <div key={f.t} className="w-[78%] shrink-0 snap-start rounded-2xl border border-border bg-card p-5 sm:w-auto">
+                <div key={f.t} className="w-[78%] shrink-0 snap-start rounded-lg border border-primary/15 bg-card p-5 sm:w-auto">
                   <f.icon className="h-6 w-6 text-primary" aria-hidden />
                   <h3 className="mt-3 font-semibold">{f.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
@@ -97,7 +97,7 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
               <h2 id="how" className="font-display text-2xl font-semibold sm:text-4xl">{steps.title}</h2>
               <ol className="mt-8 grid gap-3 md:grid-cols-3 md:gap-4">
                 {steps.steps.map((s, i) => (
-                  <li key={s.t} className="flex gap-4 rounded-2xl border border-border bg-card p-5 md:flex-col md:gap-3">
+                  <li key={s.t} className="flex gap-4 rounded-lg border border-primary/15 bg-card p-5 md:flex-col md:gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span>
                     <span className="min-w-0"><span className="block font-semibold">{s.t}</span><span className="mt-1 block text-sm text-muted-foreground">{s.d}</span></span>
                   </li>
@@ -115,7 +115,7 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
             <ul className="mt-6 grid gap-3 sm:grid-cols-3">
               {others.map((o) => (
                 <li key={o.id}>
-                  <Link to={o.to} className="group flex h-full min-h-14 items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary/50">
+                  <Link to={o.to} className="group flex h-full min-h-14 items-center gap-3 rounded-lg border border-primary/15 bg-card p-4 hover:border-primary/50">
                     <o.icon className="h-6 w-6 shrink-0 text-primary" aria-hidden />
                     <span className="min-w-0 flex-1"><span className="block font-semibold">{o.name}</span><span className="block text-sm text-muted-foreground">{o.tag}</span></span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
@@ -176,7 +176,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
     <section aria-labelledby="faq" className="border-t border-border/60">
       <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
         <h2 id="faq" className="font-display text-2xl font-semibold sm:text-4xl">Questions</h2>
-        <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card">
+        <div className="mt-6 divide-y divide-border rounded-lg border border-primary/15 bg-card">
           {items.map((f) => (
             <details key={f.q} className="group px-5">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">

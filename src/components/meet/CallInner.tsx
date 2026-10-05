@@ -4,7 +4,6 @@
  * so the published server never loads it — same rule as Drive's upload libs.
  */
 import "@livekit/components-styles";
-import { ControlBar, LiveKitRoom, RoomAudioRenderer, useRoomContext, useTracks } from "@livekit/components-react";
 import { RoomEvent, Track } from "livekit-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,9 +28,6 @@ function send(room: RoomLike, obj: unknown, kind: string) {
 }
 type RoomLike = { localParticipant?: { publishData: (b: Uint8Array, o: unknown) => void } } | null;
 
-function VideoTile({ track, muted, speaking }: { track?: { trackPublication?: unknown; participant: unknown }; muted?: boolean; speaking?: boolean }) {
-  return <div data-lk-participant-placeholder="true" className={speaking ? "ring-2 ring-primary rounded-lg overflow-hidden" : "rounded-lg overflow-hidden"} />;
-}
 
 function Meeting(props: CallProps & { connected: boolean }) {
   const room = useRoomContext();

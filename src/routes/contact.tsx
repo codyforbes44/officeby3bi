@@ -90,7 +90,7 @@ function ContactPage() {
           <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="form-h" className={H2}><MessagesSquare className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Send a message</h2>
             <p className="mt-2 text-muted-foreground">Tell us what's up — support, an integration you need, or how you're using the suite.</p>
-            <div className="mt-6"><InquiryForm /></div>
+            <div className="mt-6"><InquiryForm source="contact" /></div>
           </div>
         </section>
 

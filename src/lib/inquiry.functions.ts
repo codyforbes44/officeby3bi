@@ -14,6 +14,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
       company: z.string().trim().max(160).optional(),
       message: z.string().trim().min(10).max(4000),
       website: z.string().max(0).optional(), // honeypot
+      source: z.enum(["integrations", "contact"]).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
@@ -28,7 +29,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
     if (error || !mb) throw new Error("Couldn't deliver your request right now. Please email c@3bi.io.");
 
     const text = [
-      `New integration request from the 3ʙɪ integrations page`,
+      data.source === "contact" ? `New message from the 3ʙɪ Contact page` : `New integration request from the 3ʙɪ integrations page`,
       ``,
       `Name: ${data.name}`,
       `Email: ${data.email}`,
@@ -40,7 +41,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
     const { error: insErr } = await supabaseAdmin.from("emails").insert({
       owner_id: mb.owner_id, mailbox_id: mb.id, folder: "inbox",
       from_address: data.email, from_name: data.name, to_addresses: [mb.address],
-      subject: `Integration request: ${data.company || data.name}`,
+      subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,
       text_body: text, snippet: data.message.slice(0, 160), read: false,
     });
     if (insErr) throw new Error("Couldn't deliver your request right now. Please email c@3bi.io.");

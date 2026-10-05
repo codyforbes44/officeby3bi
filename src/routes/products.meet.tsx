@@ -7,7 +7,7 @@ import { DomainStart } from "@/components/landing/DomainStart";
 import { ProductMock } from "@/components/landing/ProductMock";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
-import { Faq, productHead } from "@/components/landing/ProductPage";
+import { Faq, HeroBackdrop, productHead } from "@/components/landing/ProductPage";
 import showcase from "@/assets/meet-showcase.jpg";
 
 export const Route = createFileRoute("/products/meet")({
@@ -60,8 +60,8 @@ function MeetPage() {
     <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main>
-        <section className="relative">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
+        <section className="relative overflow-hidden">
+          <HeroBackdrop src={showcase} />
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:py-24">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">

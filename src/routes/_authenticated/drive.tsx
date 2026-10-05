@@ -122,7 +122,7 @@ function DrivePage() {
       const out: { id: string; name: string; owner_id: string }[] = [];
       let id: string | null = f!;
       for (let i = 0; id && i < 30; i++) {
-        const { data } = await supabase.from("drive_items").select("id,name,parent_id,owner_id").eq("id", id).maybeSingle();
+        const { data }: { data: { id: string; name: string; parent_id: string | null; owner_id: string } | null } = await supabase.from("drive_items").select("id,name,parent_id,owner_id").eq("id", id).maybeSingle();
         if (!data) break; // ancestors not shared with me
         out.unshift(data);
         id = data.parent_id;

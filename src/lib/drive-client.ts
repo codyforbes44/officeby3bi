@@ -50,9 +50,9 @@ export async function uploadFile(file: File | Blob, name: string, parentId: stri
   try {
     await new Promise<void>((resolve, reject) => {
       const up = new Upload(file, {
-        endpoint: `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/upload/resumable`,
+        endpoint: `${import.meta.env['VITE_SUPABASE_URL']}/storage/v1/upload/resumable`,
         retryDelays: [0, 2000, 5000, 10000],
-        headers: { authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, "x-upsert": "false" },
+        headers: { authorization: `Bearer ${token}`, apikey: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'], "x-upsert": "false" },
         uploadDataDuringCreation: true,
         removeFingerprintOnSuccess: true,
         metadata: { bucketName: "drive", objectName: path, contentType: mime, cacheControl: "3600" },

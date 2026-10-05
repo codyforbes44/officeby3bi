@@ -23,6 +23,7 @@ export function SiteFooter() {
           <ul className="mt-2 text-muted-foreground">
             <li><Link to="/integrations" className={link}>Integrations</Link></li>
             <li><Link to="/auth" search={{ mode: "up" }} className={link}>Get started</Link></li>
+            <li><Link to="/business" className={link}>Business</Link></li>
             <li><Link to="/contact" className={link}>Contact</Link></li>
             <li><a href="mailto:c@3bi.io?subject=Abuse%20report" className={link}>Report abuse</a></li>
           </ul>

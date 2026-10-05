@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bot, KeyRound, Mail, Send, Sparkles, FolderInput } from "lucide-react";
+import { Bot, KeyRound, Mail, Send, Sparkles, FolderInput, Globe, Inbox, CalendarDays, Video, HardDrive, MapPin, Smartphone, Bell, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 
-const TITLE = "Integrations — MCP server & Meta Muse | 3ʙɪ Mail";
-const DESC = "Connect Claude, Cursor or ChatGPT to your domain mail with the 3ʙɪ Mail MCP server, and use Meta Muse for AI summaries and replies.";
+const TITLE = "Integrations — Connect the 3ʙɪ Suite to your tools";
+const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Maps links.";
 
 export const Route = createFileRoute("/integrations")({
   head: () => ({
@@ -53,9 +53,20 @@ const TOOLS = [
   { icon: FolderInput, t: "Organize", d: "move_emails, mark_read, report_spam, not_spam — keep the inbox tidy." },
 ];
 
+const CONNECTS = [
+  { icon: Globe, t: "Any domain provider", d: "GoDaddy, Cloudflare, Namecheap, Squarespace and more — add a few DNS records, no transfer." },
+  { icon: Inbox, t: "Keep Outlook or Google mail", d: "Use a subdomain like inbox.yourbusiness.com so your existing mail keeps working alongside 3ʙɪ." },
+  { icon: Mail, t: "Gmail", d: "Sign in with Google to read your Gmail in 3ʙɪ, move messages to Gmail Trash and organize with AI you approve." },
+  { icon: CalendarDays, t: "Google, Apple & Outlook calendars", d: "Booking confirmations include a standard calendar invite (.ics) that adds to any calendar app." },
+  { icon: Video, t: "3ʙɪ Meets in invites", d: "Calendar events and booking types can add a video link automatically; recordings land in Drive, AI notes in Mail." },
+  { icon: HardDrive, t: "Drive in Mail", d: "Attach Drive files to email, save received attachments to Drive, and share files by public or password link." },
+  { icon: MapPin, t: "Maps directions links", d: "In-person bookings show a map, and confirmation emails include a directions link that opens on any device." },
+  { icon: Smartphone, t: "Install on any device", d: "Add 3ʙɪ to your home screen or desktop on iPhone, Android, Mac and Windows — with notifications." },
+];
+
 function Code({ label, children }: { label: string; children: string }) {
   return (
-    <figure className="space-y-2">
+    <figure className="min-w-0 space-y-2">
       <figcaption className="text-sm font-medium">{label}</figcaption>
       <pre className="overflow-x-auto rounded-lg border border-border bg-card p-4 text-xs leading-relaxed"><code>{children}</code></pre>
     </figure>
@@ -64,18 +75,34 @@ function Code({ label, children }: { label: string; children: string }) {
 
 function IntegrationsPage() {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main id="main">
         <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6 md:py-20">
           <p className="mb-3 text-sm font-medium text-primary">Integrations</p>
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Your mail, wherever you work.</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Your business, connected to the tools you use.</h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Let your AI tools read, send and organize mail on your own domain, and choose the AI model behind 3ʙɪ Mail's helpers.
+            Connect your domain, your calendar apps, your AI tools and your existing Gmail — and choose the AI engine behind 3ʙɪ's helpers.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild><a href="#mcp">MCP for developers</a></Button>
+            <Button asChild><a href="#connect">What connects</a></Button>
+            <Button asChild variant="secondary"><a href="#mcp">MCP for developers</a></Button>
             <Button asChild variant="secondary"><a href="#muse">Meta Muse</a></Button>
+          </div>
+        </section>
+
+        <section id="connect" aria-labelledby="connect-h" className="scroll-mt-20 border-t border-border/60">
+          <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+            <h2 id="connect-h" className="font-display text-3xl font-semibold">Works with what you already use</h2>
+            <p className="mt-3 text-muted-foreground">Built-in connections across Mail, Calendar, Drive, Meets and Maps — nothing extra to install.</p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {CONNECTS.map(({ icon: I, t, d }) => (
+                <div key={t} className="flex gap-4 rounded-lg border border-border bg-card p-5">
+                  <I className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                  <div><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -116,7 +143,7 @@ function IntegrationsPage() {
           <div className="mx-auto max-w-4xl space-y-6 px-4 py-14 sm:px-6">
             <h2 id="muse-h" className="flex items-center gap-2 font-display text-3xl font-semibold"><Sparkles className="h-7 w-7 text-primary" aria-hidden /> Meta Muse</h2>
             <p className="text-muted-foreground">
-              Use Meta's Muse model for every AI helper in 3ʙɪ Mail: email summaries, key details and deadlines, suggested replies, and drafts from a short prompt.
+              Use Meta's Muse model for 3ʙɪ's AI helpers: email summaries, key details and deadlines, suggested replies, drafts from a short prompt, and mailbox organization you review before anything changes.
             </p>
             <ul className="space-y-2 text-sm">
               <li>• Switch any time in <strong>Integrations → AI engine</strong>. 3ʙɪ AI stays the default.</li>
@@ -124,6 +151,18 @@ function IntegrationsPage() {
               <li>• If Muse can't answer, you get a clear message. 3ʙɪ Mail never quietly switches engines.</li>
             </ul>
             <Button asChild variant="secondary"><Link to="/settings/integrations">Choose your AI engine</Link></Button>
+          </div>
+        </section>
+
+        <section id="email" aria-labelledby="email-h" className="scroll-mt-20 border-t border-border/60">
+          <div className="mx-auto max-w-4xl space-y-4 px-4 py-14 sm:px-6">
+            <h2 id="email-h" className="flex items-center gap-2 font-display text-3xl font-semibold"><Bell className="h-7 w-7 text-primary" aria-hidden /> Email standards</h2>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>• Mail is signed with SPF and DKIM on your domain so it lands in inboxes, not spam.</li>
+              <li>• One-click unsubscribe for newsletters (the standard Gmail and Yahoo require).</li>
+              <li>• Standard Message-ID threading, so replies stay together in any mail app.</li>
+            </ul>
+            <p className="flex items-start gap-2 text-sm text-muted-foreground"><Webhook className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /> Need something else, like webhooks or access to Calendar and Drive from your AI tools? <a className="text-primary underline-offset-4 hover:underline" href="mailto:c@3bi.io">Tell us what you need</a>.</p>
           </div>
         </section>
       </main>

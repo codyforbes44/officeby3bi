@@ -8,10 +8,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Cloud,
-  Code2,
   Copy,
-  ExternalLink,
-  FileVideo,
   Globe,
   HardDrive,
   Inbox,
@@ -29,6 +26,7 @@ import {
   Trash2,
   Video,
   Webhook,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -72,7 +70,8 @@ function TogetherView() {
 }
 
 function AiView() {
-  return <Frame title="Personal AI access" subtitle="Mail tools with permissions you control"><div className="grid sm:grid-cols-[0.95fr_1.05fr]"><section className="border-b border-border p-4 sm:border-b-0 sm:border-r sm:p-6"><p className="text-[10px] font-semibold uppercase text-muted-foreground">Access key</p><div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-primary/30 bg-primary/5 p-3"><KeyRound className="h-5 w-5 text-primary" /><span className="min-w-0"><span className="block truncate text-xs font-semibold">Mail assistant</span><span className="block truncate font-mono text-[9px] text-muted-foreground">3bi_••••••••8K2P</span></span><Button size="icon" variant="ghost" aria-label="Copy access key"><Copy /></Button></div><p className="mt-5 text-[10px] font-semibold uppercase text-muted-foreground">Allowed actions</p><div className="mt-2 space-y-2">{[[Mail,"Read mail"],[Send,"Send and reply"],[RefreshCw,"Organize folders"]].map(([Icon, label]) => <div key={String(label)} className="flex items-center gap-3 rounded-md border border-border p-3"><Icon className="h-4 w-4 text-primary" /><span className="flex-1 text-xs">{String(label)}</span><Check className="h-4 w-4 text-primary" /></div>)}</div><Button size="sm" variant="outline" className="mt-4 w-full text-destructive"><Trash2 /> Revoke key</Button></section><aside className="bg-sidebar p-4 sm:p-6"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span><span><span className="block text-sm font-semibold">AI assistant</span><span className="block text-[10px] text-primary">Connected</span></span></div><div className="mt-5 space-y-3"><div className="ml-8 rounded-md bg-muted p-3 text-xs">Find unread customer messages from this week.</div><div className="mr-8 rounded-md border border-primary/30 bg-card p-3 text-xs"><p>I found 7 unread customer messages.</p><p className="mt-2 text-[10px] text-muted-foreground">Uses: list_emails · Mail only</p></div></div><p className="mt-5 flex gap-2 text-[10px] leading-4 text-muted-foreground"><LockKeyhole className="h-4 w-4 shrink-0 text-primary" /> Keys only see the account that created them. Revoke access at any time.</p></aside></div></Frame>;
+  const permissions: Array<{ icon: LucideIcon; label: string }> = [{ icon: Mail, label: "Read mail" }, { icon: Send, label: "Send and reply" }, { icon: RefreshCw, label: "Organize folders" }];
+  return <Frame title="Personal AI access" subtitle="Mail tools with permissions you control"><div className="grid sm:grid-cols-[0.95fr_1.05fr]"><section className="border-b border-border p-4 sm:border-b-0 sm:border-r sm:p-6"><p className="text-[10px] font-semibold uppercase text-muted-foreground">Access key</p><div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-primary/30 bg-primary/5 p-3"><KeyRound className="h-5 w-5 text-primary" /><span className="min-w-0"><span className="block truncate text-xs font-semibold">Mail assistant</span><span className="block truncate font-mono text-[9px] text-muted-foreground">3bi_••••••••8K2P</span></span><Button size="icon" variant="ghost" aria-label="Copy access key"><Copy /></Button></div><p className="mt-5 text-[10px] font-semibold uppercase text-muted-foreground">Allowed actions</p><div className="mt-2 space-y-2">{permissions.map(({ icon: Icon, label }) => <div key={label} className="flex items-center gap-3 rounded-md border border-border p-3"><Icon className="h-4 w-4 text-primary" /><span className="flex-1 text-xs">{label}</span><Check className="h-4 w-4 text-primary" /></div>)}</div><Button size="sm" variant="outline" className="mt-4 w-full text-destructive"><Trash2 /> Revoke key</Button></section><aside className="bg-sidebar p-4 sm:p-6"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary text-primary-foreground"><Bot className="h-5 w-5" /></span><span><span className="block text-sm font-semibold">AI assistant</span><span className="block text-[10px] text-primary">Connected</span></span></div><div className="mt-5 space-y-3"><div className="ml-8 rounded-md bg-muted p-3 text-xs">Find unread customer messages from this week.</div><div className="mr-8 rounded-md border border-primary/30 bg-card p-3 text-xs"><p>I found 7 unread customer messages.</p><p className="mt-2 text-[10px] text-muted-foreground">Uses: list_emails · Mail only</p></div></div><p className="mt-5 flex gap-2 text-[10px] leading-4 text-muted-foreground"><LockKeyhole className="h-4 w-4 shrink-0 text-primary" /> Keys only see the account that created them. Revoke access at any time.</p></aside></div></Frame>;
 }
 
 function MuseView() {

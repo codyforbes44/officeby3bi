@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { AtSign, Bell, Download, Globe, Inbox, Paperclip, Shield, Sparkles, Mail, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +10,15 @@ import { DomainStart } from "@/components/landing/DomainStart";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 
+const currentHost = createIsomorphicFn()
+  .server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "")
+  .client(() => window.location.host);
+
 export const Route = createFileRoute("/")({
+  // calendar.* hosts open 3ʙɪ Calendar instead of the Mail homepage.
+  beforeLoad: () => {
+    if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
+  },
   head: () => ({
     meta: [
       { title: "3ʙɪ Mail — email on your own domain" },

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/products/maps")({
       id="maps"
       headline={<>Help customers <span className="text-primary">find you</span>.</>}
       lead="Fast, private maps built on OpenStreetMap — search, directions and your location on every booking page."
-      note="Live now — free, no account needed to search or get directions."
+      note="Live now at maps.3bi.io — free, no account needed to search or get directions."
       features={[
         { icon: Search, t: "Search anywhere", d: "Find addresses, businesses and places worldwide as you type." },
         { icon: Navigation, t: "Turn-by-turn directions", d: "Drive, walk or bike, with time, distance and every step." },

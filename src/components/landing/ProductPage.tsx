@@ -151,7 +151,7 @@ export function CtaBand() {
 }
 
 export function productHead(title: string, description: string, image?: string) {
-  const img = image ? `https://3bi.io/${image}?v=7` : undefined;
+  const img = image ? `https://3bi.io/${image}?v=8` : undefined;
   return {
     meta: [
       { title },

@@ -22,7 +22,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "calendar", name: "3ʙɪ Calendar", short: "Calendar", tag: "Calendar & bookings", icon: CalendarDays, host: "calendar.3bi.io", to: "/products/calendar",
-    points: ["Public booking pages, many meeting types", "Guests pick times in their own time zone", "Invites and reminders from your address"],
+    points: ["Booking pages with many meeting types", "Guests book in their own time zone", "Invites and reminders from your address"],
   },
   {
     id: "drive", name: "3ʙɪ Drive", short: "Drive", tag: "Private file storage", icon: HardDrive, host: "drive.3bi.io", to: "/products/drive",

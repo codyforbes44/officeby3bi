@@ -27,6 +27,7 @@ import { Route as MCodeRouteImport } from './routes/m.$code'
 import { Route as ProductsCalendarRouteImport } from './routes/products.calendar'
 import { Route as ProductsDriveRouteImport } from './routes/products.drive'
 import { Route as ProductsMailRouteImport } from './routes/products.mail'
+import { Route as ProductsMapsRouteImport } from './routes/products.maps'
 import { Route as ProductsMeetRouteImport } from './routes/products.meet'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s.$token'
@@ -135,6 +136,11 @@ const ProductsDriveRoute = ProductsDriveRouteImport.update({
 const ProductsMailRoute = ProductsMailRouteImport.update({
   id: '/products/mail',
   path: '/products/mail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsMapsRoute = ProductsMapsRouteImport.update({
+  id: '/products/maps',
+  path: '/products/maps',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsMeetRoute = ProductsMeetRouteImport.update({
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
+  '/products/maps': typeof ProductsMapsRoute
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
+  '/products/maps': typeof ProductsMapsRoute
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
+  '/products/maps': typeof ProductsMapsRoute
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
+    | '/products/maps'
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
+    | '/products/maps'
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
@@ -462,6 +473,7 @@ export interface FileRouteTypes {
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
+    | '/products/maps'
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
@@ -498,6 +510,7 @@ export interface RootRouteChildren {
   ProductsCalendarRoute: typeof ProductsCalendarRoute
   ProductsDriveRoute: typeof ProductsDriveRoute
   ProductsMailRoute: typeof ProductsMailRoute
+  ProductsMapsRoute: typeof ProductsMapsRoute
   ProductsMeetRoute: typeof ProductsMeetRoute
   RSlugRoute: typeof RSlugRoute
   STokenRoute: typeof STokenRoute
@@ -640,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/products/mail'
       fullPath: '/products/mail'
       preLoaderRoute: typeof ProductsMailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/maps': {
+      id: '/products/maps'
+      path: '/products/maps'
+      fullPath: '/products/maps'
+      preLoaderRoute: typeof ProductsMapsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products/meet': {
@@ -831,6 +851,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsCalendarRoute: ProductsCalendarRoute,
   ProductsDriveRoute: ProductsDriveRoute,
   ProductsMailRoute: ProductsMailRoute,
+  ProductsMapsRoute: ProductsMapsRoute,
   ProductsMeetRoute: ProductsMeetRoute,
   RSlugRoute: RSlugRoute,
   STokenRoute: STokenRoute,

@@ -10,7 +10,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div className="col-span-2 space-y-3 md:col-span-1">
           <Brand />
-          <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive and Meets on the domain you already own.</p>
+          <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive, Meets and Maps on the domain you already own.</p>
         </div>
         <nav aria-label="Products">
           <h2 className="font-display font-semibold">Products</h2>

@@ -1,4 +1,4 @@
-import { CalendarDays, FileText, Folder, HardDrive, Image, Inbox, Mic, MonitorUp, Sparkles, Video } from "lucide-react";
+import { CalendarDays, FileText, Folder, HardDrive, Image, Inbox, MapPin, Mic, Navigation, MonitorUp, Sparkles, Video } from "lucide-react";
 import type { ProductId } from "./products";
 
 /** Lightweight, image-free product previews built from page elements. */
@@ -9,6 +9,7 @@ export function ProductMock({ id }: { id: ProductId }) {
       {id === "calendar" && <CalendarMock />}
       {id === "drive" && <DriveMock />}
       {id === "meet" && <MeetMock />}
+      {id === "maps" && <MapsMock />}
     </div>
   );
 }
@@ -116,6 +117,23 @@ function MeetMock() {
         <span className="rounded-full bg-destructive px-3 py-2 text-[11px] font-semibold text-destructive-foreground">Leave</span>
       </div>
       <div className="mx-3 mb-3 rounded-xl border border-primary/40 p-2.5 text-xs text-muted-foreground"><span className="font-semibold text-primary">Live captions</span> · "Let's lock Saturday's schedule…"</div>
+    </>
+  );
+}
+
+function MapsMock() {
+  return (
+    <>
+      <Bar icon={Navigation} title="Directions" />
+      <div className="relative h-56 bg-sidebar sm:h-64">
+        <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [background-size:28px_28px]" />
+        <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+          <path d="M40 170 C 90 160, 80 110, 140 100 S 220 60, 260 30" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+        <span className="absolute bottom-[12%] left-[11%] h-4 w-4 rounded-full border-[3px] border-background bg-card ring-2 ring-primary" />
+        <MapPin className="absolute right-[10%] top-[6%] h-7 w-7 text-primary" />
+        <div className="absolute bottom-3 right-3 rounded-xl border border-border bg-card px-3 py-2 text-sm"><span className="font-display font-semibold text-primary">18 min</span> <span className="text-muted-foreground">· 6.2 mi</span></div>
+      </div>
     </>
   );
 }

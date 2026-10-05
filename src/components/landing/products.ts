@@ -1,6 +1,6 @@
-import { CalendarDays, HardDrive, Mail, Video, type LucideIcon } from "lucide-react";
+import { CalendarDays, HardDrive, Mail, Map as MapIcon, Video, type LucideIcon } from "lucide-react";
 
-export type ProductId = "mail" | "calendar" | "drive" | "meet";
+export type ProductId = "mail" | "calendar" | "drive" | "meet" | "maps";
 
 export type Product = {
   id: ProductId;
@@ -9,7 +9,7 @@ export type Product = {
   tag: string;
   icon: LucideIcon;
   host: string;
-  to: "/products/mail" | "/products/calendar" | "/products/drive" | "/products/meet";
+  to: "/products/mail" | "/products/calendar" | "/products/drive" | "/products/meet" | "/products/maps";
   points: string[];
   soon?: boolean;
 };
@@ -31,5 +31,9 @@ export const PRODUCTS: Product[] = [
   {
     id: "meet", name: "3ʙɪ Meets", short: "Meets", tag: "Video meetings", icon: Video, host: "meet.3bi.io", to: "/products/meet",
     points: ["HD video, screen share and guest links", "Recordings saved straight to Drive", "AI notes and action items by email"],
+  },
+  {
+    id: "maps", name: "3ʙɪ Maps", short: "Maps", tag: "Maps & directions", icon: MapIcon, host: "maps.3bi.io", to: "/products/maps",
+    points: ["Search any address or place", "Driving, walking and cycling directions", "Directions on every booking page"],
   },
 ];

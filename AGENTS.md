@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- The public /install page uses a browser-aware install control with platform instructions when no native prompt is available; keep manifest-only installability without an app-shell service worker so previews and updates remain uncached.
 - Mail sending, domain management, and inbound fetches go through Resend via the connector gateway (`src/lib/resend.server.ts`); Lovable Emails can't receive mail or manage per-user domains.
 - Inbound mail arrives at `/api/public/inbound` (Svix-signed Resend `email.received` webhook, `RESEND_WEBHOOK_SECRET`) and is routed to the owner of the matching `mailboxes.address`.
 - Mailbox reads/updates happen client-side through RLS-scoped tables; anything needing secrets (send, domains, AI) is a `requireSupabaseAuth` server function in `src/lib/mail.functions.ts`.

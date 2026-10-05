@@ -15,6 +15,7 @@ import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as InstallRouteImport } from './routes/install'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -78,6 +79,11 @@ const BusinessRoute = BusinessRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstallRoute = InstallRouteImport.update({
+  id: '/install',
+  path: '/install',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
@@ -310,6 +317,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
@@ -398,6 +407,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/install'
     | '/integrations'
     | '/maps'
     | '/privacy'
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/install'
     | '/integrations'
     | '/maps'
     | '/privacy'
@@ -483,6 +494,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/install'
     | '/integrations'
     | '/maps'
     | '/privacy'
@@ -527,6 +539,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BusinessRoute: typeof BusinessRoute
   ContactRoute: typeof ContactRoute
+  InstallRoute: typeof InstallRoute
   IntegrationsRoute: typeof IntegrationsRoute
   MapsRoute: typeof MapsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -595,6 +608,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/install': {
+      id: '/install'
+      path: '/install'
+      fullPath: '/install'
+      preLoaderRoute: typeof InstallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -884,6 +904,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BusinessRoute: BusinessRoute,
   ContactRoute: ContactRoute,
+  InstallRoute: InstallRoute,
   IntegrationsRoute: IntegrationsRoute,
   MapsRoute: MapsRoute,
   PrivacyRoute: PrivacyRoute,

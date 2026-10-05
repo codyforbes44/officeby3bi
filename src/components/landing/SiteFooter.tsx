@@ -22,6 +22,7 @@ export function SiteFooter() {
           <h2 className="font-display font-semibold">Company</h2>
           <ul className="mt-2 text-muted-foreground">
             <li><Link to="/integrations" className={link}>Integrations</Link></li>
+            <li><Link to="/install" className={link}>Download 3ʙɪ</Link></li>
             <li><Link to="/auth" search={{ mode: "up" }} className={link}>Get started</Link></li>
             <li><Link to="/business" className={link}>Business</Link></li>
             <li><Link to="/contact" className={link}>Contact</Link></li>

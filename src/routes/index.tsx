@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import heroBg from "@/assets/hero-bg.jpg";
 import { DomainStart } from "@/components/landing/DomainStart";
 import { ProductMock } from "@/components/landing/ProductMock";
 import { CtaBand } from "@/components/landing/ProductPage";
@@ -88,7 +89,16 @@ function Home() {
       <SiteHeader />
       <main>
         <section className="relative">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
+          {/* Layered hero backdrop: image → scrim for text contrast → lime gradient touch. */}
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+              style={{ backgroundImage: `url(${heroBg})` }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/45 to-background/20 max-lg:from-background max-lg:via-background/60" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
+            <div className="absolute inset-0 bg-[image:var(--gradient-hero)] opacity-70" />
+          </div>
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-24">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">

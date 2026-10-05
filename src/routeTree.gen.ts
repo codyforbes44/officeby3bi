@@ -35,6 +35,7 @@ import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_auth
 import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
 import { Route as ApiPublicDrivePurgeRouteImport } from './routes/api/public/drive-purge'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
+import { Route as ApiPublicLivekitWebhookRouteImport } from './routes/api/public/livekit-webhook'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as BookPageIndexRouteImport } from './routes/book.$page.index'
 import { Route as BookPageTypeRouteImport } from './routes/book.$page.$type'
@@ -174,6 +175,11 @@ const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   path: '/api/public/inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLivekitWebhookRoute = ApiPublicLivekitWebhookRouteImport.update({
+  id: '/api/public/livekit-webhook',
+  path: '/api/public/livekit-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMcpRoute = ApiPublicMcpRouteImport.update({
   id: '/api/public/mcp',
   path: '/api/public/mcp',
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
@@ -251,6 +258,7 @@ export interface FileRoutesByTo {
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
@@ -284,6 +292,7 @@ export interface FileRoutesById {
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
+  '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
@@ -317,6 +326,7 @@ export interface FileRouteTypes {
     | '/api/public/booking-reminders'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
+    | '/api/public/livekit-webhook'
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | '/api/public/booking-reminders'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
+    | '/api/public/livekit-webhook'
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '/api/public/booking-reminders'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
+    | '/api/public/livekit-webhook'
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
@@ -404,6 +416,7 @@ export interface RootRouteChildren {
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
+  ApiPublicLivekitWebhookRoute: typeof ApiPublicLivekitWebhookRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   BookPageTypeRoute: typeof BookPageTypeRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
@@ -594,6 +607,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInboundRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/livekit-webhook': {
+      id: '/api/public/livekit-webhook'
+      path: '/api/public/livekit-webhook'
+      fullPath: '/api/public/livekit-webhook'
+      preLoaderRoute: typeof ApiPublicLivekitWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mcp': {
       id: '/api/public/mcp'
       path: '/api/public/mcp'
@@ -672,6 +692,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
+  ApiPublicLivekitWebhookRoute: ApiPublicLivekitWebhookRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   BookPageTypeRoute: BookPageTypeRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,

@@ -7,7 +7,8 @@ import { DomainStart } from "@/components/landing/DomainStart";
 import { ProductMock } from "@/components/landing/ProductMock";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
-import { productHead } from "@/components/landing/ProductPage";
+import { Faq, productHead } from "@/components/landing/ProductPage";
+import showcase from "@/assets/meet-showcase.jpg";
 
 export const Route = createFileRoute("/products/meet")({
   head: () => productHead(
@@ -70,14 +71,27 @@ function MeetPage() {
                 Meetings that <span className="text-primary">take their own notes</span>.
               </h1>
               <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">
-                HD video calls guests join from a link — recorded to Drive, captioned live and summarized by AI when you hang up.
+                HD video calls anyone can join from a link. Live captions, recordings saved to Drive, and an AI summary in your inbox when you hang up.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a href="#signup" className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90">Start free</a>
-                <a href="#pricing" className="inline-flex h-12 items-center justify-center rounded-md border border-border bg-card px-6 font-semibold hover:border-primary/50">See pricing</a>
+                <a href="https://meet.3bi.io" className="inline-flex h-12 items-center justify-center rounded-md border border-border bg-card px-6 font-semibold hover:border-primary/50">Join a meeting</a>
               </div>
+              <p className="mt-3 text-sm text-muted-foreground">Live now at meet.3bi.io — guests join from a link, no account or download.</p>
             </div>
             <div className="mx-auto w-full max-w-md lg:max-w-none"><ProductMock id="meet" /></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="showcase" className="border-t border-border/60">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="showcase" className="font-display text-2xl font-semibold sm:text-4xl">See it in action</h2>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {["HD video", "Guest links", "Screen share", "Live captions", "Recordings to Drive", "AI notes"].map((l) => (
+                <li key={l} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
+              ))}
+            </ul>
+            <img src={showcase} alt="3ʙɪ Meets: a four-person call on a phone, a recorded screen share with live captions on a computer, and an AI summary email with decisions and action items" width={1600} height={1008} loading="lazy" decoding="async" className="mt-6 h-auto w-full rounded-2xl border border-border" />
           </div>
         </section>
 
@@ -85,9 +99,9 @@ function MeetPage() {
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="features" className="font-display text-2xl font-semibold sm:text-4xl">Everything a great call needs</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">No plugins, no time limits on your own meetings, no app to install.</p>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-4">
               {FEATURES.map((f) => (
-                <div key={f.t} className="rounded-2xl border border-border bg-card p-5">
+                <div key={f.t} className="w-[78%] shrink-0 snap-start rounded-2xl border border-border bg-card p-5 sm:w-auto">
                   <f.icon className="h-6 w-6 text-primary" aria-hidden />
                   <h3 className="mt-3 font-semibold">{f.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
@@ -107,8 +121,8 @@ function MeetPage() {
             <ol className="space-y-3">
               {["Book or schedule — the link is added for you", "Guests join from any browser, no sign-up", "Captions run live; record with one tap", "Summary + transcript arrive in 3ʙɪ Mail"].map((s, i) => (
                 <li key={s} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">{i + 1}</span>
-                  <span className="pt-0.5">{s}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span>
+                  <span className="min-w-0 pt-2">{s}</span>
                 </li>
               ))}
             </ol>
@@ -120,11 +134,11 @@ function MeetPage() {
             <h2 id="compare" className="font-display text-2xl font-semibold sm:text-4xl">Why switch from a standalone video app</h2>
             <div className="mt-8 overflow-hidden rounded-2xl border border-border">
               <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 bg-card px-4 py-3 text-sm font-semibold">
-                <span>Feature</span><span className="w-14 text-center text-primary">3ʙɪ</span><span className="w-14 text-center text-muted-foreground">Others</span>
+                <span>Feature</span><span className="w-14 text-center text-primary">3ʙɪ</span><span className="w-14 text-center text-xs leading-tight text-muted-foreground">Typical apps</span>
               </div>
               {COMPARE.map(([t, a, b]) => (
                 <div key={t} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-4 border-t border-border px-4 py-3 text-sm">
-                  <span>{t}</span>
+                  <span className="min-w-0">{t}</span>
                   <span className="flex w-14 justify-center">{a ? <Check className="h-5 w-5 text-primary" aria-label="Yes" /> : <X className="h-5 w-5 text-muted-foreground" aria-label="No" />}</span>
                   <span className="flex w-14 justify-center">{b ? <Check className="h-5 w-5 text-primary" aria-label="Yes" /> : <X className="h-5 w-5 text-muted-foreground" aria-label="Usually not" />}</span>
                 </div>
@@ -152,6 +166,14 @@ function MeetPage() {
             </div>
           </div>
         </section>
+
+        <Faq items={[
+          { q: "Do guests need to download anything?", a: "No. Guests open the link in any browser on a phone, tablet or computer and join — no account or app." },
+          { q: "Is there a time limit?", a: "No time limits on meetings you host." },
+          { q: "Where do recordings go?", a: "Into a Meet Recordings folder in your 3ʙɪ Drive, ready to preview or share by link." },
+          { q: "Who gets the AI summary?", a: "The host. It arrives in 3ʙɪ Mail from your own address with decisions, action items and the full transcript." },
+          { q: "Does it work on phones?", a: "Yes. Meets is built for phones first — join, share your screen, chat and react from your browser." },
+        ]} />
 
         <section id="signup" aria-labelledby="signup-h" className="scroll-mt-20 border-t border-border/60">
           <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 md:py-20">

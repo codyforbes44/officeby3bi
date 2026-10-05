@@ -24,11 +24,13 @@ import {
   ShieldCheck,
   BellOff,
   Tags,
+  HardDrive,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { uploadFile } from "@/lib/drive-client";
 import {
   aiAssist,
   applyMailOrganization,
@@ -688,6 +690,18 @@ function EmailDetail({
     if (error || !data) return void toast.error("Couldn't open that attachment.");
     window.open(data.signedUrl, "_blank", "noopener");
   }
+  async function saveToDrive(a: AttachmentRow) {
+    const t = toast.loading(`Saving ${a.filename} to Drive…`);
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      const { data: blob, error } = await supabase.storage.from("attachments").download(a.storage_path);
+      if (error || !blob || !u.user) throw new Error(error?.message ?? "Couldn't read attachment");
+      await uploadFile(new File([blob], a.filename, { type: a.content_type ?? "" }), a.filename, null, u.user.id);
+      toast.success(`Saved ${a.filename} to My Drive`, { id: t });
+    } catch (e) {
+      toast.error(`Couldn't save to Drive: ${e instanceof Error ? e.message : "error"}`, { id: t });
+    }
+  }
   const plain = email.text_body || (email.html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const quoted = `\n\nOn ${new Date(email.created_at).toLocaleString()}, ${email.from_address} wrote:\n${plain
     .split("\n")
@@ -895,7 +909,7 @@ function EmailDetail({
         {attachments.length > 0 && (
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="Attachments">
             {attachments.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} className="flex">
                 <button
                   type="button"
                   onClick={() => download(a)}
@@ -905,6 +919,10 @@ function EmailDetail({
                   <span className="truncate">{a.filename}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{fmtSize(a.size)}</span>
                   <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+                <button type="button" onClick={() => void saveToDrive(a)} aria-label={`Save ${a.filename} to Drive`} title="Save to Drive"
+                  className="ml-1 inline-flex min-h-11 items-center rounded-md border border-border bg-muted px-3 hover:border-primary">
+                  <HardDrive className="h-4 w-4 text-primary" />
                 </button>
               </li>
             ))}

@@ -2,7 +2,7 @@ import { DrivePicker, type PickedFile } from "@/components/drive/DrivePicker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Loader2, Paperclip, Sparkles, X } from "lucide-react";
+import { HardDrive, Loader2, Paperclip, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";

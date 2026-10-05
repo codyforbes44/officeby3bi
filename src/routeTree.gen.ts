@@ -22,6 +22,7 @@ import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as BookingTokenRouteImport } from './routes/booking.$token'
+import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
@@ -97,6 +98,11 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
 const BookingTokenRoute = BookingTokenRouteImport.update({
   id: '/booking/$token',
   path: '/booking/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCalendarIndexRoute =
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/s/$token': typeof STokenRoute
   '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/booking/$token'
+    | '/s/$token'
     | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
@@ -336,6 +348,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
+  STokenRoute: typeof STokenRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
@@ -436,6 +449,13 @@ declare module '@tanstack/react-router' {
       path: '/booking/$token'
       fullPath: '/booking/$token'
       preLoaderRoute: typeof BookingTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendar/': {
@@ -564,6 +584,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
+  STokenRoute: STokenRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,

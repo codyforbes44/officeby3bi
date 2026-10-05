@@ -4,6 +4,7 @@ import {
   PictureInPicture2, ShieldCheck, Sparkles, Users, Video, Wifi, X,
 } from "lucide-react";
 import { DomainStart } from "@/components/landing/DomainStart";
+import { MeetShowcase } from "@/components/landing/MeetShowcase";
 import { ProductMock } from "@/components/landing/ProductMock";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -86,12 +87,7 @@ function MeetPage() {
         <section aria-labelledby="showcase" className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="showcase" className="font-display text-2xl font-semibold sm:text-4xl">See it in action</h2>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {["HD video", "Guest links", "Screen share", "Live captions", "Recordings to Drive", "AI notes"].map((l) => (
-                <li key={l} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
-              ))}
-            </ul>
-            <img src={showcase} alt="3ʙɪ Meets: a four-person call on a phone, a recorded screen share with live captions on a computer, and an AI summary email with decisions and action items" width={1600} height={1008} loading="lazy" decoding="async" className="mt-6 h-auto w-full rounded-2xl border border-border" />
+            <div className="mt-6"><MeetShowcase /></div>
           </div>
         </section>
 

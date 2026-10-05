@@ -22,10 +22,12 @@ import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as BookingTokenRouteImport } from './routes/booking.$token'
+import { Route as MCodeRouteImport } from './routes/m.$code'
 import { Route as ProductsCalendarRouteImport } from './routes/products.calendar'
 import { Route as ProductsDriveRouteImport } from './routes/products.drive'
 import { Route as ProductsMailRouteImport } from './routes/products.mail'
 import { Route as ProductsMeetRouteImport } from './routes/products.meet'
+import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
@@ -105,6 +107,11 @@ const BookingTokenRoute = BookingTokenRouteImport.update({
   path: '/booking/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MCodeRoute = MCodeRouteImport.update({
+  id: '/m/$code',
+  path: '/m/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsCalendarRoute = ProductsCalendarRouteImport.update({
   id: '/products/calendar',
   path: '/products/calendar',
@@ -123,6 +130,11 @@ const ProductsMailRoute = ProductsMailRouteImport.update({
 const ProductsMeetRoute = ProductsMeetRouteImport.update({
   id: '/products/meet',
   path: '/products/meet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RSlugRoute = RSlugRouteImport.update({
+  id: '/r/$slug',
+  path: '/r/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const STokenRoute = STokenRouteImport.update({
@@ -214,10 +226,12 @@ export interface FileRoutesByFullPath {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/m/$code': typeof MCodeRoute
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
   '/products/meet': typeof ProductsMeetRoute
+  '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
@@ -246,10 +260,12 @@ export interface FileRoutesByTo {
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/m/$code': typeof MCodeRoute
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
   '/products/meet': typeof ProductsMeetRoute
+  '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
@@ -280,10 +296,12 @@ export interface FileRoutesById {
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/m/$code': typeof MCodeRoute
   '/products/calendar': typeof ProductsCalendarRoute
   '/products/drive': typeof ProductsDriveRoute
   '/products/mail': typeof ProductsMailRoute
   '/products/meet': typeof ProductsMeetRoute
+  '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
   '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
@@ -314,10 +332,12 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/m/$code'
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
     | '/products/meet'
+    | '/r/$slug'
     | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
@@ -346,10 +366,12 @@ export interface FileRouteTypes {
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/m/$code'
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
     | '/products/meet'
+    | '/r/$slug'
     | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
@@ -379,10 +401,12 @@ export interface FileRouteTypes {
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/booking/$token'
+    | '/m/$code'
     | '/products/calendar'
     | '/products/drive'
     | '/products/mail'
     | '/products/meet'
+    | '/r/$slug'
     | '/s/$token'
     | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
@@ -408,10 +432,12 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
+  MCodeRoute: typeof MCodeRoute
   ProductsCalendarRoute: typeof ProductsCalendarRoute
   ProductsDriveRoute: typeof ProductsDriveRoute
   ProductsMailRoute: typeof ProductsMailRoute
   ProductsMeetRoute: typeof ProductsMeetRoute
+  RSlugRoute: typeof RSlugRoute
   STokenRoute: typeof STokenRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
@@ -516,6 +542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/m/$code': {
+      id: '/m/$code'
+      path: '/m/$code'
+      fullPath: '/m/$code'
+      preLoaderRoute: typeof MCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/calendar': {
       id: '/products/calendar'
       path: '/products/calendar'
@@ -542,6 +575,13 @@ declare module '@tanstack/react-router' {
       path: '/products/meet'
       fullPath: '/products/meet'
       preLoaderRoute: typeof ProductsMeetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$slug': {
+      id: '/r/$slug'
+      path: '/r/$slug'
+      fullPath: '/r/$slug'
+      preLoaderRoute: typeof RSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$token': {
@@ -684,10 +724,12 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
+  MCodeRoute: MCodeRoute,
   ProductsCalendarRoute: ProductsCalendarRoute,
   ProductsDriveRoute: ProductsDriveRoute,
   ProductsMailRoute: ProductsMailRoute,
   ProductsMeetRoute: ProductsMeetRoute,
+  RSlugRoute: RSlugRoute,
   STokenRoute: STokenRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,

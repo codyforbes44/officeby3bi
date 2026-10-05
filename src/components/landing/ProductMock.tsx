@@ -29,15 +29,16 @@ function MailMock() {
     <>
       <Bar icon={Inbox} title="Inbox" badge="2" />
       {[
-        { f: "Sarah Chen", s: "Quote for weekly office cleaning", u: true },
+        { f: "Sarah Chen", s: "Quote for weekly office cleaning", u: true, a: "sales@" },
         { f: "3ʙɪ Calendar", s: "New booking: Deep clean · Sat 10:00", u: true },
-        { f: "Marcus Lee", s: "Re: Saturday booking" },
+        { f: "Marcus Lee", s: "Re: Saturday booking", a: "hello@" },
         { f: "Priya N.", s: "Invoice #1042 attached" },
       ].map((r) => (
         <div key={r.s} className="border-b border-border px-4 py-2.5 text-sm last:border-0">
-          <div className="flex items-center gap-2">
-            {r.u && <span className="h-2 w-2 rounded-full bg-primary" />}
-            <span className={r.u ? "font-semibold" : "text-muted-foreground"}>{r.f}</span>
+          <div className="flex min-w-0 items-center gap-2">
+            {r.u && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
+            <span className={`truncate ${r.u ? "font-semibold" : "text-muted-foreground"}`}>{r.f}</span>
+            {r.a && <span className="ml-auto shrink-0 rounded-full bg-primary/15 px-2 text-[10px] font-medium text-primary">via {r.a}</span>}
           </div>
           <div className="truncate">{r.s}</div>
         </div>

@@ -18,7 +18,7 @@ export type Product = {
 export const PRODUCTS: Product[] = [
   {
     id: "mail", name: "3ʙɪ Mail", short: "Mail", tag: "Email on your domain", icon: Mail, host: "inbox.3bi.io", to: "/products/mail",
-    points: ["hello@, sales@ and aliases on every domain", "AI summaries and suggested replies", "Spam control and one-click unsubscribe"],
+    points: ["hello@, sales@ and aliases — one inbox", "AI summaries and replies when you ask", "Spam control and one-click unsubscribe"],
   },
   {
     id: "calendar", name: "3ʙɪ Calendar", short: "Calendar", tag: "Calendar & bookings", icon: CalendarDays, host: "calendar.3bi.io", to: "/products/calendar",

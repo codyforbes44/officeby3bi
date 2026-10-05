@@ -29,7 +29,7 @@ export const PRODUCTS: Product[] = [
     points: ["Previews for photos, video, PDFs and Office", "Share with teammates or by password link", "Resumable uploads up to 5 GB per file"],
   },
   {
-    id: "meet", name: "3ʙɪ Meets", short: "Meets", tag: "Video meetings", icon: Video, host: "meet.3bi.io", to: "/products/meet", soon: true,
+    id: "meet", name: "3ʙɪ Meets", short: "Meets", tag: "Video meetings", icon: Video, host: "meet.3bi.io", to: "/products/meet",
     points: ["HD video, screen share and guest links", "Recordings saved straight to Drive", "AI notes and action items by email"],
   },
 ];

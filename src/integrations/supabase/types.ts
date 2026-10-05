@@ -77,6 +77,337 @@ export type Database = {
         }
         Relationships: []
       }
+      availability_rules: {
+        Row: {
+          created_at: string
+          end_time: string | null
+          id: string
+          on_date: string | null
+          owner_id: string
+          page_id: string
+          start_time: string | null
+          weekday: number | null
+        }
+        Insert: {
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          on_date?: string | null
+          owner_id: string
+          page_id: string
+          start_time?: string | null
+          weekday?: number | null
+        }
+        Update: {
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          on_date?: string | null
+          owner_id?: string
+          page_id?: string
+          start_time?: string | null
+          weekday?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_rules_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "booking_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_event_types: {
+        Row: {
+          active: boolean
+          buffer_min: number
+          created_at: string
+          daily_limit: number | null
+          description: string
+          duration_min: number
+          id: string
+          location_detail: string
+          location_kind: string
+          max_days_ahead: number
+          min_notice_min: number
+          name: string
+          owner_id: string
+          page_id: string
+          questions: Json
+          slug: string
+        }
+        Insert: {
+          active?: boolean
+          buffer_min?: number
+          created_at?: string
+          daily_limit?: number | null
+          description?: string
+          duration_min?: number
+          id?: string
+          location_detail?: string
+          location_kind?: string
+          max_days_ahead?: number
+          min_notice_min?: number
+          name: string
+          owner_id: string
+          page_id: string
+          questions?: Json
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          buffer_min?: number
+          created_at?: string
+          daily_limit?: number | null
+          description?: string
+          duration_min?: number
+          id?: string
+          location_detail?: string
+          location_kind?: string
+          max_days_ahead?: number
+          min_notice_min?: number
+          name?: string
+          owner_id?: string
+          page_id?: string
+          questions?: Json
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_event_types_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "booking_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_pages: {
+        Row: {
+          active: boolean
+          calendar_id: string | null
+          color: string
+          created_at: string
+          description: string
+          id: string
+          mailbox_id: string | null
+          name: string
+          owner_id: string
+          slug: string
+          time_zone: string
+        }
+        Insert: {
+          active?: boolean
+          calendar_id?: string | null
+          color?: string
+          created_at?: string
+          description?: string
+          id?: string
+          mailbox_id?: string | null
+          name: string
+          owner_id: string
+          slug: string
+          time_zone?: string
+        }
+        Update: {
+          active?: boolean
+          calendar_id?: string | null
+          color?: string
+          created_at?: string
+          description?: string
+          id?: string
+          mailbox_id?: string | null
+          name?: string
+          owner_id?: string
+          slug?: string
+          time_zone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_pages_calendar_id_fkey"
+            columns: ["calendar_id"]
+            isOneToOne: false
+            referencedRelation: "calendars"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_pages_mailbox_id_fkey"
+            columns: ["mailbox_id"]
+            isOneToOne: false
+            referencedRelation: "mailboxes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookings: {
+        Row: {
+          answers: Json
+          created_at: string
+          end_at: string
+          event_type_id: string | null
+          guest_email: string
+          guest_name: string
+          guest_phone: string | null
+          id: string
+          manage_token_hash: string
+          notes: string | null
+          owner_id: string
+          page_id: string
+          reminder_sent_at: string | null
+          start_at: string
+          status: string
+          time_zone: string
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          end_at: string
+          event_type_id?: string | null
+          guest_email: string
+          guest_name: string
+          guest_phone?: string | null
+          id?: string
+          manage_token_hash: string
+          notes?: string | null
+          owner_id: string
+          page_id: string
+          reminder_sent_at?: string | null
+          start_at: string
+          status?: string
+          time_zone?: string
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          end_at?: string
+          event_type_id?: string | null
+          guest_email?: string
+          guest_name?: string
+          guest_phone?: string | null
+          id?: string
+          manage_token_hash?: string
+          notes?: string | null
+          owner_id?: string
+          page_id?: string
+          reminder_sent_at?: string | null
+          start_at?: string
+          status?: string
+          time_zone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_event_type_id_fkey"
+            columns: ["event_type_id"]
+            isOneToOne: false
+            referencedRelation: "booking_event_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "booking_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          booking_id: string | null
+          calendar_id: string
+          color: string | null
+          created_at: string
+          description: string
+          end_at: string
+          guests: string[]
+          id: string
+          location: string
+          owner_id: string
+          rrule: string | null
+          start_at: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          all_day?: boolean
+          booking_id?: string | null
+          calendar_id: string
+          color?: string | null
+          created_at?: string
+          description?: string
+          end_at: string
+          guests?: string[]
+          id?: string
+          location?: string
+          owner_id: string
+          rrule?: string | null
+          start_at: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          all_day?: boolean
+          booking_id?: string | null
+          calendar_id?: string
+          color?: string | null
+          created_at?: string
+          description?: string
+          end_at?: string
+          guests?: string[]
+          id?: string
+          location?: string
+          owner_id?: string
+          rrule?: string | null
+          start_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calendar_events_calendar_id_fkey"
+            columns: ["calendar_id"]
+            isOneToOne: false
+            referencedRelation: "calendars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendars: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          visible: boolean
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          visible?: boolean
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
       domains: {
         Row: {
           created_at: string
@@ -280,6 +611,24 @@ export type Database = {
           },
         ]
       }
+      internal_job_tokens: {
+        Row: {
+          created_at: string
+          name: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          token?: string
+        }
+        Relationships: []
+      }
       mail_categories: {
         Row: {
           created_at: string
@@ -455,6 +804,26 @@ export type Database = {
       apply_mail_organization: {
         Args: { _categories: Json; _moves: Json }
         Returns: Json
+      }
+      create_booking: {
+        Args: {
+          _answers: Json
+          _buffer_min: number
+          _end: string
+          _event_type_id: string
+          _guest_email: string
+          _guest_name: string
+          _guest_phone: string
+          _location: string
+          _notes: string
+          _page_id: string
+          _reschedule_of: string
+          _start: string
+          _time_zone: string
+          _title: string
+          _token_hash: string
+        }
+        Returns: string
       }
       has_role: {
         Args: {

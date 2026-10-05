@@ -1,7 +1,7 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, AtSign, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2 } from "lucide-react";
+import { Archive, AtSign, CalendarDays, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -206,6 +206,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
+        <Link to="/calendar" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+          <CalendarDays className="h-4 w-4" aria-hidden /> Calendar
+        </Link>
         {isGoogleUser && (
           <Link to="/gmail" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
             <Mail className="h-4 w-4" aria-hidden /> Gmail

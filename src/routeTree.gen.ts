@@ -43,6 +43,9 @@ import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as BookPageIndexRouteImport } from './routes/book.$page.index'
 import { Route as BookPageTypeRouteImport } from './routes/book.$page.$type'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth.gmail.return'
+import { Route as ProductsMeetAcceptableUseRouteImport } from './routes/products.meet_.acceptable-use'
+import { Route as ProductsMeetPrivacyRouteImport } from './routes/products.meet_.privacy'
+import { Route as ProductsMeetTermsRouteImport } from './routes/products.meet_.terms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -218,6 +221,22 @@ const OauthGmailReturnRoute = OauthGmailReturnRouteImport.update({
   path: '/oauth/gmail/return',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsMeetAcceptableUseRoute =
+  ProductsMeetAcceptableUseRouteImport.update({
+    id: '/products/meet_/acceptable-use',
+    path: '/products/meet/acceptable-use',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProductsMeetPrivacyRoute = ProductsMeetPrivacyRouteImport.update({
+  id: '/products/meet_/privacy',
+  path: '/products/meet/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsMeetTermsRoute = ProductsMeetTermsRouteImport.update({
+  id: '/products/meet_/terms',
+  path: '/products/meet/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -250,6 +269,9 @@ export interface FileRoutesByFullPath {
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
+  '/products/meet/acceptable-use': typeof ProductsMeetAcceptableUseRoute
+  '/products/meet/privacy': typeof ProductsMeetPrivacyRoute
+  '/products/meet/terms': typeof ProductsMeetTermsRoute
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/meet/': typeof AuthenticatedMeetIndexRoute
   '/book/$page/': typeof BookPageIndexRoute
@@ -285,6 +307,9 @@ export interface FileRoutesByTo {
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
+  '/products/meet/acceptable-use': typeof ProductsMeetAcceptableUseRoute
+  '/products/meet/privacy': typeof ProductsMeetPrivacyRoute
+  '/products/meet/terms': typeof ProductsMeetTermsRoute
   '/calendar': typeof AuthenticatedCalendarIndexRoute
   '/meet': typeof AuthenticatedMeetIndexRoute
   '/book/$page': typeof BookPageIndexRoute
@@ -322,6 +347,9 @@ export interface FileRoutesById {
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
+  '/products/meet_/acceptable-use': typeof ProductsMeetAcceptableUseRoute
+  '/products/meet_/privacy': typeof ProductsMeetPrivacyRoute
+  '/products/meet_/terms': typeof ProductsMeetTermsRoute
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/_authenticated/meet/': typeof AuthenticatedMeetIndexRoute
   '/book/$page/': typeof BookPageIndexRoute
@@ -359,6 +387,9 @@ export interface FileRouteTypes {
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
+    | '/products/meet/acceptable-use'
+    | '/products/meet/privacy'
+    | '/products/meet/terms'
     | '/calendar/'
     | '/meet/'
     | '/book/$page/'
@@ -394,6 +425,9 @@ export interface FileRouteTypes {
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
+    | '/products/meet/acceptable-use'
+    | '/products/meet/privacy'
+    | '/products/meet/terms'
     | '/calendar'
     | '/meet'
     | '/book/$page'
@@ -430,6 +464,9 @@ export interface FileRouteTypes {
     | '/api/public/mcp'
     | '/book/$page/$type'
     | '/oauth/gmail/return'
+    | '/products/meet_/acceptable-use'
+    | '/products/meet_/privacy'
+    | '/products/meet_/terms'
     | '/_authenticated/calendar/'
     | '/_authenticated/meet/'
     | '/book/$page/'
@@ -458,6 +495,9 @@ export interface RootRouteChildren {
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   BookPageTypeRoute: typeof BookPageTypeRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
+  ProductsMeetAcceptableUseRoute: typeof ProductsMeetAcceptableUseRoute
+  ProductsMeetPrivacyRoute: typeof ProductsMeetPrivacyRoute
+  ProductsMeetTermsRoute: typeof ProductsMeetTermsRoute
   BookPageIndexRoute: typeof BookPageIndexRoute
 }
 
@@ -701,6 +741,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthGmailReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/meet_/acceptable-use': {
+      id: '/products/meet_/acceptable-use'
+      path: '/products/meet/acceptable-use'
+      fullPath: '/products/meet/acceptable-use'
+      preLoaderRoute: typeof ProductsMeetAcceptableUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/meet_/privacy': {
+      id: '/products/meet_/privacy'
+      path: '/products/meet/privacy'
+      fullPath: '/products/meet/privacy'
+      preLoaderRoute: typeof ProductsMeetPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/meet_/terms': {
+      id: '/products/meet_/terms'
+      path: '/products/meet/terms'
+      fullPath: '/products/meet/terms'
+      preLoaderRoute: typeof ProductsMeetTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -759,6 +820,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   BookPageTypeRoute: BookPageTypeRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,
+  ProductsMeetAcceptableUseRoute: ProductsMeetAcceptableUseRoute,
+  ProductsMeetPrivacyRoute: ProductsMeetPrivacyRoute,
+  ProductsMeetTermsRoute: ProductsMeetTermsRoute,
   BookPageIndexRoute: BookPageIndexRoute,
 }
 export const routeTree = rootRouteImport

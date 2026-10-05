@@ -5,7 +5,7 @@ export const Route = createFileRoute("/products/meet_/terms")({
   head: () => legalHead("/products/meet/terms", "Meets Terms of Service", "The terms for hosting and joining video meetings on 3ʙɪ Meets."),
   component: () => (
     <LegalPage title="3ʙɪ Meets Terms of Service" updated="October 5, 2026">
-      <p>These terms cover 3ʙɪ Meets and add to the main <Link to="/terms">3ʙɪ Terms of Service</Link>. By hosting or joining a meeting you agree to them and to the <Link to="/products/meet_/acceptable-use">Meets Acceptable Use Policy</Link>.</p>
+      <p>These terms cover 3ʙɪ Meets and add to the main <Link to="/terms">3ʙɪ Terms of Service</Link>. By hosting or joining a meeting you agree to them and to the <Link to="/products/meet/acceptable-use">Meets Acceptable Use Policy</Link>.</p>
       <h2>Hosts</h2>
       <ul>
         <li>You need a 3ʙɪ account to host. You are responsible for your meetings and everyone you admit.</li>

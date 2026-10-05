@@ -1,5 +1,4 @@
-import { Upload } from "tus-js-client";
-import { zipSync } from "fflate";
+// tus-js-client and fflate are loaded on demand in the browser: tus's Node build pulls in fs and crashes the server.
 import { supabase } from "@/integrations/supabase/client";
 
 export type DriveItem = {
@@ -48,6 +47,7 @@ export async function uploadFile(file: File | Blob, name: string, parentId: stri
   const { error } = await supabase.from("drive_items").insert({ id, owner_id: ownerId, parent_id: parentId, kind: "file", name: name.slice(0, 255), mime, size: file.size, storage_path: path });
   if (error) throw new Error(error.message);
   try {
+    const { Upload } = await import("tus-js-client");
     await new Promise<void>((resolve, reject) => {
       const up = new Upload(file, {
         endpoint: `${import.meta.env['VITE_SUPABASE_URL']}/storage/v1/upload/resumable`,
@@ -131,5 +131,6 @@ export async function downloadItems(items: DriveItem[]) {
     }
   }
   const name = items.length === 1 ? `${items[0]!.name}.zip` : "3bi-drive.zip";
+  const { zipSync } = await import("fflate");
   saveBlob(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" }), name);
 }

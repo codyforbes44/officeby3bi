@@ -21,6 +21,18 @@ export type ProductPageProps = {
   faq?: { q: string; a: string }[];
 };
 
+/** Showcase picture as a dimmed, gently breathing hero background. */
+export function HeroBackdrop({ src }: { src: string }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="hero-pulse-image absolute inset-0 bg-cover bg-[position:70%_center] bg-no-repeat opacity-60 md:bg-right md:opacity-80" style={{ backgroundImage: `url(${src})` }} />
+      <div className="absolute inset-0 bg-background/70 md:bg-transparent md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/30" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
+      <div className="hero-pulse-glow absolute inset-0 bg-[image:var(--gradient-hero)]" />
+    </div>
+  );
+}
+
 export function ProductPage({ id, headline, lead, features, note, showcase, heroAction, steps, faq }: ProductPageProps) {
   const p = PRODUCTS.find((x) => x.id === id)!;
   const others = PRODUCTS.filter((x) => x.id !== id);
@@ -28,8 +40,8 @@ export function ProductPage({ id, headline, lead, features, note, showcase, hero
     <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main>
-        <section className="relative">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
+        <section className="relative overflow-hidden">
+          {showcase ? <HeroBackdrop src={showcase.src} /> : <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />}
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:py-24">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">

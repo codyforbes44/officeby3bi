@@ -66,7 +66,7 @@ const CONNECTS = [
 
 function Code({ label, children }: { label: string; children: string }) {
   return (
-    <figure className="space-y-2">
+    <figure className="min-w-0 space-y-2">
       <figcaption className="text-sm font-medium">{label}</figcaption>
       <pre className="overflow-x-auto rounded-lg border border-border bg-card p-4 text-xs leading-relaxed"><code>{children}</code></pre>
     </figure>
@@ -75,7 +75,7 @@ function Code({ label, children }: { label: string; children: string }) {
 
 function IntegrationsPage() {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main id="main">
         <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6 md:py-20">

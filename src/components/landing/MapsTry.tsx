@@ -10,7 +10,7 @@ export function MapsTry() {
   const [q, setQ] = useState("");
   return (
     <form role="search" onSubmit={(e) => { e.preventDefault(); const v = q.trim(); navigate({ to: "/maps", search: v ? { q: v } : {} }); }} className="max-w-xl">
-      <label htmlFor="maps-try" className="text-sm font-medium">Try it now — no account needed</label>
+      <label htmlFor="maps-try" className="text-sm font-medium">Try it now</label>
       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

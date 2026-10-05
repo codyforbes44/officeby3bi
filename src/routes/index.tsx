@@ -142,6 +142,17 @@ function Home() {
           </div>
         </section>
 
+        <section aria-labelledby="meets-spot" className="border-t border-border/60">
+          <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-medium text-primary">New · 3ʙɪ Meets</p>
+              <h2 id="meets-spot" className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Video meetings that take their own notes.</h2>
+              <p className="mt-2 text-muted-foreground">Guest links, waiting rooms, recordings to Drive and AI summaries — included free with every account.</p>
+            </div>
+            <Link to="/products/meet" className="inline-flex h-12 shrink-0 items-center justify-center rounded-md bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90">Explore Meets</Link>
+          </div>
+        </section>
+
         <section aria-labelledby="together" className="border-t border-border/60 bg-sidebar">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="together" className="font-display text-3xl font-semibold sm:text-4xl">Better together</h2>

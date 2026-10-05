@@ -214,6 +214,7 @@ function TypeDialog({ page, t, onClose, onSaved }: { page: Page; t: Partial<ETyp
           <div><Label>Book up to (days ahead)</Label><Input type="number" min={1} max={365} value={f.max_days_ahead ?? 60} onChange={num("max_days_ahead")} /></div>
           <div><Label>Max per day</Label><Input type="number" min={1} value={f.daily_limit ?? ""} onChange={num("daily_limit")} placeholder="No limit" /></div>
           <div className="flex items-end justify-between pb-2"><Label htmlFor="t-active">Open for booking</Label><Switch id="t-active" checked={f.active ?? true} onCheckedChange={(v) => setF({ ...f, active: v })} /></div>
+          <div className="col-span-2 flex items-end justify-between pb-2"><Label htmlFor="t-meet">Add a 3ʙɪ Meets video link to invites</Label><Switch id="t-meet" checked={f.add_meet_link ?? false} onCheckedChange={(v) => setF({ ...f, add_meet_link: v })} /></div>
           <div className="col-span-2"><Label>Questions for the guest (one per line, end with * if required)</Label><Textarea rows={3} value={qText} onChange={(e) => setQText(e.target.value)} placeholder={"Home address *\nNumber of bedrooms"} /></div>
         </form>
         <DialogFooter className="gap-2 sm:justify-between">

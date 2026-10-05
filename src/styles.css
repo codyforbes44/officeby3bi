@@ -160,4 +160,6 @@
   box-shadow: 0 0 0 2px var(--primary), 0 4px 12px rgb(0 0 0 / 0.4);
 }
 .map-pin-b { background: var(--background); }
+.map-pin-me { width: 16px; height: 16px; background: oklch(0.7 0.15 240); box-shadow: 0 0 0 6px oklch(0.7 0.15 240 / 0.25); }
+@media (max-width: 767px) { .mapboxgl-ctrl-top-right { margin-top: env(safe-area-inset-top); } }
 .mapboxgl-ctrl-attrib { font-size: 11px; }

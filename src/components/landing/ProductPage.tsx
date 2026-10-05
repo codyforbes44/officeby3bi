@@ -14,9 +14,13 @@ export type ProductPageProps = {
   features: { icon: LucideIcon; t: string; d: string }[];
   note?: string;
   showcase?: { src: string; alt: string; width: number; height: number; labels: string[] };
+  /** Replaces the domain field in the hero (e.g. a "try it" box). */
+  heroAction?: React.ReactNode;
+  /** Optional numbered "how it works" strip. */
+  steps?: { title: string; steps: { t: string; d: string }[] };
 };
 
-export function ProductPage({ id, headline, lead, features, note, showcase }: ProductPageProps) {
+export function ProductPage({ id, headline, lead, features, note, showcase, heroAction, steps }: ProductPageProps) {
   const p = PRODUCTS.find((x) => x.id === id)!;
   const others = PRODUCTS.filter((x) => x.id !== id);
   return (
@@ -32,7 +36,7 @@ export function ProductPage({ id, headline, lead, features, note, showcase }: Pr
               </p>
               <h1 className="mt-4 text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{headline}</h1>
               <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">{lead}</p>
-              <div className="mt-7"><DomainStart id={`${id}-domain`} /></div>
+              <div className="mt-7">{heroAction ?? <DomainStart id={`${id}-domain`} />}</div>
               {note && <p className="mt-3 text-sm text-muted-foreground">{note}</p>}
             </div>
             <div className="mx-auto w-full max-w-md lg:max-w-none"><ProductMock id={id} /></div>
@@ -56,9 +60,9 @@ export function ProductPage({ id, headline, lead, features, note, showcase }: Pr
         <section aria-labelledby="features" className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="features" className="font-display text-2xl font-semibold sm:text-4xl">What you get</h2>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-4">
               {features.map((f) => (
-                <div key={f.t} className="rounded-2xl border border-border bg-card p-5">
+                <div key={f.t} className="w-[78%] shrink-0 snap-start rounded-2xl border border-border bg-card p-5 sm:w-auto">
                   <f.icon className="h-6 w-6 text-primary" aria-hidden />
                   <h3 className="mt-3 font-semibold">{f.t}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
@@ -67,6 +71,22 @@ export function ProductPage({ id, headline, lead, features, note, showcase }: Pr
             </div>
           </div>
         </section>
+
+        {steps && (
+          <section aria-labelledby="how" className="border-t border-border/60">
+            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+              <h2 id="how" className="font-display text-2xl font-semibold sm:text-4xl">{steps.title}</h2>
+              <ol className="mt-8 grid gap-3 md:grid-cols-3 md:gap-4">
+                {steps.steps.map((s, i) => (
+                  <li key={s.t} className="flex gap-4 rounded-2xl border border-border bg-card p-5 md:flex-col md:gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary font-display font-bold text-primary-foreground">{i + 1}</span>
+                    <span className="min-w-0"><span className="block font-semibold">{s.t}</span><span className="mt-1 block text-sm text-muted-foreground">{s.d}</span></span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="suite" className="border-t border-border/60 bg-sidebar">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">

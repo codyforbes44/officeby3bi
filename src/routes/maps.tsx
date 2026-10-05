@@ -144,12 +144,10 @@ function MapsPage() {
   const nextStep = useMemo(() => {
     if (!nav || !res) return null;
     if (!me) return { i: 0, dist: null as number | null };
-    let i = res.steps.findIndex((s) => haversine(me, s.at) > 25 && res.steps.indexOf(s) > 0);
-    // pick the closest upcoming maneuver
-    let best = 1, bestD = Infinity;
+    // Closest upcoming maneuver to the device.
+    let best = Math.min(1, res.steps.length - 1), bestD = Infinity;
     res.steps.forEach((s, k) => { const d = haversine(me, s.at); if (k > 0 && d < bestD) { bestD = d; best = k; } });
-    i = best;
-    return { i: Math.min(i, res.steps.length - 1), dist: bestD };
+    return { i: best, dist: Number.isFinite(bestD) ? bestD : null };
   }, [nav, res, me]);
 
   const markers: MapMarker[] = useMemo(() => {

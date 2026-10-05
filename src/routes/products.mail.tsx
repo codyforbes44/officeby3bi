@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AtSign, Bell, History, Inbox, Paperclip, Shield, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
+import { MailShowcase } from "@/components/landing/MailShowcase";
 import showcase from "@/assets/mail-showcase.jpg";
 
 export const Route = createFileRoute("/products/mail")({
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/products/mail")({
       lead="Send and receive as hello@yourbusiness.com. Aliases for every role, one inbox for all of them, and AI that summarizes and drafts replies — only when you ask."
       note="Live now at inbox.3bi.io — works with the domain you already own."
       showcase={{ src: showcase, alt: "3ʙɪ Mail on a phone and a computer: inbox with unread badge, a message received via sales@, and an AI summary with a Suggest a reply button", width: 1264, height: 848, labels: ["Your own domain", "Aliases", "AI summary", "Spam control", "Attachments", "Install"] }}
+      showcaseContent={<div className="mt-6"><MailShowcase /></div>}
       features={[
         { icon: AtSign, t: "Addresses & aliases", d: "Create hello@, sales@ or support@ on any domain you own — all delivered to one inbox." },
         { icon: History, t: "Know which alias", d: "Every message shows the address it came through, plus your history with that contact." },

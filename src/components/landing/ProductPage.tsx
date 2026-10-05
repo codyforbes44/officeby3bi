@@ -14,6 +14,8 @@ export type ProductPageProps = {
   features: { icon: LucideIcon; t: string; d: string }[];
   note?: string;
   showcase?: { src: string; alt: string; width: number; height: number; labels: string[] };
+  /** Replaces the static showcase labels and image with an interactive product view. */
+  showcaseContent?: React.ReactNode;
   /** Replaces the domain field in the hero (e.g. a "try it" box). */
   heroAction?: React.ReactNode;
   /** Optional numbered "how it works" strip. */
@@ -33,7 +35,7 @@ export function HeroBackdrop({ src }: { src: string }) {
   );
 }
 
-export function ProductPage({ id, headline, lead, features, note, showcase, heroAction, steps, faq }: ProductPageProps) {
+export function ProductPage({ id, headline, lead, features, note, showcase, showcaseContent, heroAction, steps, faq }: ProductPageProps) {
   const p = PRODUCTS.find((x) => x.id === id)!;
   const others = PRODUCTS.filter((x) => x.id !== id);
   return (
@@ -60,12 +62,16 @@ export function ProductPage({ id, headline, lead, features, note, showcase, hero
           <section aria-labelledby="showcase" className="border-t border-border/60">
             <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
               <h2 id="showcase" className="font-display text-2xl font-semibold sm:text-4xl">See it in action</h2>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {showcase.labels.map((l) => (
-                  <li key={l} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
-                ))}
-              </ul>
-              <img src={showcase.src} alt={showcase.alt} width={showcase.width} height={showcase.height} loading="lazy" decoding="async" className="mt-6 h-auto w-full rounded-2xl border border-border" />
+              {showcaseContent ?? (
+                <>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {showcase.labels.map((l) => (
+                      <li key={l} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{l}</li>
+                    ))}
+                  </ul>
+                  <img src={showcase.src} alt={showcase.alt} width={showcase.width} height={showcase.height} loading="lazy" decoding="async" className="mt-6 h-auto w-full rounded-2xl border border-border" />
+                </>
+              )}
             </div>
           </section>
         )}

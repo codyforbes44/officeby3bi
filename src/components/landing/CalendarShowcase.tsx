@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   Clock3,
-  ExternalLink,
   Globe2,
   Link2,
   Mail,
@@ -57,11 +56,11 @@ function BookingView() {
         <section className="p-4 sm:p-6">
           <p className="text-xs font-semibold uppercase text-muted-foreground">Choose a meeting</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button className="rounded-md border border-primary bg-primary/5 p-3 text-left"><span className="block text-xs font-semibold">Home quote</span><span className="mt-1 block text-[10px] text-muted-foreground">30 min · Meets</span></button>
-            <button className="rounded-md border border-border p-3 text-left"><span className="block text-xs font-semibold">On-site visit</span><span className="mt-1 block text-[10px] text-muted-foreground">60 min · Your address</span></button>
+            <Button variant="outline" className="h-auto justify-start whitespace-normal border-primary bg-primary/5 p-3 text-left"><span><span className="block text-xs font-semibold">Home quote</span><span className="mt-1 block text-[10px] text-muted-foreground">30 min · Meets</span></span></Button>
+            <Button variant="outline" className="h-auto justify-start whitespace-normal p-3 text-left"><span><span className="block text-xs font-semibold">On-site visit</span><span className="mt-1 block text-[10px] text-muted-foreground">60 min · Your address</span></span></Button>
           </div>
           <div className="mt-5 grid grid-cols-7 gap-1 text-center text-[10px] text-muted-foreground">{["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}{[6,7,8,9,10,11,12].map((date) => <span key={date} className={date === 9 ? "rounded-md bg-primary py-2 font-bold text-primary-foreground" : "py-2"}>{date}</span>)}</div>
-          <div className="mt-4 grid grid-cols-3 gap-2">{["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"].map((time) => <button key={time} className="min-h-10 rounded-md border border-border text-[10px] hover:border-primary">{time}</button>)}</div>
+          <div className="mt-4 grid grid-cols-3 gap-2">{["9:00 AM", "10:30 AM", "1:00 PM", "2:30 PM", "4:00 PM"].map((time) => <Button key={time} variant="outline" className="min-h-10 px-1 text-[10px]">{time}</Button>)}</div>
           <Button size="sm" className="mt-4 w-full">Continue</Button>
         </section>
       </div>

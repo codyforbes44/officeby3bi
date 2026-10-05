@@ -23,6 +23,7 @@ import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
+import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as OauthGmailReturnRouteImport } from './routes/oauth.gmail.return'
@@ -98,6 +99,12 @@ const AuthenticatedSettingsSendersRoute =
     path: '/settings/senders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicBookingRemindersRoute =
+  ApiPublicBookingRemindersRouteImport.update({
+    id: '/api/public/booking-reminders',
+    path: '/api/public/booking-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   id: '/api/public/inbound',
   path: '/api/public/inbound',
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
+  '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
@@ -146,6 +154,7 @@ export interface FileRoutesByTo {
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
+  '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
@@ -166,6 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
+  '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/oauth/gmail/return': typeof OauthGmailReturnRoute
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
+    | '/api/public/booking-reminders'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/oauth/gmail/return'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
+    | '/api/public/booking-reminders'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/oauth/gmail/return'
@@ -223,6 +235,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
+    | '/api/public/booking-reminders'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/oauth/gmail/return'
@@ -236,6 +249,7 @@ export interface RootRouteChildren {
   IntegrationsRoute: typeof IntegrationsRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   OauthGmailReturnRoute: typeof OauthGmailReturnRoute
@@ -341,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsSendersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/booking-reminders': {
+      id: '/api/public/booking-reminders'
+      path: '/api/public/booking-reminders'
+      fullPath: '/api/public/booking-reminders'
+      preLoaderRoute: typeof ApiPublicBookingRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inbound': {
       id: '/api/public/inbound'
       path: '/api/public/inbound'
@@ -397,6 +418,7 @@ const rootRouteChildren: RootRouteChildren = {
   IntegrationsRoute: IntegrationsRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   OauthGmailReturnRoute: OauthGmailReturnRoute,

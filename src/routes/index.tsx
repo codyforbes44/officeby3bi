@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { AtSign, Bell, Download, Globe, Inbox, Paperclip, Shield, Sparkles, Mail, Check } from "lucide-react";
+import { AtSign, Bell, HardDrive, Download, Globe, Inbox, Paperclip, Shield, Sparkles, Mail, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/")({
   // calendar.* hosts open 3ʙɪ Calendar instead of the Mail homepage.
   beforeLoad: () => {
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
+    if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
   },
   head: () => ({
     meta: [
@@ -47,6 +48,7 @@ const FEATURES = [
   { icon: Paperclip, t: "Attachments", d: "Send and receive files, stored privately to your account." },
   { icon: Bell, t: "Instant alerts", d: "New mail appears live, with notifications and badges." },
   { icon: Mail, t: "Gmail side-by-side", d: "Read your Gmail next to your domain mail, and tidy it up." },
+  { icon: HardDrive, t: "3ʙɪ Drive", d: "Store, preview and share files, and attach them to email straight from Drive." },
   { icon: Download, t: "Install anywhere", d: "Add it to your phone or desktop like a native app." },
   { icon: Shield, t: "Private by design", d: "Only you can see your mail. Email content is shown safely isolated." },
 ];

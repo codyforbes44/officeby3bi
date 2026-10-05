@@ -1,0 +1,2 @@
+DROP POLICY "drive items read" ON public.drive_items;
+CREATE POLICY "drive items read" ON public.drive_items FOR SELECT TO authenticated USING (owner_id = auth.uid() OR public.drive_can_access(id, 'viewer'));

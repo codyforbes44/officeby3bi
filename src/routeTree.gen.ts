@@ -18,15 +18,18 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
+import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/drive'
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as BookingTokenRouteImport } from './routes/booking.$token'
+import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
 import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
+import { Route as ApiPublicDrivePurgeRouteImport } from './routes/api/public/drive-purge'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as BookPageIndexRouteImport } from './routes/book.$page.index'
@@ -77,6 +80,11 @@ const AuthenticatedDomainsRoute = AuthenticatedDomainsRouteImport.update({
   path: '/domains',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDriveRoute = AuthenticatedDriveRouteImport.update({
+  id: '/drive',
+  path: '/drive',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGmailRoute = AuthenticatedGmailRouteImport.update({
   id: '/gmail',
   path: '/gmail',
@@ -90,6 +98,11 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
 const BookingTokenRoute = BookingTokenRouteImport.update({
   id: '/booking/$token',
   path: '/booking/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCalendarIndexRoute =
@@ -127,6 +140,11 @@ const ApiPublicBookingRemindersRoute =
     path: '/api/public/booking-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDrivePurgeRoute = ApiPublicDrivePurgeRouteImport.update({
+  id: '/api/public/drive-purge',
+  path: '/api/public/drive-purge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInboundRoute = ApiPublicInboundRouteImport.update({
   id: '/api/public/inbound',
   path: '/api/public/inbound',
@@ -162,14 +180,17 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
+  '/drive': typeof AuthenticatedDriveRoute
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
@@ -186,14 +207,17 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
+  '/drive': typeof AuthenticatedDriveRoute
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/s/$token': typeof STokenRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
@@ -212,14 +236,17 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
+  '/_authenticated/drive': typeof AuthenticatedDriveRoute
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
+  '/s/$token': typeof STokenRoute
   '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/book/$page/$type': typeof BookPageTypeRoute
@@ -238,14 +265,17 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin'
     | '/domains'
+    | '/drive'
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/book/$page/$type'
@@ -262,14 +292,17 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin'
     | '/domains'
+    | '/drive'
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
+    | '/s/$token'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/book/$page/$type'
@@ -287,14 +320,17 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/domains'
+    | '/_authenticated/drive'
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/booking/$token'
+    | '/s/$token'
     | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/mcp'
     | '/book/$page/$type'
@@ -312,7 +348,9 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
+  STokenRoute: typeof STokenRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
+  ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   BookPageTypeRoute: typeof BookPageTypeRoute
@@ -385,6 +423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDomainsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/drive': {
+      id: '/_authenticated/drive'
+      path: '/drive'
+      fullPath: '/drive'
+      preLoaderRoute: typeof AuthenticatedDriveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/gmail': {
       id: '/_authenticated/gmail'
       path: '/gmail'
@@ -404,6 +449,13 @@ declare module '@tanstack/react-router' {
       path: '/booking/$token'
       fullPath: '/booking/$token'
       preLoaderRoute: typeof BookingTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendar/': {
@@ -448,6 +500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBookingRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/drive-purge': {
+      id: '/api/public/drive-purge'
+      path: '/api/public/drive-purge'
+      fullPath: '/api/public/drive-purge'
+      preLoaderRoute: typeof ApiPublicDrivePurgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inbound': {
       id: '/api/public/inbound'
       path: '/api/public/inbound'
@@ -489,6 +548,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDomainsRoute: typeof AuthenticatedDomainsRoute
+  AuthenticatedDriveRoute: typeof AuthenticatedDriveRoute
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedCalendarBookingRoute: typeof AuthenticatedCalendarBookingRoute
@@ -501,6 +561,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDomainsRoute: AuthenticatedDomainsRoute,
+  AuthenticatedDriveRoute: AuthenticatedDriveRoute,
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedCalendarBookingRoute: AuthenticatedCalendarBookingRoute,
@@ -523,7 +584,9 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
+  STokenRoute: STokenRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
+  ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   BookPageTypeRoute: BookPageTypeRoute,

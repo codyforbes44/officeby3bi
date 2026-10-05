@@ -1,7 +1,8 @@
+import { DrivePicker, type PickedFile } from "@/components/drive/DrivePicker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Loader2, Paperclip, Sparkles, X } from "lucide-react";
+import { HardDrive, Loader2, Paperclip, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,6 +49,21 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
   const [busy, setBusy] = useState<"send" | "ai" | "draft" | null>(null);
   const [files, setFiles] = useState<ComposeAttachment[]>(init.attachments ?? []);
   const [uploading, setUploading] = useState(0);
+
+  const [picking, setPicking] = useState(false);
+  async function addFromDrive(picked: PickedFile[]) {
+    setPicking(false);
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    for (const f of picked) {
+      setUploading((n) => n + 1);
+      const { data: blob, error } = await supabase.storage.from("drive").download(f.storage_path);
+      if (error || !blob) { setUploading((n) => n - 1); toast.error(`Couldn't attach ${f.name}`); continue; }
+      const file = new File([blob], f.name, { type: f.mime ?? "" });
+      setUploading((n) => n - 1);
+      await addFiles([file]);
+    }
+  }
 
   async function addFiles(list: File[] | null) {
     if (!list?.length) return;
@@ -283,6 +299,10 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
           <Button variant="ghost" onClick={saveDraft} disabled={busy !== null || uploading > 0}>
             Save draft
           </Button>
+          <Button type="button" variant="ghost" className="px-3" onClick={() => setPicking(true)} aria-label="Attach from Drive">
+            <HardDrive className="h-4 w-4" /> <span className="hidden sm:inline">Drive</span>
+          </Button>
+          {picking && <DrivePicker maxBytes={MAX_TOTAL - files.reduce((n, f) => n + f.size, 0)} onClose={() => setPicking(false)} onPick={(p) => void addFromDrive(p)} />}
           <label className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-md px-3 text-sm hover:bg-accent" aria-label="Attach files">
             <Paperclip className="h-4 w-4" /> <span className="hidden sm:inline">Attach</span>
             <input

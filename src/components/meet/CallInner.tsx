@@ -4,6 +4,7 @@
  * so the published server never loads it — same rule as Drive's upload libs.
  */
 import "@livekit/components-styles";
+import { LiveKitRoom, RoomAudioRenderer, useRoomContext, useTracks } from "@livekit/components-react";
 import { RoomEvent, Track } from "livekit-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,9 +25,9 @@ type ChatMsg = { name: string; text: string; mine?: boolean };
 type Caption = { speaker: string; text: string };
 
 function send(room: RoomLike, obj: unknown, kind: string) {
-  room.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify({ k: kind, ...obj })), { reliable: true });
+  room.localParticipant?.publishData(new TextEncoder().encode(JSON.stringify({ k: kind, ...(obj as Record<string, unknown>) })), { reliable: true });
 }
-type RoomLike = { localParticipant?: { publishData: (b: Uint8Array, o: unknown) => void } } | null;
+type RoomLike = { localParticipant?: { publishData: (b: Uint8Array, o: unknown) => void } };
 
 
 function Meeting(props: CallProps & { connected: boolean }) {
@@ -83,7 +84,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
     const t = setInterval(() => {
       if (capBuf.current.length) {
         const segs = capBuf.current; capBuf.current = [];
-        captionsFn({ data: { code, segments: segs } }).catch(() => {});
+        captionsFn({ data: { code, segments: segs as unknown as { speaker: string; text: string; at: string }[] } }).catch(() => {});
       }
     }, 10_000);
     return () => clearInterval(t);
@@ -120,7 +121,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
 
   const attachFile = async (file: File) => {
     if (file.size > 8 * 1024 * 1024) return showToast("Files in chat are limited to 8 MB.");
-    const b64 = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(file); });
+    const b64 = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] ?? ""); r.readAsDataURL(file); });
     send(room as any, { name: file.name, mime: file.type || "application/octet-stream", b64 }, "file");
     showToast("Sent the file to everyone in the call.");
   };
@@ -132,12 +133,13 @@ function Meeting(props: CallProps & { connected: boolean }) {
       try {
         const m = JSON.parse(new TextDecoder().decode(payload));
         if (m.k !== "file") return;
+        const { data: auth } = await supabase.auth.getUser();
+        if (!auth?.user) return;
         showToast(`Saved "${m.name}" to your Drive.`);
         const itemId = crypto.randomUUID();
         const bytes = Uint8Array.from(atob(m.b64), (c) => c.charCodeAt(0));
-        await supabase.from("drive_items").insert({ id: itemId, name: m.name, kind: "file", size: bytes.byteLength, mime: m.mime, storage_path: null }).throwOnError();
-        const { data: row } = await supabase.from("drive_items").select("owner_id,id").eq("id", itemId).single();
-        await supabase.storage.from("drive").upload(`${row.owner_id}/${itemId}`, bytes, { contentType: m.mime });
+        await supabase.from("drive_items").insert({ id: itemId, owner_id: auth.user.id, name: m.name, kind: "file", size: bytes.byteLength, mime: m.mime, storage_path: null }).throwOnError();
+        await supabase.storage.from("drive").upload(`${auth.user.id}/${itemId}`, bytes, { contentType: m.mime });
       } catch {}
     };
     room.on(RoomEvent.DataReceived, onData as any);
@@ -155,7 +157,6 @@ function Meeting(props: CallProps & { connected: boolean }) {
             muted={isLocal || t.source === Track.Source.ScreenShare}
             autoPlay playsInline
             className="w-full h-full object-cover"
-            onEmpty={() => {}}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground">

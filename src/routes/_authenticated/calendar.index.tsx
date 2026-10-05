@@ -361,7 +361,7 @@ function EventDialog({ ev, cals, onClose }: { ev: Partial<Ev>; cals: Cal[]; onCl
     const { data: u } = await supabase.auth.getUser();
     let meetingId: string | null = ev.meeting_id ?? null;
     if (addMeet && !meetingId) {
-      try { const m = await createMeeting({ data: { title: title.trim() || "Meeting" } }); meetingId = m.id; }
+      try { const m = await createMeeting({ data: { title: title.trim() || "Meeting" } }); meetingId = m.code; }
       catch { setBusy(false); return void toast.error("Could not create the video meeting."); }
     } else if (!addMeet) meetingId = null;
     const row = {

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye, FolderTree, KeyRound, Link2, Paperclip, Trash2, UploadCloud, Users, Video } from "lucide-react";
+import { DriveShowcase } from "@/components/landing/DriveShowcase";
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
 import showcase from "@/assets/drive-showcase.jpg";
 
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/products/drive")({
       lead="Keep contracts, photos and videos in one place. Preview anything without downloading, and share with a teammate or a protected link."
       note="Live now at drive.3bi.io — anyone can open a shared link, no account needed."
       showcase={{ src: showcase, alt: "3ʙɪ Drive: a phone file list, a PDF preview on a computer, and a share sheet with password and expiry options", width: 1264, height: 848, labels: ["Previews", "Share links", "Passwords & expiry", "Team access", "Big uploads", "Works with Mail"] }}
+      showcaseContent={<div className="mt-6"><DriveShowcase /></div>}
       features={[
         { icon: Eye, t: "Instant previews", d: "Photos, video, PDFs, text and Office documents open right in the browser." },
         { icon: Link2, t: "Share by link", d: "Send a link anyone can open — no account needed on their side." },

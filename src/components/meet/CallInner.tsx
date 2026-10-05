@@ -217,8 +217,8 @@ function Meeting(props: CallProps & { connected: boolean }) {
               {waiting.filter((w) => w.status === "waiting").map((w) => (
                 <div key={w.id} className="flex items-center gap-2 rounded-lg bg-muted p-2">
                   <span className="truncate flex-1">{w.name}</span>
-                  <button className="p-1 hover:bg-neutral-700 rounded" title="Admit" onClick={() => decideFn({ data: { id: w.id, admit: true } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Check className="h-4 w-4 text-green-400" /></button>
-                  <button className="p-1 hover:bg-neutral-700 rounded" title="Deny" onClick={() => decideFn({ data: { id: w.id, admit: false } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Ban className="h-4 w-4 text-red-400" /></button>
+                  <button className="rounded p-1 hover:bg-accent" title="Admit" onClick={() => decideFn({ data: { id: w.id, admit: true } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Check className="h-4 w-4 text-primary" /></button>
+                  <button className="rounded p-1 hover:bg-accent" title="Deny" onClick={() => decideFn({ data: { id: w.id, admit: false } }).then(() => listParticipantsFn({ data: { code } }).then((rows: any) => setWaiting(rows ?? [])).catch(() => {}))}><Ban className="h-4 w-4 text-destructive" /></button>
                 </div>
               ))}
               {waiting.filter((w) => w.status === "admitted").map((w) => (
@@ -226,16 +226,16 @@ function Meeting(props: CallProps & { connected: boolean }) {
                   <span className="truncate flex-1">{w.name}{w.role === "host" ? " (host)" : w.role === "co_host" ? " (co-host)" : ""}</span>
                   {isHost && w.role === "guest" && (
                     <>
-                      <button className="p-1 hover:bg-neutral-700 rounded" title="Co-host" onClick={() => coHostFn({ data: { id: w.id, coHost: true } }).then(() => showToast("Made co-host (takes effect on next join)"))}><Crown className="h-3.5 w-3.5" /></button>
-                      <button className="p-1 hover:bg-neutral-700 rounded" title="Mute" onClick={() => { send(room as any, { i: w.name }, "mute-request"); actionFn({ data: { code, action: "mute", identity: w.name } }).catch(() => {}); }}><VolumeX className="h-3.5 w-3.5" /></button>
-                      <button className="p-1 hover:bg-neutral-700 rounded" title="Remove" onClick={() => actionFn({ data: { code, action: "remove", identity: w.name } }).catch(() => {})}><DoorClosed className="h-3.5 w-3.5 text-red-400" /></button>
+                      <button className="rounded p-1 hover:bg-accent" title="Co-host" onClick={() => coHostFn({ data: { id: w.id, coHost: true } }).then(() => showToast("Made co-host (takes effect on next join)"))}><Crown className="h-3.5 w-3.5" /></button>
+                      <button className="rounded p-1 hover:bg-accent" title="Mute" onClick={() => { send(room as any, { i: w.name }, "mute-request"); actionFn({ data: { code, action: "mute", identity: w.name } }).catch(() => {}); }}><VolumeX className="h-3.5 w-3.5" /></button>
+                      <button className="rounded p-1 hover:bg-accent" title="Remove" onClick={() => actionFn({ data: { code, action: "remove", identity: w.name } }).catch(() => {})}><DoorClosed className="h-3.5 w-3.5 text-destructive" /></button>
                     </>
                   )}
                 </div>
               ))}
               {waiting.length === 0 && <p className="text-muted-foreground">Only you right now.</p>}
               {isHost && (
-                <div className="pt-3 space-y-2 border-t border-neutral-700">
+                <div className="space-y-2 border-t border-border pt-3">
                   <Button className="w-full" variant={recording ? "destructive" : "secondary"} onClick={() => {
                     const fn = recording ? stopRecFn : startRecFn;
                     fn({ data: { code } }).then(() => setRecording(!recording)).catch((e: any) => showToast(e.message ?? "Recording failed"));
@@ -258,8 +258,8 @@ function Meeting(props: CallProps & { connected: boolean }) {
               ))}
               {messages.length === 0 && <p className="text-muted-foreground">Messages stay in the call. Files sent here are saved to your Drive.</p>}
             </div>
-            <div className="flex items-center gap-1 p-2 border-t border-neutral-700">
-              <label className="p-1.5 cursor-pointer rounded hover:bg-neutral-700"><Paperclip className="h-4 w-4" /><input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.currentTarget.value = ""; }} /></label>
+            <div className="flex items-center gap-1 border-t border-border p-2">
+              <label className="cursor-pointer rounded p-1.5 hover:bg-accent"><Paperclip className="h-4 w-4" /><input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.currentTarget.value = ""; }} /></label>
               <Input className="border-border bg-muted text-sm" value={draft} onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) { send(room as any, { text: draft }, "chat"); setMessages((p) => [...p, { name: `${name} (you)`, text: draft }]); setDraft(""); } }} placeholder="Message…" />
               <Button size="icon" variant="ghost" onClick={() => { if (draft.trim()) { send(room as any, { text: draft }, "chat"); setMessages((p) => [...p, { name: `${name} (you)`, text: draft }]); setDraft(""); } }}><Send className="h-4 w-4" /></Button>
@@ -276,7 +276,7 @@ function Meeting(props: CallProps & { connected: boolean }) {
         <Button size="icon" variant="destructive" onClick={onLeave} title="Leave"><X className="h-5 w-5" /></Button>
       </footer>
 
-      {toast && <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-neutral-800 text-white text-sm rounded-full px-4 py-1.5 shadow">{toast}</div>}
+      {toast && <div className="app-card absolute left-1/2 top-14 -translate-x-1/2 rounded-full border border-border bg-card px-4 py-1.5 text-sm text-foreground shadow-lg">{toast}</div>}
     </div>
   );
 }

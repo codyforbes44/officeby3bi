@@ -388,7 +388,7 @@ function EventDialog({ ev, cals, onClose }: { ev: Partial<Ev>; cals: Cal[]; onCl
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader><DialogTitle>{ev.id ? "Edit event" : "New event"}</DialogTitle></DialogHeader>
         <form id="event-form" onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-3">
           <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Add title" aria-label="Title" className="text-base" />

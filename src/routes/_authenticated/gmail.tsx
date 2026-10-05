@@ -361,7 +361,7 @@ function GmailMuseOrganizer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-hidden p-0">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] max-w-2xl overflow-hidden p-0">
         <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
           <DialogTitle className="flex items-center gap-2 font-display"><Sparkles className="h-5 w-5 text-primary" /> Organize Gmail with Meta Muse</DialogTitle>
           <DialogDescription>{suggestions ? "Review every suggestion before applying it to Gmail." : `Analyze ${messages.length} loaded message${messages.length === 1 ? "" : "s"}. Nothing changes without your approval.`}</DialogDescription>

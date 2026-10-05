@@ -477,7 +477,7 @@ function NameDialog({ title, initial, onSave, onClose }: { title: string; initia
   const [name, setName] = useState(initial);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="secure-electric secure-overlay">
         <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
         <form onSubmit={async (e) => { e.preventDefault(); const n = name.trim(); if (!n) return; await onSave(n); onClose(); }}>
           <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={255} aria-label="Name" onFocus={(e) => e.target.select()} />
@@ -513,7 +513,7 @@ function MoveDialog({ items, onClose, onDone }: { items: Row[]; onClose: () => v
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="secure-electric secure-overlay">
         <DialogHeader><DialogTitle>Move {items.length > 1 ? `${items.length} items` : `“${items[0]!.name}”`}</DialogTitle></DialogHeader>
         <ul className="max-h-80 space-y-1 overflow-y-auto" role="listbox" aria-label="Destination">
           {owner === me?.id && (
@@ -554,7 +554,7 @@ function ShareDialog({ it, onClose }: { it: Row; onClose: () => void }) {
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="secure-electric secure-overlay">
         <DialogHeader><DialogTitle>Share “{it.name}”</DialogTitle></DialogHeader>
         <form onSubmit={add} className="flex flex-col gap-2 sm:flex-row">
           <Input type="email" required placeholder="Their 3ʙɪ account email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
@@ -607,7 +607,7 @@ function LinkDialog({ it, onClose }: { it: Row; onClose: () => void }) {
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="secure-electric secure-overlay">
         <DialogHeader><DialogTitle>Public link for “{it.name}”</DialogTitle></DialogHeader>
         {url ? (
           <div className="space-y-2">
@@ -644,7 +644,7 @@ function PreviewDialog({ it, onClose, onDownload }: { it: Row; onClose: () => vo
   const { data: url = null } = useQuery({ queryKey: ["drive-url", it.id], staleTime: 50 * 60_000, queryFn: () => signedUrl(it.storage_path!) });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="secure-electric secure-overlay max-w-4xl">
         <DialogHeader><DialogTitle className="truncate pr-8">{it.name}</DialogTitle></DialogHeader>
         <FilePreview name={it.name} mime={it.mime} url={url} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

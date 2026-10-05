@@ -55,7 +55,7 @@ export function InstallAppButton({ className }: { className?: string }) {
         <Download className="h-4 w-4" aria-hidden /> Install app
       </button>
       <Dialog open={help} onOpenChange={setHelp}>
-        <DialogContent>
+        <DialogContent className="secure-electric secure-overlay">
           <DialogHeader>
             <DialogTitle>Install 3ʙɪ Mail</DialogTitle>
             <DialogDescription>Open it from your home screen or Dock like any other app.</DialogDescription>

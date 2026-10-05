@@ -97,7 +97,7 @@ function PageDialog({ page, onClose, onSaved }: { page: Partial<Page>; onClose: 
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{page.id ? "Edit booking page" : "New booking page"}</DialogTitle></DialogHeader>
         <form id="page-form" className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div><Label>Business name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value, slug: page.id ? (f.slug ?? "") : slugify(e.target.value) })} placeholder="Magnolia Maids" /></div>
@@ -197,7 +197,7 @@ function TypeDialog({ page, t, onClose, onSaved }: { page: Page; t: Partial<ETyp
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{t.id ? "Edit meeting type" : "New meeting type"}</DialogTitle></DialogHeader>
         <form id="type-form" className="grid grid-cols-2 gap-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div className="col-span-2"><Label>Name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="1-hour cleaning estimate" /></div>
@@ -345,7 +345,7 @@ function BookingsList({ page }: { page: Page }) {
       )}
       {moving && (
         <Dialog open onOpenChange={(o) => !o && setMoving(null)}>
-          <DialogContent>
+          <DialogContent className="secure-electric secure-overlay">
             <DialogHeader><DialogTitle>Reschedule {moving.guest_name}</DialogTitle></DialogHeader>
             <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label="New time" />
             <p className="text-sm text-muted-foreground">The guest gets an email with the new time.</p>

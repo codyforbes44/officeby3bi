@@ -1084,6 +1084,36 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_places: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          lat: number
+          lng: number
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label?: string
+          lat: number
+          lng: number
+          name: string
+          owner_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          lat?: number
+          lng?: number
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
       sender_rules: {
         Row: {
           created_at: string

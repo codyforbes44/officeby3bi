@@ -100,7 +100,7 @@ function PageDialog({ page, onClose, onSaved }: { page: Partial<Page>; onClose: 
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{page.id ? "Edit booking page" : "New booking page"}</DialogTitle></DialogHeader>
         <form id="page-form" className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
-          <div><Label>Business name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value, slug: page.id ? f.slug : slugify(e.target.value) })} placeholder="Magnolia Maids" /></div>
+          <div><Label>Business name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value, slug: page.id ? (f.slug ?? "") : slugify(e.target.value) })} placeholder="Magnolia Maids" /></div>
           <div><Label>Link</Label>
             <div className="flex items-center gap-1 text-sm"><span className="text-muted-foreground">/book/</span><Input value={f.slug ?? ""} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} /></div></div>
           <div><Label>Send emails from</Label>

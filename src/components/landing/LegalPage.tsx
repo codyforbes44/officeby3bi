@@ -25,14 +25,14 @@ export function LegalPage({ title, updated, children }: { title: string; updated
   ));
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+    <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main id="main" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12">
         <div className="min-w-0 max-w-3xl">
           <h1 className="text-balance font-display text-3xl font-semibold sm:text-4xl">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">Last updated {updated}</p>
           {toc.length > 1 && (
-            <details className="mt-6 rounded-xl border border-border bg-card px-4 lg:hidden">
+            <details className="mt-6 rounded-lg border border-primary/20 bg-card/90 px-4 lg:hidden">
               <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium">On this page</summary>
               <ul className="pb-3 text-sm">{links}</ul>
             </details>

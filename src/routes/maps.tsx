@@ -254,7 +254,7 @@ function MapsPage() {
   );
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-background text-foreground">
+    <div className="public-electric relative h-dvh w-full overflow-hidden bg-background text-foreground">
       <h1 className="sr-only">3ʙɪ Maps</h1>
       <p className="sr-only" aria-live="polite">{announce}</p>
       <div className="absolute inset-0">

@@ -58,7 +58,7 @@ const PLANS = [
 
 function MeetPage() {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background text-foreground">
+    <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main>
         <section className="relative overflow-hidden">

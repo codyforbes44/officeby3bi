@@ -38,8 +38,8 @@ export function PreJoin({ defaultName, onJoin }: { defaultName: string; onJoin: 
   }, []);
 
   return (
-    <div className="min-h-dvh bg-background text-foreground flex flex-col items-center justify-center gap-6 p-6">
-      <div className="w-full max-w-md space-y-4">
+    <div className="public-electric home-signal flex min-h-dvh flex-col items-center justify-center gap-6 bg-background p-6 text-foreground">
+      <div className="relative w-full max-w-md space-y-4 rounded-lg border border-primary/20 bg-card/95 p-5 shadow-[var(--shadow-glow)] backdrop-blur-sm sm:p-6">
         <h1 className="text-xl font-semibold">Ready to join?</h1>
         <div className="relative rounded-xl overflow-hidden border border-border bg-black aspect-video">
           <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />

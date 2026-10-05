@@ -72,15 +72,15 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
     return () => clearInterval(t);
   }, [stage, code, identity, slug, statusFn, admit, call]);
 
-  if (error) return <div className="min-h-dvh bg-background text-foreground grid place-items-center text-sm">{error}</div>;
-  if (!info) return <div className="min-h-dvh bg-background text-foreground grid place-items-center text-sm">Loading…</div>;
+  if (error) return <div className="public-electric home-signal grid min-h-dvh place-items-center bg-background text-sm text-foreground">{error}</div>;
+  if (!info) return <div className="public-electric home-signal grid min-h-dvh place-items-center bg-background text-sm text-foreground">Loading…</div>;
 
   if (stage === "call" && call) {
     return <Call url={call.url} token={call.token} code={info.code} name={call.name} isHost={host} role={host ? "host" : "guest"} onLeave={() => { setStage("check"); setCall(null); setHost(false); }} />;
   }
   if (stage === "waiting") {
     return (
-      <div className="min-h-dvh bg-background text-foreground grid place-items-center p-6 text-center">
+      <div className="public-electric home-signal grid min-h-dvh place-items-center bg-background p-6 text-center text-foreground">
         <div className="space-y-3 max-w-sm">
           <div className="mx-auto h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           <h1 className="text-lg font-semibold">Waiting for {info.hostName}…</h1>
@@ -92,7 +92,7 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
   }
   if (stage === "denied") {
     return (
-      <div className="min-h-dvh bg-background text-foreground grid place-items-center p-6 text-center">
+      <div className="public-electric home-signal grid min-h-dvh place-items-center bg-background p-6 text-center text-foreground">
         <div className="space-y-3 max-w-sm">
           <h1 className="text-lg font-semibold">The host declined your request.</h1>
           <Button variant="outline" onClick={() => setStage("check")}>Try again</Button>
@@ -101,8 +101,8 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
     );
   }
   return (
-    <div>
-      <div className="pt-6 pb-2 text-center">
+    <div className="public-electric home-signal min-h-dvh bg-background text-foreground">
+      <div className="relative pt-8 pb-2 text-center">
         <h1 className="text-lg font-semibold">{info.title}</h1>
         <p className="text-sm text-muted-foreground">Hosted by {info.hostName}</p>
       </div>

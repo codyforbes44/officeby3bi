@@ -13,7 +13,7 @@ export function SavePlaceSheet({ open, placeName, onOpenChange, onSave }: {
   useEffect(() => { if (open) setLabel(placeName); }, [open, placeName]);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent className="public-electric border-primary/20 bg-card text-foreground">
         <form onSubmit={(e) => { e.preventDefault(); onSave(label.trim() || placeName); }} className="mx-auto w-full max-w-md">
           <DrawerHeader>
             <DrawerTitle className="flex items-center gap-2"><Star className="h-5 w-5 text-primary" aria-hidden /> Save place</DrawerTitle>

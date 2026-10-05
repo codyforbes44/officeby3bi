@@ -165,6 +165,7 @@
 .mapboxgl-ctrl-attrib { font-size: 11px; }
 
 /* Homepage-selected Electric Cyan system. Scoped so signed-in product surfaces retain their established theme. */
+.public-electric,
 .home-electric {
   --background: oklch(0.145 0.015 220);
   --foreground: oklch(0.965 0.012 205);
@@ -197,5 +198,11 @@
   --shadow-glow: 0 28px 90px -36px color-mix(in oklab, var(--primary) 55%, transparent);
   font-family: var(--font-body);
 }
+.public-electric { color-scheme: dark; }
+.public-electric .public-glass { background: color-mix(in oklab, var(--card) 88%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-glow); }
+.public-electric main > section { border-color: color-mix(in oklab, var(--primary) 12%, transparent); }
+.public-electric main > section:nth-of-type(even) { background-color: var(--sidebar); }
+.public-electric input, .public-electric textarea, .public-electric select { background-color: color-mix(in oklab, var(--card) 90%, transparent); border-color: color-mix(in oklab, var(--primary) 22%, transparent); }
+.public-electric details, .public-electric article { border-color: color-mix(in oklab, var(--primary) 16%, transparent); }
 .home-gradient-text { color: var(--primary); }
 .home-signal { background-image: linear-gradient(color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 80%); }

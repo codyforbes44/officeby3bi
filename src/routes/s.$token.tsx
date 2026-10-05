@@ -38,12 +38,12 @@ function SharedPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="flex items-center gap-2 border-b border-border px-4 py-3">
+    <div className="public-electric home-signal min-h-screen bg-background text-foreground">
+      <header className="relative flex items-center gap-2 border-b border-primary/20 bg-background/85 px-4 py-3 backdrop-blur-md">
         <HardDrive className="h-5 w-5 text-primary" />
         <Link to="/" className="font-display font-semibold">3ʙɪ Drive</Link>
       </header>
-      <main className="mx-auto max-w-4xl p-4">
+      <main className="relative mx-auto max-w-4xl p-4 sm:p-6">
         {isLoading ? <p className="text-muted-foreground">Opening…</p>
           : !data || data.status === "gone" ? (
             <div className="py-16 text-center"><h1 className="font-display text-xl font-semibold">This link isn't available</h1><p className="mt-2 text-muted-foreground">It may have expired or been turned off by its owner.</p></div>

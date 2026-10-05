@@ -36,5 +36,5 @@ function OAuthReturn() {
     }
     notify("appUserConnectorOAuthComplete", code);
   }, []);
-  return <p className="p-8 text-center text-sm text-muted-foreground">{message}</p>;
+  return <main className="public-electric home-signal grid min-h-dvh place-items-center bg-background p-8 text-foreground"><p className="rounded-lg border border-primary/20 bg-card/90 px-6 py-5 text-center text-sm text-muted-foreground shadow-[var(--shadow-glow)]">{message}</p></main>;
 }

@@ -122,7 +122,13 @@ function MeetMock() {
         {[Mic, Video, MonitorUp].map((I, i) => <span key={i} className="grid h-9 w-9 place-items-center rounded-full bg-accent"><I className="h-4 w-4" /></span>)}
         <span className="rounded-full bg-destructive px-3 py-2 text-[11px] font-semibold text-destructive-foreground">Leave</span>
       </div>
-      <div className="mx-3 mb-3 rounded-xl border border-primary/40 p-2.5 text-xs text-muted-foreground"><span className="font-semibold text-primary">Live captions</span> · "Let's lock Saturday's schedule…"</div>
+      <div className="mx-3 mb-3 rounded-xl border border-primary/40 p-2.5 text-xs text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="font-semibold text-primary">Live captions</span>
+          <span className="ml-auto shrink-0 rounded-full bg-primary/15 px-2 text-[10px] font-medium text-primary">AI notes on</span>
+        </div>
+        <p className="mt-1 truncate">"Let's lock Saturday's schedule…"</p>
+      </div>
     </>
   );
 }

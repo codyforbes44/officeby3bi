@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bot, KeyRound, Mail, Send, Sparkles, FolderInput, Globe, Inbox, CalendarDays, Video, HardDrive, MapPin, Smartphone, Bell, Webhook } from "lucide-react";
+import { Navigation, Bot, KeyRound, Mail, Send, Sparkles, FolderInput, Globe, Inbox, CalendarDays, Video, HardDrive, MapPin, Smartphone, Bell, Webhook } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { InquiryForm } from "@/components/landing/InquiryForm";
 
 const TITLE = "Integrations — Connect the 3ʙɪ Suite to your tools";
-const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Maps links.";
+const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Mapbox-powered Maps.";
 
 export const Route = createFileRoute("/integrations")({
   head: () => ({
@@ -61,6 +61,7 @@ const CONNECTS = [
   { icon: CalendarDays, t: "Google, Apple & Outlook calendars", d: "Booking confirmations include a standard calendar invite (.ics) that adds to any calendar app." },
   { icon: Video, t: "3ʙɪ Meets in invites", d: "Calendar events and booking types can add a video link automatically; recordings land in Drive, AI notes in Mail." },
   { icon: HardDrive, t: "Drive in Mail", d: "Attach Drive files to email, save received attachments to Drive, and share files by public or password link." },
+  { icon: Navigation, t: "Mapbox", d: "3ʙɪ Maps runs on Mapbox's hosted maps, place search and live-traffic directions, so it stays fast under heavy traffic." },
   { icon: MapPin, t: "Maps directions links", d: "In-person bookings show a map, and confirmation emails include a directions link that opens on any device." },
   { icon: Smartphone, t: "Install on any device", d: "Add 3ʙɪ to your home screen or desktop on iPhone, Android, Mac and Windows — with notifications." },
 ];

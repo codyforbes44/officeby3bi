@@ -34,6 +34,6 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "maps", name: "3ʙɪ Maps", short: "Maps", tag: "Maps & directions", icon: MapIcon, host: "maps.3bi.io", to: "/products/maps",
-    points: ["Search any address or place", "Driving, walking and cycling directions", "Directions on every booking page"],
+    points: ["Find businesses and addresses as you type", "Live-traffic driving, walking and cycling directions", "Directions on every booking page"],
   },
 ];

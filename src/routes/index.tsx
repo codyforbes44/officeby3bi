@@ -53,7 +53,7 @@ const TOGETHER = [
   { icon: Mail, t: "Invites from your address", d: "Guests get confirmations from hello@yourbusiness." },
   { icon: Paperclip, t: "Attach from Drive", d: "Add Drive files to email, or save attachments to Drive." },
   { icon: Video, t: "Meetings that file themselves", d: "Recordings go to Drive; AI notes arrive in Mail." },
-  { icon: MapPin, t: "Directions in every booking", d: "In-person bookings show a map, and confirmations include a Maps directions link." },
+  { icon: MapPin, t: "Directions in every booking", d: "In-person bookings show a map, and confirmations include a live-traffic directions link." },
   { icon: Sparkles, t: "AI that asks first", d: "Summaries, replies and cleanup — nothing changes until you approve." },
   { icon: Bell, t: "One set of alerts", d: "Mail, bookings and reminders in one place on every device." },
 ];
@@ -78,7 +78,7 @@ const FAQ = [
   { q: "Do I have to use every app?", a: "No. One account opens Mail, Calendar, Drive, Meets and Maps — use whichever you need." },
   { q: "How do customers book with me?", a: "Create a booking page in Calendar, add meeting types and hours, then share the link." },
   { q: "How much can I store in Drive?", a: "There's no overall limit today; single files can be up to 5 GB." },
-  { q: "Is Maps free to use?", a: "Yes. Maps is built on open map data, so search and directions are included with no extra cost — guests can open it without an account." },
+  { q: "Is Maps included?", a: "Yes. Maps is included with every account and powered by Mapbox, with business search and live-traffic directions. Guests can open it without signing in." },
   { q: "When is Meets available?", a: "Meets is live now at meet.3bi.io — included with every account, guests join by link with no sign-up." },
 ];
 

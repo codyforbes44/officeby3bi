@@ -1,22 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, LocateFixed, Navigation, Search, Share2, Star } from "lucide-react";
+import { Bike, CalendarDays, Gauge, Navigation, Search, Share2 } from "lucide-react";
 import { ProductPage, productHead } from "@/components/landing/ProductPage";
+import showcase from "@/assets/maps-showcase.jpg";
 
 export const Route = createFileRoute("/products/maps")({
-  head: () => productHead("3ʙɪ Maps — Free maps and directions for your business", "Search any address, get driving, walking and cycling directions, and show customers exactly where to find you — built on open maps.", "og-maps.jpg"),
+  head: () => productHead("3ʙɪ Maps — Maps and live-traffic directions for your business", "Maps and live-traffic directions for your business, powered by Mapbox. Business search as you type, turn-by-turn routes, and directions on every booking page.", "og-maps.jpg"),
   component: () => (
     <ProductPage
       id="maps"
       headline={<>Help customers <span className="text-primary">find you</span>.</>}
-      lead="Fast, private maps powered by Mapbox — search, directions and your location on every booking page."
-      note="Live now at maps.3bi.io — free, no account needed to search or get directions."
+      lead="Maps and live-traffic directions for your business, powered by Mapbox — smart search, turn-by-turn routes and a map on every booking page."
+      note="Live now at maps.3bi.io — no account needed to search or get directions."
+      showcase={{
+        src: showcase, width: 1600, height: 1008,
+        alt: "3ʙɪ Maps on desktop and phone: a dark map with a lime driving route and a live-traffic slowdown, place search suggestions, a booking card with a mini map and directions button, a share sheet and turn-by-turn steps.",
+        labels: ["Search", "Live traffic", "Directions", "Booking pages", "Share"],
+      }}
       features={[
-        { icon: Search, t: "Search anywhere", d: "Find addresses, businesses and places worldwide as you type." },
-        { icon: Navigation, t: "Turn-by-turn directions", d: "Drive, walk or bike, with time, distance and every step." },
-        { icon: CalendarDays, t: "On your booking pages", d: "In-person meetings show a map and a Get directions button." },
-        { icon: Star, t: "Saved places", d: "Keep Home, Work and customer addresses one tap away." },
-        { icon: Share2, t: "Share a link", d: "Send a place or a route to anyone — it opens on any phone." },
-        { icon: LocateFixed, t: "Private by design", d: "Open source maps, no ad tracking, your location stays on your device." },
+        { icon: Search, t: "Smart place search", d: "Find businesses, landmarks and addresses by name as you type, ranked near you." },
+        { icon: Navigation, t: "Live-traffic directions", d: "Driving times that account for current traffic, with every turn listed." },
+        { icon: Bike, t: "Walk and bike routes", d: "Walking and cycling directions with time and distance for each step." },
+        { icon: CalendarDays, t: "On every booking page", d: "In-person meetings show a map, and confirmation emails include a directions link." },
+        { icon: Share2, t: "Share and save", d: "Send a place or route by link, and keep Home, Work and customers one tap away. Your location stays on your device unless you share it." },
+        { icon: Gauge, t: "Built to scale", d: "Hosted by Mapbox, so maps, search and directions stay fast when traffic spikes." },
       ]}
     />
   ),

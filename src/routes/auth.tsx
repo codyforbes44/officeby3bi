@@ -15,9 +15,9 @@ export const Route = createFileRoute("/auth")({
   validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Sign in — 3ʙɪ Mail" },
+      { title: "Sign in — 3ʙɪ Suite" },
       { name: "description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
-      { property: "og:title", content: "Sign in — 3ʙɪ Mail" },
+      { property: "og:title", content: "Sign in — 3ʙɪ Suite" },
       { property: "og:description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "https://3bi.io/og.jpg?v=4" },

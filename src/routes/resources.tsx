@@ -8,7 +8,6 @@ import { RESOURCES, RESOURCE_CATEGORIES } from "@/components/landing/resources";
 
 const TITLE = "AI & Partner Resources — 3ʙɪ";
 const DESC = "Hand-picked AI tools, SaaS, finance and biohacking picks worth your time.";
-const OG = "https://3bi.io/og-suite4-old.jpg";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({

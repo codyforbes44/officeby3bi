@@ -12,7 +12,7 @@ import { SetPasswordButton } from "./SetPasswordButton";
 import { NotifyButton } from "./NotifyButton";
 import { useLiveMail, useUnreadBadge } from "./useLiveMail";
 import { createContext, useContext } from "react";
-import { Plug, ShieldAlert, ShieldBan, ShieldCheck } from "lucide-react";
+import { Plug, ShieldAlert, ShieldBan, ShieldCheck, Sparkles } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
 
@@ -231,6 +231,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <Link to="/settings/integrations" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Plug className="h-4 w-4" aria-hidden /> Integrations
+        </Link>
+        <Link to="/resources" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+          <Sparkles className="h-4 w-4" aria-hidden /> AI resources
         </Link>
         <AdminLink className={navItem} />
         <NotifyButton className={`${navItem} w-full`} />

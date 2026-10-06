@@ -3,6 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 const INBOX = "c@3bi.io";
+const ALERT_COPY = "codyforbes@gmail.com";
 const hits = new Map<string, number[]>();
 
 /** Public: drops an integration request straight into the c@3bi.io inbox (no outbound send, so it can't bounce). */
@@ -45,5 +46,22 @@ export const submitInquiry = createServerFn({ method: "POST" })
       text_body: text, snippet: data.message.slice(0, 160), read: false,
     });
     if (insErr) throw new Error("Couldn't deliver your request right now. Please email c@3bi.io.");
+
+    // Copy to the owner's Gmail for an instant alert; never fail the submission if this doesn't send.
+    try {
+      const { resendFetch } = await import("@/lib/resend.server");
+      await resendFetch("/emails", {
+        method: "POST",
+        body: JSON.stringify({
+          from: "3ʙɪ Forms <c@3bi.io>",
+          to: [ALERT_COPY],
+          reply_to: data.email,
+          subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,
+          text,
+        }),
+      });
+    } catch (e) {
+      console.error("Inquiry alert copy failed", e);
+    }
     return { ok: true as const };
   });

@@ -41,7 +41,6 @@ function ResourcesPage() {
         <p className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Resources</p>
         <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl">Hand-picked tools <span className="text-primary">worth your time</span>.</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">The AI tools and partner picks we actually use — assistants, writing, images and video, research, coding, productivity, SaaS, finance and biohacking.</p>
-        <p className="mt-4 max-w-2xl rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">Disclosure: some links are affiliate links; 3ʙɪ may earn a commission at no cost to you.</p>
 
         <div className="relative mt-8 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

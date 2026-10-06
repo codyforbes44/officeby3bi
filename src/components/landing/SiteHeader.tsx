@@ -1,6 +1,6 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Download, Menu, Plug } from "lucide-react";
+import { ChevronDown, Download, Menu, Plug, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -60,6 +60,7 @@ export function SiteHeader() {
             </Button>
           ))}
           <Button asChild variant="ghost"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
+          <Button asChild variant="ghost"><Link to="/resources" activeProps={{ className: "text-primary" }}>Resources</Link></Button>
         </nav>
         <div className="flex items-center gap-1 md:ml-auto md:gap-2">
           {signedIn ? (
@@ -97,6 +98,9 @@ export function SiteHeader() {
                 </Link>
                 <Link to="/integrations" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
                   <Plug className="h-5 w-5 text-primary" aria-hidden /> Integrations
+                </Link>
+                <Link to="/resources" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
+                  <Sparkles className="h-5 w-5 text-primary" aria-hidden /> AI resources
                 </Link>
                 {!signedIn && (
                   <Button asChild variant="outline" size="lg" className="h-12"><Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link></Button>

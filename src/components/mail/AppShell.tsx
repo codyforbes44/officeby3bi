@@ -232,6 +232,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/settings/integrations" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Plug className="h-4 w-4" aria-hidden /> Integrations
         </Link>
+        <Link to="/forms" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
+          <Inbox className="h-4 w-4" aria-hidden /> Form messages
+        </Link>
         <Link to="/resources" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Sparkles className="h-4 w-4" aria-hidden /> AI resources
         </Link>

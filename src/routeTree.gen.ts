@@ -24,6 +24,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
 import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/drive'
+import { Route as AuthenticatedFormsRouteImport } from './routes/_authenticated/forms'
 import { Route as AuthenticatedGmailRouteImport } from './routes/_authenticated/gmail'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as BookingTokenRouteImport } from './routes/booking.$token'
@@ -125,6 +126,11 @@ const AuthenticatedDomainsRoute = AuthenticatedDomainsRouteImport.update({
 const AuthenticatedDriveRoute = AuthenticatedDriveRouteImport.update({
   id: '/drive',
   path: '/drive',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFormsRoute = AuthenticatedFormsRouteImport.update({
+  id: '/forms',
+  path: '/forms',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedGmailRoute = AuthenticatedGmailRouteImport.update({
@@ -289,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/drive': typeof AuthenticatedDriveRoute
+  '/forms': typeof AuthenticatedFormsRoute
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
@@ -333,6 +340,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/drive': typeof AuthenticatedDriveRoute
+  '/forms': typeof AuthenticatedFormsRoute
   '/gmail': typeof AuthenticatedGmailRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
@@ -379,6 +387,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
   '/_authenticated/drive': typeof AuthenticatedDriveRoute
+  '/_authenticated/forms': typeof AuthenticatedFormsRoute
   '/_authenticated/gmail': typeof AuthenticatedGmailRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/booking/$token': typeof BookingTokenRoute
@@ -425,6 +434,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/domains'
     | '/drive'
+    | '/forms'
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
@@ -469,6 +479,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/domains'
     | '/drive'
+    | '/forms'
     | '/gmail'
     | '/welcome'
     | '/booking/$token'
@@ -514,6 +525,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/domains'
     | '/_authenticated/drive'
+    | '/_authenticated/forms'
     | '/_authenticated/gmail'
     | '/_authenticated/welcome'
     | '/booking/$token'
@@ -684,6 +696,13 @@ declare module '@tanstack/react-router' {
       path: '/drive'
       fullPath: '/drive'
       preLoaderRoute: typeof AuthenticatedDriveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/forms': {
+      id: '/_authenticated/forms'
+      path: '/forms'
+      fullPath: '/forms'
+      preLoaderRoute: typeof AuthenticatedFormsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/gmail': {
@@ -889,6 +908,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDomainsRoute: typeof AuthenticatedDomainsRoute
   AuthenticatedDriveRoute: typeof AuthenticatedDriveRoute
+  AuthenticatedFormsRoute: typeof AuthenticatedFormsRoute
   AuthenticatedGmailRoute: typeof AuthenticatedGmailRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedCalendarBookingRoute: typeof AuthenticatedCalendarBookingRoute
@@ -903,6 +923,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDomainsRoute: AuthenticatedDomainsRoute,
   AuthenticatedDriveRoute: AuthenticatedDriveRoute,
+  AuthenticatedFormsRoute: AuthenticatedFormsRoute,
   AuthenticatedGmailRoute: AuthenticatedGmailRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedCalendarBookingRoute: AuthenticatedCalendarBookingRoute,

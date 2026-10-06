@@ -1,7 +1,7 @@
-export const RESOURCE_CATEGORIES = ["Assistants", "Writing", "Images & video", "Research", "Developer tools", "Productivity"] as const;
+export const RESOURCE_CATEGORIES = ["Assistants", "Writing", "Images & video", "Research", "Developer tools", "Productivity", "SaaS", "Finance", "Biohacking"] as const;
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
 
-export type Resource = { name: string; url: string; category: ResourceCategory; description: string; affiliate: boolean };
+export type Resource = { name: string; url: string; category: ResourceCategory; description: string; affiliate: boolean; featured?: boolean };
 
 /** Swap `url` for the affiliate link and set `affiliate: true` when a partner link is available. */
 export const RESOURCES: Resource[] = [
@@ -17,4 +17,20 @@ export const RESOURCES: Resource[] = [
   { name: "Notion AI", url: "https://www.notion.so/product/ai", category: "Productivity", description: "Notes, docs and wikis with built-in AI.", affiliate: false },
   { name: "Cursor", url: "https://cursor.com", category: "Developer tools", description: "AI-first code editor.", affiliate: false },
   { name: "GitHub Copilot", url: "https://github.com/features/copilot", category: "Developer tools", description: "AI pair programmer inside your editor.", affiliate: false },
+
+  // Partner picks — affiliate program entries (from the reviewed list).
+  { name: "HubSpot", url: "https://www.hubspot.com", category: "SaaS", description: "All-in-one CRM, marketing and sales platform with transparent partner terms.", affiliate: true, featured: true },
+  { name: "Semrush", url: "https://www.semrush.com", category: "SaaS", description: "SEO, content and competitor research suite for growing traffic.", affiliate: true, featured: true },
+  { name: "SoFi", url: "https://www.sofi.com", category: "Finance", description: "Banking, investing and loans for people working toward financial independence.", affiliate: true, featured: true },
+  { name: "Nootropics Depot", url: "https://nootropicsdepot.com", category: "Biohacking", description: "Lab-tested supplements for focus, sleep and longevity, with strict content standards.", affiliate: true, featured: true },
+  { name: "GetResponse", url: "https://www.getresponse.com", category: "SaaS", description: "Email marketing, automation and landing pages for growing audiences.", affiliate: true },
+  { name: "AWeber", url: "https://www.aweber.com", category: "SaaS", description: "Straightforward email newsletters and automation for small businesses.", affiliate: true },
+  { name: "ActiveCampaign", url: "https://www.activecampaign.com", category: "SaaS", description: "Email automation and CRM built for customer experience workflows.", affiliate: true },
+  { name: "Interactive Brokers", url: "https://www.interactivebrokers.com", category: "Finance", description: "Global brokerage with low-cost trading across markets worldwide.", affiliate: true },
+  { name: "Kraken", url: "https://www.kraken.com", category: "Finance", description: "Cryptocurrency exchange known for security and deep liquidity.", affiliate: true },
+  { name: "M1 Finance", url: "https://www.m1.com", category: "Finance", description: "Investing and banking with automated, customizable portfolios.", affiliate: true },
+  { name: "Whoop", url: "https://www.whoop.com", category: "Biohacking", description: "Wearable that tracks recovery, strain and sleep for athletes.", affiliate: true },
+  { name: "Eight Sleep", url: "https://www.eightsleep.com", category: "Biohacking", description: "Smart mattress cover that optimizes sleep temperature automatically.", affiliate: true },
+  { name: "Ritual", url: "https://ritual.com", category: "Biohacking", description: "Transparent multivitamins with traceable, science-backed ingredients.", affiliate: true },
+  { name: "iHerb", url: "https://www.iherb.com", category: "Biohacking", description: "Huge selection of vitamins, supplements and wellness products.", affiliate: true },
 ];

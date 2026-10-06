@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ExternalLink, Search } from "lucide-react";
+import { ExternalLink, Search, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { RESOURCES, RESOURCE_CATEGORIES } from "@/components/landing/resources";
 
-const TITLE = "AI Resources Directory — 3ʙɪ";
-const DESC = "Hand-picked AI tools for assistants, writing, images and video, research, coding and productivity.";
+const TITLE = "AI & Partner Resources — 3ʙɪ";
+const DESC = "Hand-picked AI tools, SaaS, finance and biohacking picks worth your time.";
+const OG = "https://3bi.io/og-suite4-old.jpg";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -39,8 +40,8 @@ function ResourcesPage() {
       <SiteHeader />
       <main id="main" className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 md:pt-16">
         <p className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Resources</p>
-        <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl">AI tools <span className="text-primary">worth your time</span>.</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">{DESC}</p>
+        <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl">Hand-picked tools <span className="text-primary">worth your time</span>.</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">The AI tools and partner picks we actually use — assistants, writing, images and video, research, coding, productivity, SaaS, finance and biohacking.</p>
         <p className="mt-4 max-w-2xl rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">Disclosure: some links are affiliate links; 3ʙɪ may earn a commission at no cost to you.</p>
 
         <div className="relative mt-8 max-w-md">
@@ -64,6 +65,11 @@ function ResourcesPage() {
                     <h2 className="font-semibold">{r.name}</h2>
                     <p className="text-xs text-muted-foreground">{r.category}</p>
                   </div>
+                  {r.featured && (
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                      <Sparkles className="h-3 w-3" aria-hidden /> Featured
+                    </span>
+                  )}
                 </div>
                 <p className="mt-3 flex-1 text-sm text-muted-foreground">{r.description}</p>
                 <a href={r.url} target="_blank" rel="sponsored noopener noreferrer"

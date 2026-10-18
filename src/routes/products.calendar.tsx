@@ -10,7 +10,7 @@ export const Route = createFileRoute("/products/calendar")({
   component: () => (
     <ProductPage
       id="calendar"
-      headline={<>Bookings that <span className="text-primary">fill themselves</span>.</>}
+      headline={<>Online booking on <span className="text-primary">your own domain</span>.</>}
       lead="Share one link. Customers pick a meeting type and a time in their own time zone, and get a confirmation and invite from your business address."
       note="Live now at calendar.3bi.io — guests book without an account."
       showcase={{ src: showcase, alt: "3ʙɪ Calendar: a phone booking page with meeting types and open times, a desktop week view, and a booking confirmation with Add to calendar and Join Meets buttons", width: 1600, height: 1008, labels: ["Booking pages", "Meeting types", "Time zones", "Invites from your address", "Reminders", "Meets links"] }}

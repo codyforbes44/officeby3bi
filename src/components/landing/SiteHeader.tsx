@@ -11,9 +11,9 @@ export function Brand() {
   return (
     <Link to="/" className="flex min-w-0 items-center gap-2 font-display md:shrink-0" aria-label="Office by 3ʙɪ home">
       <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-7 w-7 shrink-0" />
-      <span className="flex min-w-0 items-baseline gap-1.5 leading-none">
-        <span className="truncate text-[17px] font-bold tracking-tight">Office</span>
-        <span className="shrink-0 text-xs font-medium tracking-wide text-muted-foreground">by 3ʙɪ</span>
+      <span className="flex min-w-0 items-baseline gap-1.5 leading-none sm:gap-2">
+        <span className="truncate text-[15px] font-bold tracking-tight sm:text-[17px]">Office</span>
+        <span className="shrink-0 text-[11px] font-medium tracking-wide text-muted-foreground sm:text-xs">by 3ʙɪ</span>
       </span>
     </Link>
   );

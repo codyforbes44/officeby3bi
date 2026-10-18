@@ -159,9 +159,15 @@
   0%, 22%, 100% { opacity: 0.45; box-shadow: none; }
   8% { opacity: 1; box-shadow: 0 0 24px color-mix(in oklab, var(--primary) 60%, transparent); }
 }
+.hero-flow-word { color: var(--muted-foreground); animation: hero-word 10s ease-in-out infinite; }
+@keyframes hero-word {
+  0%, 22%, 100% { color: var(--muted-foreground); }
+  8% { color: var(--primary); text-shadow: 0 0 12px color-mix(in oklab, var(--primary) 50%, transparent); }
+}
 @media (prefers-reduced-motion: reduce) {
   .hero-flow-signal { animation: none; stroke-dasharray: none; opacity: 0.4; }
   .hero-flow-node { animation: none; opacity: 0.8; }
+  .hero-flow-word { animation: none; color: var(--primary); }
 }
 
 /* 3ʙɪ Maps pins (Mapbox markers are plain DOM, styled here). */

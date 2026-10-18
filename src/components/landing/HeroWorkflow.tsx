@@ -2,15 +2,16 @@ import { CalendarDays, HardDrive, Mail, MapPin, Video } from "lucide-react";
 
 // Booking → meeting → recording → directions → follow-up email.
 const icons = [CalendarDays, Video, HardDrive, MapPin, Mail];
+export const WORKFLOW_STEPS = ["Booked", "Met", "Saved", "Arrived", "Followed up"] as const;
 const desktop = [[10, 30], [24, 78], [50, 90], [76, 78], [90, 30]] as const;
-const phone = [[8, 18], [8, 62], [50, 94], [92, 62], [92, 18]] as const;
+const strip = [[10, 50], [30, 50], [50, 50], [70, 50], [90, 50]] as const;
 
 function Scene({ pts, className }: { pts: readonly (readonly [number, number])[]; className: string }) {
   const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
   return (
-    <div className={`absolute inset-0 ${className}`}>
+    <div className={className}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        <path d={d} fill="none" className="stroke-primary/25" strokeWidth="0.25" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 1 }} />
+        <path d={d} fill="none" className="stroke-primary/25" style={{ strokeWidth: 1 }} vectorEffect="non-scaling-stroke" />
         <path d={d} fill="none" pathLength={100} className="hero-flow-signal stroke-primary" style={{ strokeWidth: 0.35 }} />
       </svg>
       {pts.map(([x, y], i) => {
@@ -26,11 +27,31 @@ function Scene({ pts, className }: { pts: readonly (readonly [number, number])[]
   );
 }
 
+/** Full background scene, tablet and up. */
 export function HeroWorkflow() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
-      <Scene pts={desktop} className="hidden md:block" />
-      <Scene pts={phone} className="md:hidden opacity-70" />
+    <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
+      <Scene pts={desktop} className="absolute inset-0" />
     </div>
+  );
+}
+
+/** Slim inline strip for phones, placed below the domain box. */
+export function HeroWorkflowStrip() {
+  return <div aria-hidden className="pointer-events-none relative h-14 w-full max-w-sm md:hidden"><Scene pts={strip} className="absolute inset-0" /></div>;
+}
+
+/** Caption that lights each step as its app icon glows. */
+export function HeroWorkflowCaption() {
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium sm:text-sm">
+      <span className="sr-only">One booking flows through every app: </span>
+      {WORKFLOW_STEPS.map((step, i) => (
+        <span key={step} className="flex items-center gap-2">
+          <span className="hero-flow-word" style={{ animationDelay: `${i * 2}s` }}>{step}</span>
+          {i < WORKFLOW_STEPS.length - 1 && <span aria-hidden className="text-muted-foreground/50">→</span>}
+        </span>
+      ))}
+    </p>
   );
 }

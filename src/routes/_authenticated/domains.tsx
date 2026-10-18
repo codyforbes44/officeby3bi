@@ -216,6 +216,7 @@ function DomainCard({ d }: { d: DomainRow }) {
             size="icon"
             variant="ghost"
             title="Remove domain"
+            aria-label="Remove domain"
             onClick={async () => {
               if (!confirm(`Remove ${d.name} and all its addresses?`)) return;
               try {

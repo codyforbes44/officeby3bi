@@ -57,14 +57,23 @@ export const Route = createFileRoute("/_authenticated/mail/$folder")({
   beforeLoad: ({ params }) => {
     if (!FOLDERS.some((f) => f.id === params.folder)) throw notFound();
   },
-  head: ({ params }) => ({
-    meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
-      { title: `${params.folder[0]?.toUpperCase()}${params.folder.slice(1)} — 3ʙɪ Mail` },
-      { name: "description", content: "Your 3ʙɪ Mail mailbox." },
-      { property: "og:title", content: "3ʙɪ Mail" },
-      { property: "og:description", content: "Your 3ʙɪ Mail mailbox." },
-    ],
-  }),
+  head: ({ params }) => {
+    const title = `${FOLDERS.find((folder) => folder.id === params.folder)?.label ?? "Mailbox"} — 3ʙɪ Mail`;
+    const descriptions: Record<string, string> = {
+      inbox: "Read incoming business email and follow up from your own domain in 3ʙɪ Mail.",
+      sent: "Review email you have sent from your business addresses in 3ʙɪ Mail.",
+      drafts: "Continue unfinished messages and prepare replies in 3ʙɪ Mail.",
+      archive: "Find conversations you have archived in 3ʙɪ Mail.",
+      spam: "Review unwanted messages and manage trusted senders in 3ʙɪ Mail.",
+      trash: "Review deleted messages before restoring or permanently removing them in 3ʙɪ Mail.",
+    };
+    const description = descriptions[params.folder] ?? "Manage your business email in 3ʙɪ Mail.";
+    return { meta: [
+      { name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" },
+      { title }, { name: "description", content: description },
+      { property: "og:title", content: title }, { property: "og:description", content: description },
+    ] };
+  },
   component: () => (
     <AppShell>
       <MailPage />

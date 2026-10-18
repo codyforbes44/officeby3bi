@@ -256,7 +256,7 @@ function MapsPage() {
 
   return (
     <div className="public-electric relative h-dvh w-full overflow-hidden bg-background text-foreground">
-      <h1 className="sr-only">3ʙɪ Maps</h1>
+      <h1 className="sr-only">3ʙɪ Maps — Search places and get directions</h1>
       <p className="sr-only" aria-live="polite">{announce}</p>
       <div className="absolute inset-0">
         <MapView center={center} zoom={zoomed ? 14 : 3} markers={markers} route={dirOpen ? res?.coords ?? null : null}

@@ -7,6 +7,7 @@ import heroBg from "@/assets/hero-bg.jpg";
 import { DomainStart } from "@/components/landing/DomainStart";
 import { Faq } from "@/components/landing/ProductPage";
 import { HomeSuite } from "@/components/landing/HomeSuite";
+import { HomeOsFeature } from "@/components/landing/HomeOsFeature";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS } from "@/components/landing/products";
@@ -87,6 +88,8 @@ function Home() {
             <HomeSuite />
           </div>
         </section>
+
+        <HomeOsFeature />
 
         <section aria-labelledby="workflow-heading" className="border-b border-border py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">

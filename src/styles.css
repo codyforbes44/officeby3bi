@@ -61,44 +61,45 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --gradient-hero: radial-gradient(60% 55% at 72% 15%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%);
   --shadow-glow: 0 28px 90px -36px color-mix(in oklab, var(--primary) 55%, transparent);
-  --background: oklch(0.145 0.015 220);
+  --background: oklch(0.13 0.02 235);
   --foreground: oklch(0.965 0.012 205);
-  --card: oklch(0.205 0.022 220);
+  --card: oklch(0.18 0.025 230);
   --card-foreground: oklch(0.965 0.012 205);
-  --popover: oklch(0.205 0.022 220);
+  --popover: oklch(0.18 0.025 230);
   --popover-foreground: oklch(0.965 0.012 205);
-  --primary: oklch(0.81 0.135 200);
-  --primary-foreground: oklch(0.145 0.015 220);
-  --secondary: oklch(0.24 0.025 220);
+  --primary: oklch(0.72 0.13 215);
+  --primary-foreground: oklch(0.13 0.02 235);
+  --secondary: oklch(0.2 0.025 230);
   --secondary-foreground: oklch(0.965 0.012 205);
-  --muted: oklch(0.24 0.02 220);
-  --muted-foreground: oklch(0.7 0.025 215);
-  --accent: oklch(0.27 0.035 215);
+  --muted: oklch(0.2 0.022 230);
+  --muted-foreground: oklch(0.74 0.02 220);
+  --accent: oklch(0.23 0.035 225);
   --accent-foreground: oklch(0.965 0.012 205);
   --destructive: oklch(0.65 0.21 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.33 0.035 210);
-  --input: oklch(0.33 0.035 210);
-  --ring: oklch(0.81 0.135 200);
-  --chart-1: oklch(0.81 0.135 200);
+  --border: oklch(0.27 0.03 225);
+  --input: oklch(0.27 0.03 225);
+  --ring: oklch(0.72 0.13 215);
+  --chart-1: oklch(0.72 0.13 215);
   --chart-2: oklch(0.7 0.15 200);
   --chart-3: oklch(0.75 0.16 70);
   --chart-4: oklch(0.65 0.2 300);
   --chart-5: oklch(0.65 0.21 25);
-  --sidebar: oklch(0.18 0.02 220);
+  --sidebar: oklch(0.155 0.022 232);
   --sidebar-foreground: oklch(0.93 0.012 205);
-  --sidebar-primary: oklch(0.81 0.135 200);
-  --sidebar-primary-foreground: oklch(0.145 0.015 220);
-  --sidebar-accent: oklch(0.24 0.025 220);
+  --sidebar-primary: oklch(0.72 0.13 215);
+  --sidebar-primary-foreground: oklch(0.13 0.02 235);
+  --sidebar-accent: oklch(0.2 0.025 230);
   --sidebar-accent-foreground: oklch(0.965 0.012 205);
-  --sidebar-border: oklch(0.3 0.03 215);
-  --sidebar-ring: oklch(0.81 0.135 200);
+  --sidebar-border: oklch(0.25 0.03 225);
+  --sidebar-ring: oklch(0.72 0.13 215);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -184,31 +185,31 @@
 /* Shared Electric Cyan system for public and authenticated product surfaces. */
 .public-electric,
 .home-electric {
-  --background: oklch(0.145 0.015 220);
+  --background: oklch(0.13 0.02 235);
   --foreground: oklch(0.965 0.012 205);
-  --card: oklch(0.205 0.022 220);
+  --card: oklch(0.18 0.025 230);
   --card-foreground: oklch(0.965 0.012 205);
-  --popover: oklch(0.205 0.022 220);
+  --popover: oklch(0.18 0.025 230);
   --popover-foreground: oklch(0.965 0.012 205);
-  --primary: oklch(0.81 0.135 200);
-  --primary-foreground: oklch(0.145 0.015 220);
-  --secondary: oklch(0.24 0.025 220);
+  --primary: oklch(0.72 0.13 215);
+  --primary-foreground: oklch(0.13 0.02 235);
+  --secondary: oklch(0.2 0.025 230);
   --secondary-foreground: oklch(0.965 0.012 205);
-  --muted: oklch(0.24 0.02 220);
-  --muted-foreground: oklch(0.7 0.025 215);
-  --accent: oklch(0.27 0.035 215);
+  --muted: oklch(0.2 0.022 230);
+  --muted-foreground: oklch(0.74 0.02 220);
+  --accent: oklch(0.23 0.035 225);
   --accent-foreground: oklch(0.965 0.012 205);
-  --border: oklch(0.33 0.035 210);
-  --input: oklch(0.33 0.035 210);
-  --ring: oklch(0.81 0.135 200);
-  --sidebar: oklch(0.18 0.02 220);
+  --border: oklch(0.27 0.03 225);
+  --input: oklch(0.27 0.03 225);
+  --ring: oklch(0.72 0.13 215);
+  --sidebar: oklch(0.155 0.022 232);
   --sidebar-foreground: oklch(0.93 0.012 205);
-  --sidebar-primary: oklch(0.81 0.135 200);
-  --sidebar-primary-foreground: oklch(0.145 0.015 220);
-  --sidebar-accent: oklch(0.24 0.025 220);
+  --sidebar-primary: oklch(0.72 0.13 215);
+  --sidebar-primary-foreground: oklch(0.13 0.02 235);
+  --sidebar-accent: oklch(0.2 0.025 230);
   --sidebar-accent-foreground: oklch(0.965 0.012 205);
-  --sidebar-border: oklch(0.3 0.03 215);
-  --sidebar-ring: oklch(0.81 0.135 200);
+  --sidebar-border: oklch(0.25 0.03 225);
+  --sidebar-ring: oklch(0.72 0.13 215);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --gradient-hero: radial-gradient(60% 55% at 72% 15%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%);
@@ -221,8 +222,9 @@
 .public-electric main > section:nth-of-type(even) { background-color: var(--sidebar); }
 .public-electric input, .public-electric textarea, .public-electric select { background-color: color-mix(in oklab, var(--card) 90%, transparent); border-color: color-mix(in oklab, var(--primary) 22%, transparent); }
 .public-electric details, .public-electric article { border-color: color-mix(in oklab, var(--primary) 16%, transparent); }
-.home-gradient-text { color: var(--primary); }
-.home-signal { background-image: linear-gradient(color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--primary) 5%, transparent) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 80%); }
+.home-gradient-text { background: linear-gradient(90deg, oklch(0.85 0.08 205), oklch(0.72 0.13 215)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.3em; font-size: 0.75rem; color: var(--primary); }
+.home-signal { background-image: linear-gradient(color-mix(in oklab, var(--primary) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--primary) 7%, transparent) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, black, transparent 80%); }
 
 /* Authenticated workspace chrome. Keep these selectors away from email/file preview content. */
 .secure-electric {

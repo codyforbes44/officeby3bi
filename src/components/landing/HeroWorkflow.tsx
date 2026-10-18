@@ -11,7 +11,7 @@ function Scene({ pts, className }: { pts: readonly (readonly [number, number])[]
     <div className={`absolute inset-0 ${className}`}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <path d={d} fill="none" className="stroke-primary/25" strokeWidth="0.25" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 1 }} />
-        <path d={d} fill="none" pathLength={100} className="hero-flow-signal stroke-primary" vectorEffect="non-scaling-stroke" style={{ strokeWidth: 2 }} />
+        <path d={d} fill="none" pathLength={100} className="hero-flow-signal stroke-primary" style={{ strokeWidth: 0.35 }} />
       </svg>
       {pts.map(([x, y], i) => {
         const Icon = icons[i];

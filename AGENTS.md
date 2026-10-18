@@ -29,5 +29,6 @@
 
 - 3ʙɪ Drive lives in the same app: `drive.*` hosts redirect `/` to `/drive`. Booking, Drive, spam and MCP rules live in `src/lib/AGENTS.md`.
 - Public marketing pages share `src/components/landing/` (SiteHeader with bottom-sheet menu below md, SiteFooter, ProductMock, ProductPage) and read the product list from `products.ts`; product pages live at `/products/*` so they never collide with in-app routes like `/calendar` and `/drive`.
+- The homepage suite overview lives in `HomeSuite.tsx` and derives its tabs and benefits from `products.ts`; this keeps product positioning consistent while preserving domain onboarding in the index route.
 
 - Every public, guest-facing, and authenticated page uses the Electric Cyan system with Space Grotesk/DM Sans; secure tools use the scoped workspace treatment while external content previews remain isolated.

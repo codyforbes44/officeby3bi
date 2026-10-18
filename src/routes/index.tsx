@@ -8,6 +8,7 @@ import { DomainStart } from "@/components/landing/DomainStart";
 import { Faq } from "@/components/landing/ProductPage";
 import { HomeSuite } from "@/components/landing/HomeSuite";
 import { HomeOsFeature } from "@/components/landing/HomeOsFeature";
+import { HeroWorkflow } from "@/components/landing/HeroWorkflow";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS } from "@/components/landing/products";
@@ -62,9 +63,10 @@ function Home() {
       <main>
         <section className="relative isolate overflow-hidden border-b border-border">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <img src={heroBg} alt="" fetchPriority="high" className="hero-pulse-image h-full w-full object-cover opacity-60" />
+            <img src={heroBg} alt="" fetchPriority="high" className="hero-pulse-image h-full w-full object-cover opacity-50" />
             <div className="absolute inset-0 bg-background/60" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/30 to-background" />
+            <HeroWorkflow />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
           </div>
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-9 pt-12 text-center sm:px-6 sm:pb-10 sm:pt-16">
             <p className="text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>

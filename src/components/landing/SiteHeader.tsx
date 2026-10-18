@@ -73,7 +73,7 @@ export function SiteHeader() {
           ) : (
             <>
               <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to="/auth">Sign in</Link></Button>
-              <Button asChild className="h-11 px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
+              <Button asChild className="h-11 px-3 sm:px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
             </>
           )}
           <Sheet open={open} onOpenChange={setOpen}>

@@ -107,7 +107,7 @@ function AuthPage() {
             ))}
           </ul>
         </div>
-        <span className="text-xs text-muted-foreground">© 3ʙɪ</span>
+        <a href={BRAND.website} className="text-xs text-muted-foreground">Part of {BRAND.name} · {BRAND.location}</a>
       </div>
       <div className="relative flex flex-col items-center justify-center bg-[image:var(--gradient-hero)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
         <a href="/" className="mb-8 flex items-center gap-2 font-display text-2xl font-bold lg:hidden">
@@ -162,6 +162,11 @@ function AuthPage() {
             {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}
           </button>
         </form>
+        <div className="mt-5 flex max-w-sm flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
+          <a href={BRAND.callHref}>{BRAND.phone}</a>
+          <a href={BRAND.smsHref}>Text us</a>
+        </div>
       </div>
     </div>
   );

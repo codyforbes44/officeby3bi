@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Resolve stored SEO failures: accessible names, page metadata and sitemap discovery; verified real signed-in inbox, six folder previews, published sitemap and 10 passing tests; changes await publish
+- [ ] Confirm whether to add the suggested own-domain email guide (requires user approval)
 - [x] Finish Google Search Console verification and submit the published-site sitemap (approved publish; live tag and 18-page XML verified)
 - [x] Update official parent-brand contacts, support delivery, legal pages and metadata; verify contact flows
 - [x] Refactor homepage positioning, suite showcase and signup path; verified phone, tablet and desktop layouts, product tabs, FAQ and domain signup

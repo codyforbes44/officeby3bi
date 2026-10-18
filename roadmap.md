@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Correct current SEO findings for legal/product headings, Maps directions accessibility and page-specific social previews; verify rendered pages
 - [x] Resolve stored SEO failures: accessible names, page metadata and sitemap discovery; verified real signed-in inbox, six folder previews, published sitemap and 10 passing tests; changes await publish
 - [x] Add and verify the approved own-domain email guide, sign-in link and sitemap entry; checked 390/820/1280 layouts, metadata, 19-page XML and 10 tests; awaits publish
 - [x] Finish Google Search Console verification and submit the published-site sitemap (approved publish; live tag and 18-page XML verified)

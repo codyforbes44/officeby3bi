@@ -12,6 +12,7 @@ export const Route = createFileRoute("/m/$code")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => <MeetingPage code={Route.useParams().code} />,

@@ -35,7 +35,7 @@ type Label = (typeof LABELS)[number]["id"];
 export const Route = createFileRoute("/_authenticated/gmail")({
   validateSearch: z.object({ id: z.string().optional(), label: z.enum(["INBOX", "STARRED", "SENT", "ALL"]).optional() }),
   head: () => ({
-    meta: [
+    meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: "Gmail — 3ʙɪ Mail" },
       { name: "description", content: "Read your Gmail inbox inside 3ʙɪ Mail." },
       { property: "og:title", content: "Gmail — 3ʙɪ Mail" },

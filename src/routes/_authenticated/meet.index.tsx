@@ -15,7 +15,7 @@ const DESC = "Start or schedule a video meeting, manage your personal room and f
 
 export const Route = createFileRoute("/_authenticated/meet/")({
   head: () => ({
-    meta: [
+    meta: [{ name: "twitter:card", content: "summary" }, 
       { title: TITLE },
       { name: "description", content: DESC },
       { property: "og:title", content: TITLE },

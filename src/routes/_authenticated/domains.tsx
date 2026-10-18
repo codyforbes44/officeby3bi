@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 export const Route = createFileRoute("/_authenticated/domains")({
   validateSearch: z.object({ d: z.string().optional() }),
   head: () => ({
-    meta: [
+    meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: "Domains — 3ʙɪ Mail" },
       { name: "description", content: "Connect your domain and create email addresses." },
       { property: "og:title", content: "Domains — 3ʙɪ Mail" },

@@ -21,7 +21,7 @@ import { createMeeting } from "@/lib/meet.functions";
 import { occurrences, REPEAT_LABEL, repeatToRule, ruleToRepeat, type Repeat } from "@/lib/recurrence";
 
 export const Route = createFileRoute("/_authenticated/calendar/")({
-  head: () => ({ meta: [{ title: "Calendar — 3ʙɪ Calendar" }, { name: "description", content: "Your 3ʙɪ calendar and bookings." }] }),
+  head: () => ({ meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, { title: "Calendar — 3ʙɪ Calendar" }, { name: "description", content: "Your 3ʙɪ calendar and bookings." }, { property: "og:title", content: "Calendar — 3ʙɪ Calendar" }, { property: "og:description", content: "Your 3ʙɪ calendar and bookings." }] }),
   component: CalendarPage,
 });
 

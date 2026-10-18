@@ -5,6 +5,7 @@ const TITLE = "Join a 3ʙɪ meeting";
 const DESC = "Join your meeting with one link — no account needed. Check your camera and mic, then wait for the host.";
 
 export const Route = createFileRoute("/m/$code")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: TITLE },

@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "crypto";
 
 // Daily: permanently delete Drive items that have been in Trash for 30+ days.
 export const Route = createFileRoute("/api/public/drive-purge")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

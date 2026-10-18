@@ -9,6 +9,7 @@ import backdrop from "@/assets/hero-bg.jpg";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/install")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Download 3ʙɪ — Mail, Calendar, Drive, Meets & Maps" },
     { name: "description", content: "Install 3ʙɪ on your phone or computer. Mail, Calendar, Drive, Meets and Maps in one browser-installed app." },

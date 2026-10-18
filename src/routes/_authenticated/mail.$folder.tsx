@@ -52,6 +52,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ id: z.string().optional(), mailbox: z.string().optional() }),
   beforeLoad: ({ params }) => {
     if (!FOLDERS.some((f) => f.id === params.folder)) throw notFound();

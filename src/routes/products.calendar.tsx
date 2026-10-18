@@ -5,6 +5,7 @@ import { CalendarShowcase } from "@/components/landing/CalendarShowcase";
 import showcase from "@/assets/calendar-showcase.jpg";
 
 export const Route = createFileRoute("/products/calendar")({
+  staticData: { sitemap: true },
   head: () => productHead("3ʙɪ Calendar — Online booking on your own domain", "Share a booking page, offer many meeting types, and send invites and reminders from your own email address. Guests book in seconds, no account needed.", "og-calendar.jpg"),
   component: () => (
     <ProductPage

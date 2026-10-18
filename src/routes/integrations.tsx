@@ -15,6 +15,7 @@ const OG = "https://3bi.io/og-integrations.jpg?v=11";
 const DESC = "Every way 3ʙɪ connects: MCP server for AI tools, Meta Muse, Gmail, any domain provider, calendar invites for Google, Apple and Outlook, Meets, Drive and Mapbox-powered Maps.";
 
 export const Route = createFileRoute("/integrations")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },

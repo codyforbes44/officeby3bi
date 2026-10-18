@@ -19,6 +19,7 @@ const TITLE = "Office by Ʒʙɪ — Your business, connected";
 const DESC = "Mail, bookings, files, meetings and maps on your own domain. From Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and Texoma.";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   beforeLoad: () => {
     if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
     if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });

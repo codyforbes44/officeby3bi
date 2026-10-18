@@ -10,6 +10,7 @@ const TITLE = "Contact Office by Ʒʙɪ — Durant, OK";
 const DESC = "Call or text 580-238-4777, email support@3bi.io, or send us a message. Local AI resources and Office support in Durant, Bryan County and Texoma.";
 
 export const Route = createFileRoute("/contact")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },

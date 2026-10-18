@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/oauth/gmail/return")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Connecting Gmail — 3ʙɪ Mail" },

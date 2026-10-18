@@ -14,6 +14,7 @@ const TITLE = "3ʙɪ Meets";
 const DESC = "Start or schedule a video meeting, manage your personal room and find your recordings and AI notes.";
 
 export const Route = createFileRoute("/_authenticated/meet/")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [{ name: "twitter:card", content: "summary" }, 
       { title: TITLE },

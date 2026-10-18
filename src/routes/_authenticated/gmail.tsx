@@ -33,6 +33,7 @@ const LABELS = [
 type Label = (typeof LABELS)[number]["id"];
 
 export const Route = createFileRoute("/_authenticated/gmail")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ id: z.string().optional(), label: z.enum(["INBOX", "STARRED", "SENT", "ALL"]).optional() }),
   head: () => ({
     meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 

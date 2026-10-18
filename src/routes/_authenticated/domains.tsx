@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/domains")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ d: z.string().optional() }),
   head: () => ({
     meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 

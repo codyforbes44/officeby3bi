@@ -3,6 +3,7 @@ import { LegalPage, legalHead } from "@/components/landing/LegalPage";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/privacy")({
+  staticData: { sitemap: true },
   head: () => legalHead("/privacy", "Privacy Policy", "How 3ʙɪ collects, uses and protects your data and email."),
   component: () => (
     <LegalPage title="Privacy Policy" updated="October 18, 2026">

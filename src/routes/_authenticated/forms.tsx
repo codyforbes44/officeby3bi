@@ -13,6 +13,7 @@ const KINDS = ["all", "contact", "integrations"] as const;
 type Kind = (typeof KINDS)[number];
 
 export const Route = createFileRoute("/_authenticated/forms")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ id: z.string().optional(), kind: z.enum(KINDS).optional() }),
   head: () => ({
     meta: [

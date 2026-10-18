@@ -9,6 +9,7 @@ import { finalizeMeeting } from "@/lib/meet.finalize.server";
  */
 
 export const Route = createFileRoute("/api/public/livekit-webhook")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

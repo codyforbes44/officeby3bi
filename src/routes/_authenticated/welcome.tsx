@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 export const SKIP_KEY = "3bi-welcome-skipped";
 
 export const Route = createFileRoute("/_authenticated/welcome")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: "Welcome to 3ʙɪ" },

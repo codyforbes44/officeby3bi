@@ -25,6 +25,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ tab: z.enum(["overview", "users", "domains", "addresses", "emails", "resend"]).optional() }),
   head: () => ({
     meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 

@@ -24,6 +24,7 @@ const search = z.object({
 const DESC = "Search any business or address and get live-traffic driving, walking and cycling directions. Powered by Mapbox, from the 3ʙɪ Suite.";
 
 export const Route = createFileRoute("/maps")({
+  staticData: { sitemap: true },
   validateSearch: search,
   head: ({ match }) => {
     const s = match.search as z.infer<typeof search>;

@@ -5,6 +5,7 @@ import { MailShowcase } from "@/components/landing/MailShowcase";
 import showcase from "@/assets/mail-showcase.jpg";
 
 export const Route = createFileRoute("/products/mail")({
+  staticData: { sitemap: true },
   head: () => productHead("3ʙɪ Mail — Business email on your own domain", "Send and receive as hello@yourbusiness.com. Aliases for every role, AI summaries and replies when you ask, smart spam control — on any device.", "og-mail.jpg"),
   component: () => (
     <ProductPage

@@ -13,6 +13,7 @@ import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
   head: () => ({
     meta: [

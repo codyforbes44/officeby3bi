@@ -5,6 +5,7 @@ import { ProductPage, productHead } from "@/components/landing/ProductPage";
 import showcase from "@/assets/drive-showcase.jpg";
 
 export const Route = createFileRoute("/products/drive")({
+  staticData: { sitemap: true },
   head: () => productHead("3ʙɪ Drive — Private file storage and sharing", "Store, preview and share photos, videos, PDFs and Office files. Private by default, with team access and password-protected links.", "og-drive.jpg"),
   component: () => (
     <ProductPage

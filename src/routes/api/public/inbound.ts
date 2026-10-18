@@ -20,6 +20,7 @@ function parseAddr(s: string) {
 }
 
 export const Route = createFileRoute("/api/public/inbound")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

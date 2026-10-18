@@ -10,22 +10,21 @@ import { Label } from "@/components/ui/label";
 import { signInWithAddress } from "@/lib/auth.functions";
 import { z } from "zod";
 import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Sign in — 3ʙɪ Suite" },
+      { title: "Sign in — Office by Ʒʙɪ" },
       { name: "description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
-      { property: "og:title", content: "Sign in — 3ʙɪ Suite" },
+      { property: "og:title", content: "Sign in — Office by Ʒʙɪ" },
       { property: "og:description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://3bi.io/og.jpg?v=11" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "https://3bi.io/og.jpg?v=11" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: `${BRAND.appWebsite}/auth` },
+      { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/auth` }],
   }),
   component: AuthPage,
 });
@@ -59,7 +58,7 @@ function AuthPage() {
       if (mode === "in") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
-          // Fall back to signing in with one of your own mail addresses (e.g. c@3bi.io).
+          // Fall back to signing in with one of your own mail addresses.
           const r = await signInWithAddress({ data: { email, password } }).catch(() => null);
           if (!r?.ok) throw error;
           const { error: e2 } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });

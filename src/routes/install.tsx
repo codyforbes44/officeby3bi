@@ -6,6 +6,7 @@ import { InstallDownloadButton } from "@/components/landing/InstallDownloadButto
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-icon.png";
 import backdrop from "@/assets/hero-bg.jpg";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/install")({
   head: () => ({ meta: [
@@ -14,8 +15,9 @@ export const Route = createFileRoute("/install")({
     { property: "og:title", content: "Download 3ʙɪ — Five apps. One icon." },
     { property: "og:description", content: "Get 3ʙɪ on your home screen or desktop, with Mail, Calendar, Drive, Meets and Maps together." },
     { property: "og:type", content: "website" },
+    { property: "og:url", content: `${BRAND.appWebsite}/install` },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  ], links: [{ rel: "canonical", href: `${BRAND.appWebsite}/install` }] }),
   component: InstallPage,
 });
 

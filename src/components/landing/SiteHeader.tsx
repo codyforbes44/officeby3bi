@@ -1,11 +1,11 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Download, Menu, Plug, Sparkles } from "lucide-react";
+import { ChevronDown, Download, Menu, Monitor, Plug, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { PRODUCTS } from "./products";
+import { OS_URL, PRODUCTS } from "./products";
 
 export function Brand() {
   return (

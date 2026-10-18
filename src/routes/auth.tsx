@@ -1,5 +1,5 @@
 import logoIcon from "@/assets/logo-icon.png";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -167,6 +167,7 @@ function AuthPage() {
           <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
           <a href={BRAND.callHref}>{BRAND.phone}</a>
           <a href={BRAND.smsHref}>Text us</a>
+          <Link to="/how-to-set-up-email-with-own-domain" className="w-full text-center hover:text-primary">How to set up email with your own domain</Link>
         </div>
       </div>
     </div>

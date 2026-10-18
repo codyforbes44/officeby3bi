@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Page-specific titles, descriptions and social metadata belong to leaf route heads; the root provides only sitewide defaults so pages cannot inherit generic previews.
 - Sitemap static URLs derive from required per-route `staticData.sitemap` decisions via `src/lib/sitemap.ts`; private subtrees and guest-specific links stay excluded so new routes cannot leak into search by default.
 - Official parent identity, contact channels and Organization schema are centralized in `src/lib/brand.ts`; support delivery uses these constants without changing user-owned mailboxes or booking senders.
 - The public /install page uses a browser-aware install control with platform instructions when no native prompt is available; keep manifest-only installability without an app-shell service worker so previews and updates remain uncached.

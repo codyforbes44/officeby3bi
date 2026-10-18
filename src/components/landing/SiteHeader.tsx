@@ -61,6 +61,7 @@ export function SiteHeader() {
           ))}
           <Button asChild variant="ghost"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
           <Button asChild variant="ghost"><Link to="/resources" activeProps={{ className: "text-primary" }}>Resources</Link></Button>
+          <Button asChild variant="ghost"><a href={OS_URL} target="_blank" rel="noopener" className="gap-1.5">3ʙɪ OS<span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-primary-foreground">New</span></a></Button>
         </nav>
         <div className="flex items-center gap-1 md:ml-auto md:gap-2">
           {signedIn ? (
@@ -78,6 +79,11 @@ export function SiteHeader() {
             <SheetContent side="bottom" className="public-electric max-h-[90dvh] overflow-y-auto rounded-t-xl border-primary/20 bg-card pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted" />
+              <a href={OS_URL} target="_blank" rel="noopener" onClick={() => setOpen(false)} className="mb-4 flex min-h-16 items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 active:bg-accent">
+                <Monitor className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+                <span className="min-w-0 flex-1"><span className="block font-display font-semibold">3ʙɪ OS</span><span className="block text-xs text-muted-foreground">Your whole business on one screen</span></span>
+                <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">New</span>
+              </a>
               <p className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Products</p>
               <ul className="mt-2 grid grid-cols-2 gap-2">
                 {PRODUCTS.map((p) => (

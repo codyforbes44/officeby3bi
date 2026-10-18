@@ -37,3 +37,4 @@ export const PRODUCTS: Product[] = [
     points: ["Find businesses and addresses as you type", "Live-traffic driving, walking and cycling directions", "Directions on every booking page"],
   },
 ];
+export const OS_URL = "https://os.3bi.io";

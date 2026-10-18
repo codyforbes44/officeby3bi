@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Brand } from "./SiteHeader";
-import { PRODUCTS } from "./products";
+import { OS_URL, PRODUCTS } from "./products";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -21,6 +21,7 @@ export function SiteFooter() {
         <nav aria-label="Company">
           <h2 className="font-display font-semibold">Company</h2>
           <ul className="mt-2 text-muted-foreground">
+            <li><a href={OS_URL} target="_blank" rel="noopener" className={link}>3ʙɪ OS</a></li>
             <li><Link to="/integrations" className={link}>Integrations</Link></li>
             <li><Link to="/resources" className={link}>AI resources</Link></li>
             <li><Link to="/install" className={link}>Download 3ʙɪ</Link></li>

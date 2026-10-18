@@ -20,6 +20,7 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
@@ -106,6 +107,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -291,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
   '/resources': typeof ResourcesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -336,6 +343,7 @@ export interface FileRoutesByTo {
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
   '/resources': typeof ResourcesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -383,6 +391,7 @@ export interface FileRoutesById {
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
   '/resources': typeof ResourcesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
     | '/maps'
     | '/privacy'
     | '/resources'
+    | '/sitemap.xml'
     | '/terms'
     | '/admin'
     | '/domains'
@@ -475,6 +485,7 @@ export interface FileRouteTypes {
     | '/maps'
     | '/privacy'
     | '/resources'
+    | '/sitemap.xml'
     | '/terms'
     | '/admin'
     | '/domains'
@@ -521,6 +532,7 @@ export interface FileRouteTypes {
     | '/maps'
     | '/privacy'
     | '/resources'
+    | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/domains'
@@ -568,6 +580,7 @@ export interface RootRouteChildren {
   MapsRoute: typeof MapsRoute
   PrivacyRoute: typeof PrivacyRoute
   ResourcesRoute: typeof ResourcesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
   MCodeRoute: typeof MCodeRoute
@@ -668,6 +681,13 @@ declare module '@tanstack/react-router' {
       path: '/resources'
       fullPath: '/resources'
       preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -950,6 +970,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapsRoute: MapsRoute,
   PrivacyRoute: PrivacyRoute,
   ResourcesRoute: ResourcesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
   MCodeRoute: MCodeRoute,

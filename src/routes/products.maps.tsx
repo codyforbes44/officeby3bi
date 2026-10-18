@@ -6,6 +6,7 @@ import { MapsTry } from "@/components/landing/MapsTry";
 import { MapsShowcase } from "@/components/landing/MapsShowcase";
 
 export const Route = createFileRoute("/products/maps")({
+  staticData: { sitemap: true },
   head: () => productHead("3ʙɪ Maps — Maps and live-traffic directions for your business", "Maps and live-traffic directions for your business, powered by Mapbox. Business search as you type, turn-by-turn routes, and directions on every booking page.", "og-maps.jpg"),
   component: () => (
     <ProductPage

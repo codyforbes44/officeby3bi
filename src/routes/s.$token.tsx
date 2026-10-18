@@ -10,6 +10,7 @@ import { fmtBytes } from "@/lib/drive-client";
 import { openPublicLink } from "@/lib/drive.functions";
 
 export const Route = createFileRoute("/s/$token")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Shared file — 3ʙɪ Drive" },

@@ -3,6 +3,7 @@ import { LegalPage, legalHead } from "@/components/landing/LegalPage";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/terms")({
+  staticData: { sitemap: true },
   head: () => legalHead("/terms", "Terms of Service", "The terms that apply when you use 3ʙɪ."),
   component: () => (
     <LegalPage title="Terms of Service" updated="October 18, 2026">

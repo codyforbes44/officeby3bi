@@ -11,6 +11,7 @@ const TITLE = "AI & Partner Resources — Office by Ʒʙɪ";
 const DESC = "AI tools and partner picks from Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and the Texoma region.";
 
 export const Route = createFileRoute("/resources")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },

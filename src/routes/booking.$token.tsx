@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BookingShell } from "@/components/calendar/BookingShell";
 
 export const Route = createFileRoute("/booking/$token")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Manage your booking — 3ʙɪ Calendar" }, { name: "description", content: "Cancel or reschedule your booking." },
     { property: "og:title", content: "Manage your booking" }, { property: "og:description", content: "Cancel or reschedule your booking." },

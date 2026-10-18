@@ -4,6 +4,7 @@ import { BookingShell, pageQuery } from "@/components/calendar/BookingShell";
 import { Clock, MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/book/$page/")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(pageQuery(params.page));
     if (!p) throw notFound();

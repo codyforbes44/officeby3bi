@@ -77,9 +77,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "google-site-verification", content: "wu-bSbNoJMNI-fUf5k2HaPoht_6DTuMc9zq4B5GkbaQ" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#14161c" },
       { name: "apple-mobile-web-app-capable", content: "yes" },

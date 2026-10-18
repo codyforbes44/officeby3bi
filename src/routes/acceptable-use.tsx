@@ -3,6 +3,7 @@ import { LegalPage, legalHead } from "@/components/landing/LegalPage";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/acceptable-use")({
+  staticData: { sitemap: true },
   head: () => legalHead("/acceptable-use", "Acceptable Use Policy", "What you can and can't do with 3ʙɪ."),
   component: () => (
     <LegalPage title="Acceptable Use Policy" updated="October 18, 2026">

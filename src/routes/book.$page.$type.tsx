@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BookingShell, pageQuery } from "@/components/calendar/BookingShell";
 
 export const Route = createFileRoute("/book/$page/$type")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => {
     const p = await context.queryClient.ensureQueryData(pageQuery(params.page));
     const t = p?.types.find((x) => x.slug === params.type);

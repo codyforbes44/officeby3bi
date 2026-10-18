@@ -3,6 +3,7 @@ import { LegalPage, legalHead } from "@/components/landing/LegalPage";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/products/meet_/acceptable-use")({
+  staticData: { sitemap: true },
   head: () => legalHead("/products/meet/acceptable-use", "Meets Acceptable Use Policy", "What is and isn't allowed in 3ʙɪ Meets video calls."),
   component: () => (
     <LegalPage title="3ʙɪ Meets Acceptable Use Policy" updated="October 18, 2026">

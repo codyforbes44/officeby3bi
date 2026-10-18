@@ -3,6 +3,7 @@ import { LegalPage, legalHead } from "@/components/landing/LegalPage";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/products/meet_/terms")({
+  staticData: { sitemap: true },
   head: () => legalHead("/products/meet/terms", "Meets Terms of Service", "The terms for hosting and joining video meetings on 3ʙɪ Meets."),
   component: () => (
     <LegalPage title="3ʙɪ Meets Terms of Service" updated="October 18, 2026">

@@ -33,6 +33,7 @@ const search = z.object({
 });
 
 export const Route = createFileRoute("/_authenticated/drive")({
+  staticData: { sitemap: false },
   validateSearch: search,
   head: () => ({ meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, { title: "Drive — 3ʙɪ Drive" }, { name: "description", content: "Store, preview and share your files with 3ʙɪ Drive." }, { property: "og:title", content: "Drive — 3ʙɪ Drive" }, { property: "og:description", content: "Store, preview and share your files with 3ʙɪ Drive." }] }),
   component: DrivePage,

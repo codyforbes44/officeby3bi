@@ -5,6 +5,7 @@ const TITLE = "Join a 3ʙɪ personal room";
 const DESC = "Join this personal meeting room with one link — no account needed.";
 
 export const Route = createFileRoute("/r/$slug")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: TITLE },

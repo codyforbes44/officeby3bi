@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Finish Google Search Console verification and submit the published-site sitemap (approved publish; live tag and 18-page XML verified)
 - [x] Update official parent-brand contacts, support delivery, legal pages and metadata; verify contact flows
 - [x] Refactor homepage positioning, suite showcase and signup path; verified phone, tablet and desktop layouts, product tabs, FAQ and domain signup
 - [x] Dedicated 3ʙɪ install page with browser-aware download button and cyan phone preview; verified prompt handling, fallback instructions and phone layout
@@ -6,7 +7,7 @@
 - [x] 3ʙɪ Meets app (LiveKit keys saved): dashboard, instant/scheduled meetings, personal rooms, waiting room, host controls, recording, captions, calendar + booking Meets links
 - [x] Signed-in E2E: dashboard → instant meeting → lobby → joined live as host; event/type dialogs verified
 - [x] meet.3bi.io DNS at GoDaddy — domain active; meet.* redirect fixed to /products/meet
-- [ ] Publish the live site (crash fix + Meets + calendar links + meet.* redirect fix)
+- [x] Publish the live site (crash fix + Meets + calendar links + meet.* redirect fix)
 - [x] 3ʙɪ Maps: /maps (search, directions, saved places), booking-page mini map + email directions link, /products/maps, menu + homepage
 - [ ] maps.3bi.io DNS at GoDaddy + connect in Project Settings → Domains (user)
 - [x] Restyle every authenticated workspace and secure overlay with the Electric Cyan system; verified 11 signed-in routes at 390, 820 and 1440px with no overflow or runtime errors

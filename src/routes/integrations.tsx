@@ -78,6 +78,7 @@ const TOGETHER = [
   { a: MapPin, b: CalendarDays, t: "Maps → Bookings", d: "In-person bookings show a map and a directions link." },
   { a: Video, b: HardDrive, t: "Meets → Drive", d: "Recordings land in a Meet Recordings folder." },
   { a: Sparkles, b: Mail, t: "Meets → Mail", d: "AI notes arrive in your inbox from your own address." },
+  { a: Sparkles, b: Video, t: "All five → 3ʙɪ OS", d: "Mail, Calendar, Drive, Meets and Maps on one screen — TV, PC or phone." },
 ];
 
 function Code({ label, children }: { label: string; children: string }) {

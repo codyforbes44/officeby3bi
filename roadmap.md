@@ -10,3 +10,4 @@
 - [ ] maps.3bi.io DNS at GoDaddy + connect in Project Settings → Domains (user)
 - [x] Restyle every authenticated workspace and secure overlay with the Electric Cyan system; verified 11 signed-in routes at 390, 820 and 1440px with no overflow or runtime errors
 - [x] Full-app review: suite-wide wording fixed; 15 public pages at 390/820/1440 and 12 signed-in pages at 390/1440 checked with no overflow or errors
+- [x] Feature 3ʙɪ OS: header/phone menu link with New tag, footer link, homepage featured section, Integrations card

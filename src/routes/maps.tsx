@@ -232,7 +232,7 @@ function MapsPage() {
     <div>
       <div className="flex items-center justify-between gap-2 px-3 pb-2 md:pt-3">
         {dirOpen ? (
-          <button onClick={closeDirections} className="flex min-h-11 items-center gap-1.5 rounded-lg pr-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ArrowLeft className="h-4 w-4" aria-hidden /> Directions</button>
+          <Button variant="ghost" aria-label="Close directions" onClick={closeDirections} className="min-h-11 gap-1.5 px-0 pr-2 text-sm font-medium"><ArrowLeft className="h-4 w-4" aria-hidden /> Directions</Button>
         ) : (
           <Link to="/" className="flex min-h-11 items-center font-display text-lg font-bold text-primary">3ʙɪ <span className="ml-1 text-sm font-semibold text-foreground">Maps</span></Link>
         )}

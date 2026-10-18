@@ -2,10 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
 
 export const Route = createFileRoute("/terms")({
-  head: () => legalHead("/terms", "Terms of Service", "The terms that apply when you use 3ʙɪ Mail."),
+  head: () => legalHead("/terms", "Terms of Service", "The terms that apply when you use 3ʙɪ."),
   component: () => (
     <LegalPage title="Terms of Service" updated="October 4, 2026">
-      <p>By creating an account or using 3ʙɪ Mail, you agree to these terms.</p>
+      <p>By creating an account or using 3ʙɪ (Mail, Calendar, Drive, Meets or Maps), you agree to these terms.</p>
       <h2>Your account</h2>
       <p>You are responsible for keeping your sign-in secure and for all activity on your account.</p>
       <h2>Your domains</h2>

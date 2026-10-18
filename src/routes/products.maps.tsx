@@ -16,7 +16,7 @@ export const Route = createFileRoute("/products/maps")({
       note="Live now at maps.3bi.io — no account needed to search or get directions."
       showcase={{
         src: showcase, width: 1600, height: 1008,
-        alt: "3ʙɪ Maps on desktop and phone: a dark map with a lime driving route and a live-traffic slowdown, place search suggestions, a booking card with a mini map and directions button, a share sheet and turn-by-turn steps.",
+        alt: "3ʙɪ Maps on desktop and phone: a dark map with a cyan driving route and a live-traffic slowdown, place search suggestions, a booking card with a mini map and directions button, a share sheet and turn-by-turn steps.",
         labels: ["Search", "Live traffic", "Directions", "Booking pages", "Share"],
       }}
       showcaseContent={<div className="mt-6"><MapsShowcase /></div>}

@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Finish Google Search Console verification and submit the published-site sitemap (publishing requires approval)
 - [x] Update official parent-brand contacts, support delivery, legal pages and metadata; verify contact flows
 - [x] Refactor homepage positioning, suite showcase and signup path; verified phone, tablet and desktop layouts, product tabs, FAQ and domain signup
 - [x] Dedicated 3ʙɪ install page with browser-aware download button and cyan phone preview; verified prompt handling, fallback instructions and phone layout

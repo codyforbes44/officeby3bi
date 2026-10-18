@@ -8,14 +8,14 @@ import { DomainStart } from "@/components/landing/DomainStart";
 import { Faq } from "@/components/landing/ProductPage";
 import { HomeSuite } from "@/components/landing/HomeSuite";
 import { HomeOsFeature } from "@/components/landing/HomeOsFeature";
-import { HeroWorkflow } from "@/components/landing/HeroWorkflow";
+import { HeroWorkflow, HeroWorkflowCaption, HeroWorkflowStrip } from "@/components/landing/HeroWorkflow";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS } from "@/components/landing/products";
 
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
-const TITLE = "3ʙɪ — Mail, Calendar, Drive, Meets & Maps for your business";
-const DESC = "Mail, Calendar, Drive, Meets and Maps work together on your own domain — one private productivity suite for your business.";
+const TITLE = "3ʙɪ — Your business, connected on your own domain";
+const DESC = "Mail, bookings, files, video meetings and maps on your own domain. Five connected apps, one account, free to start.";
 
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
@@ -61,23 +61,35 @@ function Home() {
     <div className="public-electric home-marketing min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
       <main>
-        <section className="relative isolate overflow-hidden border-b border-border">
+        <section className="relative isolate overflow-hidden">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
             <img src={heroBg} alt="" fetchPriority="high" className="hero-pulse-image h-full w-full object-cover opacity-50" />
             <div className="absolute inset-0 bg-background/60" />
             <HeroWorkflow />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
           </div>
-          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-9 pt-12 text-center sm:px-6 sm:pb-10 sm:pt-16">
-            <p className="text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>
-            <h1 className="mt-5 font-display text-8xl font-bold leading-none text-foreground sm:text-9xl">3ʙɪ</h1>
-            <p className="mt-5 max-w-3xl text-balance font-display text-3xl font-medium leading-tight sm:text-5xl">A more connected way <span className="text-primary">to run your business.</span></p>
-            <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Professional email. Easy bookings. Shared files. Video meetings. Directions. Five apps, one account—with your business at the center.</p>
+          <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
+            <p className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl">3ʙɪ</p>
+            <p className="mt-4 text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>
+            <h1 className="mt-4 max-w-4xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl lg:text-6xl">Your business, connected <span className="text-primary">— mail, bookings, files, meetings and maps on your own domain.</span></h1>
+            <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Five apps, one account. Start free and keep your domain where it is.</p>
             <div className="mt-7 flex w-full max-w-lg justify-center"><DomainStart id="hero-domain" /></div>
             <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
               {["Free to start", "No card required", "No domain transfer"].map((text) => <li key={text} className="flex items-center gap-1.5"><Check className="size-3.5 text-primary" aria-hidden />{text}</li>)}
             </ul>
-            <a href="#suite" className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary">Meet your workspace <ArrowDown className="size-4" aria-hidden /></a>
+            <div className="mt-6 flex w-full flex-col items-center gap-3"><HeroWorkflowStrip /><HeroWorkflowCaption /></div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+              <a href="#suite" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary">See the five apps <ArrowDown className="size-4" aria-hidden /></a>
+              <Link to="/auth" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">Already a customer? Sign in</Link>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Highlights" className="border-y border-border bg-card/40">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-5 sm:px-6">
+            {PRODUCTS.map((product) => <Link key={product.id} to={product.to} className="inline-flex min-h-11 items-center gap-2 text-sm text-foreground hover:text-primary"><product.icon className="size-4 text-primary" aria-hidden />{product.short}<span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase text-primary">Live</span></Link>)}
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Check className="size-3.5 text-primary" aria-hidden />Works with Google, Apple & Outlook invites</span>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Check className="size-3.5 text-primary" aria-hidden />Your domain stays with your provider</span>
           </div>
         </section>
 
@@ -126,7 +138,7 @@ function Home() {
         <Faq items={faq} />
 
         <section className="relative overflow-hidden border-t border-border">
-          <img src={heroBg} alt="" loading="lazy" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-20" />
+          <div aria-hidden className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
           <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-20">
             <p className="text-xs font-medium uppercase text-primary">One account. Five possibilities.</p>
             <h2 className="mt-4 text-balance font-display text-3xl font-semibold sm:text-4xl">Make room for your best work.</h2>

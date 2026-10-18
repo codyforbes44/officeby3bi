@@ -28,10 +28,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: z.object({ tab: z.enum(["overview", "users", "domains", "addresses", "emails", "resend"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Admin — 3ʙɪ Mail" },
-      { name: "description", content: "Manage users, domains, addresses and delivery for 3ʙɪ Mail." },
-      { property: "og:title", content: "Admin — 3ʙɪ Mail" },
-      { property: "og:description", content: "Manage users, domains, addresses and delivery for 3ʙɪ Mail." },
+      { title: "Admin — 3ʙɪ" },
+      { name: "description", content: "Manage users, domains, addresses and delivery across 3ʙɪ." },
+      { property: "og:title", content: "Admin — 3ʙɪ" },
+      { property: "og:description", content: "Manage users, domains, addresses and delivery across 3ʙɪ." },
       { name: "robots", content: "noindex" },
     ],
   }),

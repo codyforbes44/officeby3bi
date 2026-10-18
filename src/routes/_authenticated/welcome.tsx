@@ -14,9 +14,9 @@ export const SKIP_KEY = "3bi-welcome-skipped";
 export const Route = createFileRoute("/_authenticated/welcome")({
   head: () => ({
     meta: [
-      { title: "Welcome — 3ʙɪ Mail" },
+      { title: "Welcome to 3ʙɪ" },
       { name: "description", content: "Connect your first domain to start sending and receiving mail." },
-      { property: "og:title", content: "Welcome — 3ʙɪ Mail" },
+      { property: "og:title", content: "Welcome to 3ʙɪ" },
       { property: "og:description", content: "Connect your first domain to start sending and receiving mail." },
     ],
   }),

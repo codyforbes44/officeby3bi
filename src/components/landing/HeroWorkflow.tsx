@@ -14,7 +14,7 @@ function Scene({ pts, className }: { pts: readonly (readonly [number, number])[]
         <path d={d} fill="none" pathLength={100} className="hero-flow-signal stroke-primary" style={{ strokeWidth: 0.35 }} />
       </svg>
       {pts.map(([x, y], i) => {
-        const Icon = icons[i];
+        const Icon = icons[i] ?? Mail;
         return (
           <span key={i} className="hero-flow-node absolute flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-primary/40 bg-background/70 text-primary md:size-11"
             style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 2}s` }}>

@@ -9,7 +9,7 @@ import { OS_URL, PRODUCTS } from "./products";
 
 export function Brand() {
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-2 font-display" aria-label="Office by 3ʙɪ home">
+    <Link to="/" className="flex min-w-0 items-center gap-2 font-display md:shrink-0" aria-label="Office by 3ʙɪ home">
       <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-7 w-7 shrink-0" />
       <span className="flex min-w-0 items-baseline gap-1.5 leading-none">
         <span className="truncate text-[17px] font-bold tracking-tight">Office</span>

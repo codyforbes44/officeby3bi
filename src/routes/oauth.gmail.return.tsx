@@ -8,6 +8,8 @@ export const Route = createFileRoute("/oauth/gmail/return")({
       { name: "description", content: "Finishing your Gmail connection." },
       { property: "og:title", content: "Connecting Gmail — 3ʙɪ Mail" },
       { property: "og:description", content: "Finishing your Gmail connection." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

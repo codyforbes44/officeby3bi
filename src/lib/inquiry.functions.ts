@@ -3,8 +3,6 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { BRAND } from "./brand";
 
-// Preserve the existing owner-scoped form archive; official delivery goes to Support.
-const ARCHIVE_MAILBOX = "c@3bi.io";
 const hits = new Map<string, number[]>();
 
 /** Public: archives requests and sends them to the official support address. */
@@ -27,8 +25,17 @@ export const submitInquiry = createServerFn({ method: "POST" })
     hits.set(ip, [...recent, now]);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: mb, error } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("address", ARCHIVE_MAILBOX).maybeSingle();
-    if (error || !mb) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
+    const { data: direct, error } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("address", BRAND.supportEmail).maybeSingle();
+    if (error) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
+    let mb = direct;
+    if (!mb) {
+      const { data: alias } = await supabaseAdmin.from("mailbox_aliases").select("mailbox_id").eq("address", BRAND.supportEmail).maybeSingle();
+      if (alias) {
+        const { data: archive } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("id", alias.mailbox_id).maybeSingle();
+        mb = archive;
+      }
+    }
+    if (!mb) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
 
     const text = [
       data.source === "contact" ? `New message from the 3ʙɪ Contact page` : `New integration request from the 3ʙɪ integrations page`,

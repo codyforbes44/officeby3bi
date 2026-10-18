@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Mail, MailWarning, MessagesSquare, Sparkles } from "lucide-react";
+import { Clock, Mail, MailWarning, MessagesSquare, Sparkles, Phone, MessageCircle } from "lucide-react";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { InquiryForm } from "@/components/landing/InquiryForm";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
+import { BRAND } from "@/lib/brand";
 
-const TITLE = "3ʙɪ — Contact us";
-const OG = "https://3bi.io/og-mail.jpg?v=11";
-const DESC = "Questions about 3ʙɪ Mail, Calendar, Drive, Meets or Maps? Email us, send a request through the form, or report abuse — every message lands in our team's inbox.";
+const TITLE = "Contact Office by Ʒʙɪ — Durant, OK";
+const DESC = "Call or text 580-238-4777, email support@3bi.io, or send us a message. Local AI resources and Office support in Durant, Bryan County and Texoma.";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -17,13 +17,10 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: OG },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: OG },
+      { property: "og:url", content: `${BRAND.appWebsite}/contact` },
+      { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://3bi.io/contact" }],
+    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/contact` }],
   }),
   component: ContactPage,
 });
@@ -34,10 +31,12 @@ const WAYS = [
   {
     icon: Mail,
     t: "Email us",
-    d: "c@3bi.io",
-    href: "mailto:c@3bi.io",
+    d: BRAND.supportEmail,
+    href: `mailto:${BRAND.supportEmail}`,
     cta: "Open your mail app",
   },
+  { icon: Phone, t: "Give us a call", d: BRAND.phone, href: BRAND.callHref, cta: "Call us" },
+  { icon: MessageCircle, t: "Send a text", d: BRAND.phone, href: BRAND.smsHref, cta: "Text us" },
   {
     icon: MessagesSquare,
     t: "Send a request",
@@ -49,7 +48,7 @@ const WAYS = [
     icon: MailWarning,
     t: "Report abuse",
     d: "Spam, impersonation or anything breaking our acceptable use policy.",
-    href: "mailto:c@3bi.io?subject=Abuse%20report",
+    href: `mailto:${BRAND.supportEmail}?subject=Abuse%20report`,
     cta: "Report abuse",
   },
 ];
@@ -64,7 +63,7 @@ function ContactPage() {
           <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Contact</p>
             <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Talk to a <span className="text-primary">human</span>.</h1>
-            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Every message — a question about Mail, a booking that won't send, an idea for the suite — reaches the same small team that builds 3ʙɪ.</p>
+            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Need help with Office or local AI resources? We're {BRAND.name}, based in {BRAND.location}, serving Bryan County and the Texoma region. Call, text or send us a message.</p>
           </div>
         </section>
 
@@ -89,7 +88,7 @@ function ContactPage() {
         <section id="form" aria-labelledby="form-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
           <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
             <h2 id="form-h" className={H2}><MessagesSquare className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Send a message</h2>
-            <p className="mt-2 text-muted-foreground">Tell us what's up — support, an integration you need, or how you're using the suite.</p>
+            <p className="mt-2 text-muted-foreground">Tell us what's up — your message goes to {BRAND.supportEmail}. We send system emails from {BRAND.systemEmail}.</p>
             <div className="mt-6"><InquiryForm source="contact" /></div>
           </div>
         </section>

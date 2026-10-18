@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { BRAND } from "./brand";
 
-const INBOX = "c@3bi.io";
-const ALERT_COPY = "codyforbes@gmail.com";
+// Preserve the existing owner-scoped form archive; official delivery goes to Support.
+const ARCHIVE_MAILBOX = "c@3bi.io";
 const hits = new Map<string, number[]>();
 
-/** Public: drops an integration request straight into the c@3bi.io inbox (no outbound send, so it can't bounce). */
+/** Public: archives requests and sends them to the official support address. */
 export const submitInquiry = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
@@ -26,8 +27,8 @@ export const submitInquiry = createServerFn({ method: "POST" })
     hits.set(ip, [...recent, now]);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: mb, error } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("address", INBOX).maybeSingle();
-    if (error || !mb) throw new Error("Couldn't deliver your request right now. Please email c@3bi.io.");
+    const { data: mb, error } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("address", ARCHIVE_MAILBOX).maybeSingle();
+    if (error || !mb) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
 
     const text = [
       data.source === "contact" ? `New message from the 3ʙɪ Contact page` : `New integration request from the 3ʙɪ integrations page`,
@@ -41,27 +42,28 @@ export const submitInquiry = createServerFn({ method: "POST" })
 
     const { error: insErr } = await supabaseAdmin.from("emails").insert({
       owner_id: mb.owner_id, mailbox_id: mb.id, folder: "inbox",
-      from_address: data.email, from_name: data.name, to_addresses: [mb.address],
+      from_address: data.email, from_name: data.name, to_addresses: [BRAND.supportEmail],
       subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,
       text_body: text, snippet: data.message.slice(0, 160), read: false,
     });
-    if (insErr) throw new Error("Couldn't deliver your request right now. Please email c@3bi.io.");
+    if (insErr) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
 
-    // Copy to the owner's Gmail for an instant alert; never fail the submission if this doesn't send.
+    // Only confirm success when the provider accepts delivery to Support.
     try {
       const { resendFetch } = await import("@/lib/resend.server");
       await resendFetch("/emails", {
         method: "POST",
         body: JSON.stringify({
-          from: "3ʙɪ Forms <c@3bi.io>",
-          to: [ALERT_COPY],
+          from: `Office by ${BRAND.name} <${BRAND.systemEmail}>`,
+          to: [BRAND.supportEmail],
           reply_to: data.email,
           subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,
           text,
         }),
       });
     } catch (e) {
-      console.error("Inquiry alert copy failed", e);
+      console.error("Inquiry support delivery failed", e);
+      throw new Error(`Your message was saved, but we couldn't send the support alert. Please email ${BRAND.supportEmail}.`);
     }
     return { ok: true as const };
   });

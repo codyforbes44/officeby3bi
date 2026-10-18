@@ -1,11 +1,12 @@
 import logoIcon from "@/assets/logo-icon.png";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Download, Menu, Monitor, Plug, Sparkles } from "lucide-react";
+import { ChevronDown, Download, Menu, Monitor, Plug, Sparkles, LifeBuoy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OS_URL, PRODUCTS } from "./products";
+import { BRAND } from "@/lib/brand";
 
 export function Brand() {
   return (
@@ -13,7 +14,7 @@ export function Brand() {
       <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
       <span className="flex min-w-0 items-baseline gap-1 leading-none sm:gap-2">
         <span className="truncate text-[14px] font-bold tracking-tight sm:text-[17px]">Office</span>
-        <span className="shrink-0 text-[10px] font-medium text-muted-foreground sm:text-xs sm:tracking-wide">by 3ʙɪ</span>
+        <span className="shrink-0 text-[10px] font-medium text-muted-foreground sm:text-xs sm:tracking-wide">by Ʒʙɪ</span>
       </span>
     </Link>
   );
@@ -68,6 +69,7 @@ export function SiteHeader() {
           <Button asChild variant="ghost"><a href={OS_URL} target="_blank" rel="noopener" className="gap-1.5">3ʙɪ OS<span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-primary-foreground">New</span></a></Button>
         </nav>
         <div className="flex items-center gap-1 md:ml-auto md:gap-2">
+          <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex" title="Contact support"><Link to="/contact" aria-label="Contact support"><LifeBuoy className="h-4 w-4" /></Link></Button>
           {signedIn ? (
             <Button asChild className="h-11 md:h-10"><Link to="/mail/$folder" params={{ folder: "inbox" }}>Open app</Link></Button>
           ) : (
@@ -103,6 +105,8 @@ export function SiteHeader() {
                 ))}
               </ul>
               <div className="mt-4 grid gap-2">
+                <Link to="/contact" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent"><LifeBuoy className="h-5 w-5 text-primary" aria-hidden /> Contact support</Link>
+                <a href={BRAND.website} className="flex min-h-12 items-center px-3 text-sm text-muted-foreground">Part of {BRAND.name}</a>
                 <Link to="/install" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
                   <Download className="h-5 w-5 text-primary" aria-hidden /> Download 3ʙɪ
                 </Link>

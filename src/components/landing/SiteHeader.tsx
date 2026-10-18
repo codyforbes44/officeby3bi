@@ -9,8 +9,12 @@ import { OS_URL, PRODUCTS } from "./products";
 
 export function Brand() {
   return (
-    <Link to="/" className="flex min-w-0 items-center font-display font-bold" aria-label="3ʙɪ home">
-      <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-7 w-7 shrink-0" />
+    <Link to="/" className="flex min-w-0 items-center gap-1.5 font-display sm:gap-2 md:shrink-0" aria-label="Office by 3ʙɪ home">
+      <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+      <span className="flex min-w-0 items-baseline gap-1 leading-none sm:gap-2">
+        <span className="truncate text-[14px] font-bold tracking-tight sm:text-[17px]">Office</span>
+        <span className="shrink-0 text-[10px] font-medium text-muted-foreground sm:text-xs sm:tracking-wide">by 3ʙɪ</span>
+      </span>
     </Link>
   );
 }
@@ -69,7 +73,7 @@ export function SiteHeader() {
           ) : (
             <>
               <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to="/auth">Sign in</Link></Button>
-              <Button asChild className="h-11 px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
+              <Button asChild className="h-11 px-3 sm:px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
             </>
           )}
           <Sheet open={open} onOpenChange={setOpen}>

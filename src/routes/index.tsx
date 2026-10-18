@@ -71,7 +71,7 @@ function Home() {
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
             <p className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl">3ʙɪ</p>
             <p className="mt-4 text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>
-            <h1 className="mt-4 max-w-4xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl lg:text-6xl">Your business, connected <span className="text-primary">— mail, bookings, files, meetings and maps on your own domain.</span></h1>
+            <h1 className="mt-4 max-w-4xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl">Your business, connected <span className="text-primary">— mail, bookings, files, meetings and maps on your own domain.</span></h1>
             <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Five apps, one account. Start free and keep your domain where it is.</p>
             <div className="mt-7 flex w-full max-w-lg justify-center"><DomainStart id="hero-domain" /></div>
             <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">

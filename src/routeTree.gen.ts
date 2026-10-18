@@ -15,6 +15,7 @@ import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as HowToSetUpEmailWithOwnDomainRouteImport } from './routes/how-to-set-up-email-with-own-domain'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MapsRouteImport } from './routes/maps'
@@ -84,6 +85,12 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowToSetUpEmailWithOwnDomainRoute =
+  HowToSetUpEmailWithOwnDomainRouteImport.update({
+    id: '/how-to-set-up-email-with-own-domain',
+    path: '/how-to-set-up-email-with-own-domain',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InstallRoute = InstallRouteImport.update({
   id: '/install',
   path: '/install',
@@ -292,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/how-to-set-up-email-with-own-domain': typeof HowToSetUpEmailWithOwnDomainRoute
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
@@ -338,6 +346,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/how-to-set-up-email-with-own-domain': typeof HowToSetUpEmailWithOwnDomainRoute
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
@@ -386,6 +395,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/how-to-set-up-email-with-own-domain': typeof HowToSetUpEmailWithOwnDomainRoute
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
@@ -434,6 +444,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/how-to-set-up-email-with-own-domain'
     | '/install'
     | '/integrations'
     | '/maps'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/how-to-set-up-email-with-own-domain'
     | '/install'
     | '/integrations'
     | '/maps'
@@ -527,6 +539,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/how-to-set-up-email-with-own-domain'
     | '/install'
     | '/integrations'
     | '/maps'
@@ -575,6 +588,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BusinessRoute: typeof BusinessRoute
   ContactRoute: typeof ContactRoute
+  HowToSetUpEmailWithOwnDomainRoute: typeof HowToSetUpEmailWithOwnDomainRoute
   InstallRoute: typeof InstallRoute
   IntegrationsRoute: typeof IntegrationsRoute
   MapsRoute: typeof MapsRoute
@@ -646,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-to-set-up-email-with-own-domain': {
+      id: '/how-to-set-up-email-with-own-domain'
+      path: '/how-to-set-up-email-with-own-domain'
+      fullPath: '/how-to-set-up-email-with-own-domain'
+      preLoaderRoute: typeof HowToSetUpEmailWithOwnDomainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/install': {
@@ -965,6 +986,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BusinessRoute: BusinessRoute,
   ContactRoute: ContactRoute,
+  HowToSetUpEmailWithOwnDomainRoute: HowToSetUpEmailWithOwnDomainRoute,
   InstallRoute: InstallRoute,
   IntegrationsRoute: IntegrationsRoute,
   MapsRoute: MapsRoute,

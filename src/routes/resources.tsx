@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { RESOURCES, RESOURCE_CATEGORIES } from "@/components/landing/resources";
+import { BRAND } from "@/lib/brand";
 
-const TITLE = "AI & Partner Resources — 3ʙɪ";
-const DESC = "Hand-picked AI tools, SaaS, finance and biohacking picks worth your time.";
+const TITLE = "AI & Partner Resources — Office by Ʒʙɪ";
+const DESC = "AI tools and partner picks from Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and the Texoma region.";
 
 export const Route = createFileRoute("/resources")({
   head: () => ({
@@ -18,8 +19,9 @@ export const Route = createFileRoute("/resources")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: `${BRAND.appWebsite}/resources` },
     ],
-    links: [{ rel: "canonical", href: "https://3bi.io/resources" }],
+    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/resources` }],
   }),
   component: ResourcesPage,
 });

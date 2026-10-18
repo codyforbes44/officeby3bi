@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/privacy")({
   head: () => legalHead("/privacy", "Privacy Policy", "How 3ʙɪ collects, uses and protects your data and email."),
   component: () => (
-    <LegalPage title="Privacy Policy" updated="October 4, 2026">
-      <p>This policy explains what 3ʙɪ ("we") collects when you use the service at 3bi.io, and how it is used.</p>
+    <LegalPage title="Privacy Policy" updated="October 18, 2026">
+      <p>Office is part of {BRAND.name}, a local AI resources provider based in {BRAND.location}, serving Bryan County and the Texoma region. This policy explains what we collect when you use Office and how we use it. Our parent website is <a href={BRAND.website}>3bi.io</a>.</p>
       <h2>What we collect</h2>
       <ul>
         <li>Account details: your email address and, if you use Google sign-in, your name and profile picture.</li>
@@ -25,11 +26,11 @@ export const Route = createFileRoute("/privacy")({
       <h2>Google user data</h2>
       <p>3ʙɪ Mail's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. Gmail data is only shown to you, is not used for advertising, and is not used to train AI models. You can disconnect Gmail at any time.</p>
       <h2>Retention and deletion</h2>
-      <p>Your mail is kept until you delete it. To delete your account and all associated data, email <a href="mailto:c@3bi.io">c@3bi.io</a>.</p>
+      <p>Your mail is kept until you delete it. To delete your account and all associated data, email <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.</p>
       <h2>Security</h2>
       <p>Your data is private to your account. Attachments are stored privately and email content is displayed in an isolated view.</p>
       <h2>Contact</h2>
-      <p>Questions about privacy: <a href="mailto:c@3bi.io">c@3bi.io</a>.</p>
+      <p>Questions about privacy: <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>.</p>
     </LegalPage>
   ),
 });

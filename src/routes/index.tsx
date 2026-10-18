@@ -12,10 +12,11 @@ import { HeroWorkflow, HeroWorkflowCaption, HeroWorkflowStrip } from "@/componen
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS } from "@/components/landing/products";
+import { BRAND } from "@/lib/brand";
 
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
-const TITLE = "3ʙɪ — Your business, connected on your own domain";
-const DESC = "Mail, bookings, files, video meetings and maps on your own domain. Five connected apps, one account, free to start.";
+const TITLE = "Office by Ʒʙɪ — Your business, connected";
+const DESC = "Mail, bookings, files, meetings and maps on your own domain. From Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and Texoma.";
 
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
@@ -31,7 +32,8 @@ export const Route = createFileRoute("/")({
     { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "Office by 3ʙɪ — Your business, connected. Mail, Calendar, Drive, Meets and Maps on your own domain." },
     { name: "twitter:image", content: "https://3bi.io/og.jpg?v=12" },
     { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+    { property: "og:url", content: `${BRAND.appWebsite}/` },
+  ], links: [{ rel: "canonical", href: `${BRAND.appWebsite}/` }] }),
   component: Home,
 });
 
@@ -70,7 +72,7 @@ function Home() {
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
           </div>
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
-            <p className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl">3ʙɪ</p>
+            <p className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl">Office by Ʒʙɪ</p>
             <p className="mt-4 text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>
             <h1 className="mt-4 max-w-4xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl">Your business, connected <span className="text-primary">— mail, bookings, files, meetings and maps on your own domain.</span></h1>
             <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Five apps, one account. Start free and keep your domain where it is.</p>

@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/products/meet_/terms")({
   head: () => legalHead("/products/meet/terms", "Meets Terms of Service", "The terms for hosting and joining video meetings on 3ʙɪ Meets."),
   component: () => (
-    <LegalPage title="3ʙɪ Meets Terms of Service" updated="October 5, 2026">
+    <LegalPage title="3ʙɪ Meets Terms of Service" updated="October 18, 2026">
       <p>These terms cover 3ʙɪ Meets and add to the main <Link to="/terms">3ʙɪ Terms of Service</Link>. By hosting or joining a meeting you agree to them and to the <Link to="/products/meet/acceptable-use">Meets Acceptable Use Policy</Link>.</p>
       <h2>Hosts</h2>
       <ul>
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/products/meet_/terms")({
       <h2>Liability</h2>
       <p>Meets is provided "as is". To the extent the law allows, our liability is limited as described in the main terms.</p>
       <h2>Contact</h2>
-      <p><a href="mailto:c@3bi.io?subject=Meets%20terms">c@3bi.io</a></p>
+      <p><a href={`mailto:${BRAND.supportEmail}?subject=Meets%20terms`}>{BRAND.supportEmail}</a></p>
     </LegalPage>
   ),
 });

@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/acceptable-use")({
   head: () => legalHead("/acceptable-use", "Acceptable Use Policy", "What you can and can't do with 3ʙɪ."),
   component: () => (
-    <LegalPage title="Acceptable Use Policy" updated="October 4, 2026">
+    <LegalPage title="Acceptable Use Policy" updated="October 18, 2026">
       <p>To keep delivery reliable for everyone, you may not use 3ʙɪ to:</p>
       <ul>
         <li>Send unsolicited bulk email (spam) or mail to purchased lists.</li>
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/acceptable-use")({
       <h2>Enforcement</h2>
       <p>We may pause sending or suspend accounts that violate this policy, with or without notice.</p>
       <h2>Report abuse</h2>
-      <p>Email <a href="mailto:c@3bi.io?subject=Abuse%20report">c@3bi.io</a> with the message headers.</p>
+      <p>Email <a href={`mailto:${BRAND.supportEmail}?subject=Abuse%20report`}>{BRAND.supportEmail}</a> with the message headers.</p>
     </LegalPage>
   ),
 });

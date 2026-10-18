@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/settings/senders")({
   head: () => ({
-    meta: [
+    meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: "Spam & senders — 3ʙɪ Mail" },
       { name: "description", content: "Manage blocked and trusted senders and unsubscribe from newsletters." },
       { property: "og:title", content: "Spam & senders — 3ʙɪ Mail" },

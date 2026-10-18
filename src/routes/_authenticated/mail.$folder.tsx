@@ -57,7 +57,7 @@ export const Route = createFileRoute("/_authenticated/mail/$folder")({
     if (!FOLDERS.some((f) => f.id === params.folder)) throw notFound();
   },
   head: ({ params }) => ({
-    meta: [
+    meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: `${params.folder[0]?.toUpperCase()}${params.folder.slice(1)} — 3ʙɪ Mail` },
       { name: "description", content: "Your 3ʙɪ Mail mailbox." },
       { property: "og:title", content: "3ʙɪ Mail" },

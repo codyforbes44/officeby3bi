@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/settings/integrations")({
   head: () => ({
-    meta: [
+    meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: "Integrations — 3ʙɪ Mail" },
       { name: "description", content: "Create access keys for the 3ʙɪ Mail MCP server and choose your AI engine." },
       { property: "og:title", content: "Integrations — 3ʙɪ Mail" },

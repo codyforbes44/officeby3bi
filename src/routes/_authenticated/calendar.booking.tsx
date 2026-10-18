@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/calendar/booking")({
-  head: () => ({ meta: [{ title: "Booking pages — 3ʙɪ Calendar" }, { name: "description", content: "Manage booking pages, meeting types, availability and bookings." }] }),
+  head: () => ({ meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, { title: "Booking pages — 3ʙɪ Calendar" }, { name: "description", content: "Manage booking pages, meeting types, availability and bookings." }, { property: "og:title", content: "Booking pages — 3ʙɪ Calendar" }, { property: "og:description", content: "Manage booking pages, meeting types, availability and bookings." }] }),
   component: BookingSettings,
 });
 

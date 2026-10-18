@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/products/meet_/acceptable-use")({
   head: () => legalHead("/products/meet/acceptable-use", "Meets Acceptable Use Policy", "What is and isn't allowed in 3ʙɪ Meets video calls."),
   component: () => (
-    <LegalPage title="3ʙɪ Meets Acceptable Use Policy" updated="October 5, 2026">
+    <LegalPage title="3ʙɪ Meets Acceptable Use Policy" updated="October 18, 2026">
       <p>This policy applies to everyone in a 3ʙɪ Meets call and adds to the main <Link to="/acceptable-use">3ʙɪ Acceptable Use Policy</Link>.</p>
       <h2>Not allowed</h2>
       <ul>
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/products/meet_/acceptable-use")({
       <h2>Enforcement</h2>
       <p>We may end meetings, remove content or suspend accounts that break this policy, and report illegal activity to authorities.</p>
       <h2>Report abuse</h2>
-      <p>Email <a href="mailto:c@3bi.io?subject=Meets%20abuse%20report">c@3bi.io</a> with the meeting link, time and what happened.</p>
+      <p>Email <a href={`mailto:${BRAND.supportEmail}?subject=Meets%20abuse%20report`}>{BRAND.supportEmail}</a> with the meeting link, time and what happened.</p>
     </LegalPage>
   ),
 });

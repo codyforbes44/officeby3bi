@@ -8,6 +8,7 @@ import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { HeroBackdrop } from "@/components/landing/ProductPage";
 import { IntegrationsShowcase } from "@/components/landing/IntegrationsShowcase";
 import showcase from "@/assets/integrations-showcase.jpg";
+import { BRAND } from "@/lib/brand";
 
 const TITLE = "3ʙɪ Integrations — Works with the tools you already use";
 const OG = "https://3bi.io/og-integrations.jpg?v=11";
@@ -21,13 +22,14 @@ export const Route = createFileRoute("/integrations")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${BRAND.appWebsite}/integrations` },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:image", content: OG },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:image", content: OG },
     ],
-    links: [{ rel: "canonical", href: "https://3bi.io/integrations" }],
+    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/integrations` }],
   }),
   component: IntegrationsPage,
 });

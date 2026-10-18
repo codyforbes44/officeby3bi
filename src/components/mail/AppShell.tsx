@@ -15,6 +15,7 @@ import { createContext, useContext } from "react";
 import { Plug, ShieldAlert, ShieldBan, ShieldCheck, Sparkles } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
+import { BRAND } from "@/lib/brand";
 
 function AdminLink({ className }: { className: string }) {
   const check = useServerFn(isAdmin);
@@ -61,7 +62,8 @@ export function useProfile() {
     queryKey: ["profile"],
     queryFn: async () => {
       const { data: u } = await supabase.auth.getUser();
-      const { data } = await supabase.from("profiles").select("id,default_mailbox_id").eq("id", u.user!.id).maybeSingle();
+      if (!u.user) return null;
+      const { data } = await supabase.from("profiles").select("id,default_mailbox_id").eq("id", u.user.id).maybeSingle();
       return data;
     },
   });
@@ -239,6 +241,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Sparkles className="h-4 w-4" aria-hidden /> AI resources
         </Link>
         <AdminLink className={navItem} />
+        <Link to="/contact" className={navItem}><Mail className="h-4 w-4" aria-hidden /> Contact support</Link>
+        <a href={`mailto:${BRAND.supportEmail}`} className={navItem}>{BRAND.supportEmail}</a>
+        <a href={BRAND.callHref} className={navItem}>Call {BRAND.phone}</a>
+        <a href={BRAND.smsHref} className={navItem}>Text {BRAND.phone}</a>
+        <a href={BRAND.website} className={navItem}>Part of {BRAND.name}</a>
         <NotifyButton className={`${navItem} w-full`} />
         <SetPasswordButton className={`${navItem} w-full`} />
         <InstallAppButton className={`${navItem} w-full`} />

@@ -119,9 +119,9 @@ function ProtectionView() {
 
 function TeamView() {
   const people = [
-    { initials: "CF", name: "Cody Forbes", email: "c@3bi.io", role: "Owner" },
+    { initials: "3BI", name: "3BI Support", email: "support@3bi.io", role: "Owner" },
     { initials: "JS", name: "Jessica Snow", email: "jessica@magnoliamaids.pro", role: "Editor" },
-    { initials: "ML", name: "Marcus Lee", email: "marcus@3bi.io", role: "Viewer" },
+    { initials: "ML", name: "Marcus Lee", email: "marcus@example.com", role: "Viewer" },
   ];
   return (
     <Frame title="Team access" subtitle="Share a file or the whole folder">

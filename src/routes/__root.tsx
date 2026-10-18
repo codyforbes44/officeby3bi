@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BRAND, parentOrganization } from "@/lib/brand";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -89,13 +90,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "msapplication-TileImage", content: "/icon-192.png" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "3ʙɪ" },
-      { title: "3ʙɪ Suite" },
+      { title: "Office by Ʒʙɪ" },
       { name: "description", content: "Mail, Calendar, Drive, Meets and Maps on your own domain." },
-      { property: "og:title", content: "3ʙɪ Suite" },
+      { property: "og:title", content: "Office by Ʒʙɪ" },
+      { property: "og:site_name", content: `Office by ${BRAND.name}` },
       { property: "og:description", content: "Mail, Calendar, Drive, Meets and Maps on your own domain." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(parentOrganization) }],
     links: [
       {
         rel: "stylesheet",

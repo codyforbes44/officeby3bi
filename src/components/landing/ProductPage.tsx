@@ -6,6 +6,7 @@ import { ProductMock } from "./ProductMock";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { PRODUCTS, type ProductId } from "./products";
+import { BRAND } from "@/lib/brand";
 
 export type ProductPageProps = {
   id: ProductId;
@@ -37,7 +38,8 @@ export function HeroBackdrop({ src }: { src: string }) {
 }
 
 export function ProductPage({ id, headline, lead, features, note, showcase, showcaseContent, heroAction, steps, faq }: ProductPageProps) {
-  const p = PRODUCTS.find((x) => x.id === id)!;
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p) return null;
   const others = PRODUCTS.filter((x) => x.id !== id);
   return (
     <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
@@ -154,6 +156,8 @@ export function CtaBand() {
 
 export function productHead(title: string, description: string, image?: string) {
   const img = image ? `https://3bi.io/${image}?v=11` : undefined;
+  const product = image?.replace(/^og-/, "").replace(/\.jpg$/, "");
+  const url = product ? `${BRAND.appWebsite}/products/${product}` : undefined;
   return {
     meta: [
       { title },
@@ -161,6 +165,7 @@ export function productHead(title: string, description: string, image?: string) 
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      ...(url ? [{ property: "og:url", content: url }] : []),
       { name: "twitter:card", content: "summary_large_image" },
       ...(img ? [
         { property: "og:image", content: img },
@@ -169,6 +174,7 @@ export function productHead(title: string, description: string, image?: string) 
         { name: "twitter:image", content: img },
       ] : []),
     ],
+    links: url ? [{ rel: "canonical", href: url }] : [],
   };
 }
 

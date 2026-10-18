@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/terms")({
   head: () => legalHead("/terms", "Terms of Service", "The terms that apply when you use 3ʙɪ."),
   component: () => (
-    <LegalPage title="Terms of Service" updated="October 4, 2026">
-      <p>By creating an account or using 3ʙɪ (Mail, Calendar, Drive, Meets or Maps), you agree to these terms.</p>
+    <LegalPage title="Terms of Service" updated="October 18, 2026">
+      <p>Office is part of <a href={BRAND.website}>{BRAND.name}</a>, a local AI resources provider based in {BRAND.location}, serving Bryan County and the Texoma region. By creating an account or using Office (Mail, Calendar, Drive, Meets or Maps), you agree to these terms.</p>
       <h2>Your account</h2>
       <p>You are responsible for keeping your sign-in secure and for all activity on your account.</p>
       <h2>Your domains</h2>
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/terms")({
       <h2>Changes and termination</h2>
       <p>We may update these terms and will note the date above. You may stop using the service at any time.</p>
       <h2>Contact</h2>
-      <p><a href="mailto:c@3bi.io">c@3bi.io</a></p>
+      <p><a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a></p>
     </LegalPage>
   ),
 });

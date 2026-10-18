@@ -10,22 +10,21 @@ import { Label } from "@/components/ui/label";
 import { signInWithAddress } from "@/lib/auth.functions";
 import { z } from "zod";
 import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Sign in — 3ʙɪ Suite" },
+      { title: "Sign in — Office by Ʒʙɪ" },
       { name: "description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
-      { property: "og:title", content: "Sign in — 3ʙɪ Suite" },
+      { property: "og:title", content: "Sign in — Office by Ʒʙɪ" },
       { property: "og:description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://3bi.io/og.jpg?v=11" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "https://3bi.io/og.jpg?v=11" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: `${BRAND.appWebsite}/auth` },
+      { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/auth` }],
   }),
   component: AuthPage,
 });
@@ -59,7 +58,7 @@ function AuthPage() {
       if (mode === "in") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
-          // Fall back to signing in with one of your own mail addresses (e.g. c@3bi.io).
+          // Fall back to signing in with one of your own mail addresses.
           const r = await signInWithAddress({ data: { email, password } }).catch(() => null);
           if (!r?.ok) throw error;
           const { error: e2 } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
@@ -108,7 +107,7 @@ function AuthPage() {
             ))}
           </ul>
         </div>
-        <span className="text-xs text-muted-foreground">© 3ʙɪ</span>
+        <a href={BRAND.website} className="text-xs text-muted-foreground">Part of {BRAND.name} · {BRAND.location}</a>
       </div>
       <div className="relative flex flex-col items-center justify-center bg-[image:var(--gradient-hero)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
         <a href="/" className="mb-8 flex items-center gap-2 font-display text-2xl font-bold lg:hidden">
@@ -163,6 +162,11 @@ function AuthPage() {
             {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}
           </button>
         </form>
+        <div className="mt-5 flex max-w-sm flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
+          <a href={BRAND.callHref}>{BRAND.phone}</a>
+          <a href={BRAND.smsHref}>Text us</a>
+        </div>
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export function InquiryForm({ source = "integrations" }: { source?: "integration
     return (
       <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm" role="status">
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-        <div><p className="font-medium">Message sent — it's in our inbox.</p><p className="mt-1 text-muted-foreground">Thanks{c ? "" : " for the request"}. We'll reply to the email you gave us, usually within one business day.</p><button type="button" className="mt-2 text-primary underline-offset-4 hover:underline" onClick={() => setState("idle")}>Send another</button></div>
+        <div><p className="font-medium">Message sent — it's in our inbox.</p><p className="mt-1 text-muted-foreground">Thanks{c ? "" : " for the request"}. We'll reply to the email you gave us.</p><Button type="button" variant="link" className="mt-2 h-auto p-0" onClick={() => setState("idle")}>Send another</Button></div>
       </div>
     );
 

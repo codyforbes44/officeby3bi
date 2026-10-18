@@ -4,10 +4,10 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { Button } from "@/components/ui/button";
+import { BRAND } from "@/lib/brand";
 
 const TITLE = "3ʙɪ for Business — Pricing, support and about us";
-const OG = "https://3bi.io/og.jpg?v=11";
-const DESC = "3ʙɪ Mail, Calendar, Drive, Meets and Maps are free during early access. Email support with setup help, replies within one business day. Built by Cody Forbes in 2026.";
+const DESC = "Office by Ʒʙɪ brings mail, bookings, files, meetings and maps together. Local AI resources and friendly support from Durant, OK, for Bryan County and Texoma.";
 
 export const Route = createFileRoute("/business")({
   head: () => ({
@@ -17,13 +17,10 @@ export const Route = createFileRoute("/business")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: OG },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: OG },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: `${BRAND.appWebsite}/business` },
     ],
-    links: [{ rel: "canonical", href: "https://3bi.io/business" }],
+    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/business` }],
   }),
   component: BusinessPage,
 });
@@ -42,7 +39,7 @@ const INCLUDED = [
 ];
 
 const SUPPORT = [
-  { icon: Mail, t: "Email support", d: "Write to c@3bi.io or use the Contact form. A real person answers." },
+  { icon: Mail, t: "Email support", d: `Write to ${BRAND.supportEmail} or use the Contact form. A real person answers.` },
   { icon: Wrench, t: "Setup help", d: "We'll walk you through connecting your domain and getting your first address working." },
   { icon: Clock, t: "Reply within 1 business day", d: "Every message gets an answer within one business day." },
 ];
@@ -108,8 +105,8 @@ function BusinessPage() {
 
         <section id="about" aria-labelledby="about-h" className="scroll-mt-20 border-t border-border/60">
           <div className={SEC}>
-            <h2 id="about-h" className={H2}>About 3ʙɪ</h2>
-            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">3ʙɪ was founded in 2026 by Cody Forbes. We're a remote team, and we built the suite for one reason: businesses pay too much and juggle too many tools for everyday work. 3ʙɪ puts mail, booking, files, meetings and maps in one place, on your own domain.</p>
+            <h2 id="about-h" className={H2}>About {BRAND.name}</h2>
+            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">Office is part of <a href={BRAND.website} className="text-primary hover:underline">{BRAND.name}</a>, your local AI resources provider in {BRAND.location}. We help small businesses and everyday operators across Bryan County and the Texoma region make work simpler. Office brings mail, bookings, files, meetings and maps together on your own domain.</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-3">
               {VALUES.map((v) => (
                 <li key={v.t} className="rounded-2xl border border-border bg-card p-5">
@@ -120,7 +117,7 @@ function BusinessPage() {
               ))}
             </ul>
             <dl className="mt-8 grid grid-cols-3 gap-3 text-center sm:max-w-xl">
-              {[["Founded", "2026"], ["Founder", "Cody Forbes"], ["Team", "Remote"]].map(([k, v]) => (
+              {[["Based in", BRAND.location], ["Serving", "Bryan County"], ["Region", "Texoma"]].map(([k, v]) => (
                 <div key={k} className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 text-sm font-semibold">{v}</dd></div>
               ))}
             </dl>

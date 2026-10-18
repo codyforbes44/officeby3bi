@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
+import { BRAND } from "@/lib/brand";
 
 type Heading = { id: string; text: string };
 
@@ -56,12 +57,12 @@ export function LegalPage({ title, updated, children }: { title: string; updated
 }
 
 export function legalHead(path: string, title: string, description: string) {
-  const url = `https://3bi.io${path}`;
+  const url = `${BRAND.appWebsite}${path}`;
   return {
     meta: [
-      { title: `${title} — 3ʙɪ` },
+      { title: `${title} — Office by Ʒʙɪ` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} — 3ʙɪ` },
+      { property: "og:title", content: `${title} — Office by Ʒʙɪ` },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       { property: "og:url", content: url },

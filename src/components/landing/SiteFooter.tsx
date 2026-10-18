@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Brand } from "./SiteHeader";
 import { OS_URL, PRODUCTS } from "./products";
+import { BRAND } from "@/lib/brand";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -11,6 +12,13 @@ export function SiteFooter() {
         <div className="col-span-2 space-y-3 md:col-span-1">
           <Brand />
           <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive, Meets and Maps on the domain you already own.</p>
+          <p className="max-w-xs text-muted-foreground">Part of <a href={BRAND.website} className="text-primary hover:underline">{BRAND.name}</a> — local AI resources in {BRAND.location}.</p>
+          <p className="text-muted-foreground">{BRAND.serviceArea}</p>
+          <ul className="break-words text-muted-foreground">
+            <li><a href={`mailto:${BRAND.supportEmail}`} className={link}>{BRAND.supportEmail}</a></li>
+            <li><a href={BRAND.callHref} className={link}>Call {BRAND.phone}</a></li>
+            <li><a href={BRAND.smsHref} className={link}>Text {BRAND.phone}</a></li>
+          </ul>
         </div>
         <nav aria-label="Products">
           <h2 className="font-display font-semibold">Products</h2>
@@ -28,7 +36,7 @@ export function SiteFooter() {
             <li><Link to="/auth" search={{ mode: "up" }} className={link}>Get started</Link></li>
             <li><Link to="/business" className={link}>Business</Link></li>
             <li><Link to="/contact" className={link}>Contact</Link></li>
-            <li><a href="mailto:c@3bi.io?subject=Abuse%20report" className={link}>Report abuse</a></li>
+            <li><a href={`mailto:${BRAND.supportEmail}?subject=Abuse%20report`} className={link}>Report abuse</a></li>
           </ul>
         </nav>
         <nav aria-label="Legal">
@@ -44,7 +52,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-border/60">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">© {year} 3ʙɪ. All rights reserved.</p>
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">© {year} {BRAND.name}. All rights reserved. · {BRAND.location}</p>
       </div>
     </footer>
   );

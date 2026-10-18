@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/landing/LegalPage";
+import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/products/meet_/privacy")({
   head: () => legalHead("/products/meet/privacy", "Meets Privacy Policy", "How 3ʙɪ Meets handles video, audio, recordings, captions and AI meeting notes."),
   component: () => (
-    <LegalPage title="3ʙɪ Meets Privacy Policy" updated="October 5, 2026">
+    <LegalPage title="3ʙɪ Meets Privacy Policy" updated="October 18, 2026">
       <p>This policy covers 3ʙɪ Meets at meet.3bi.io and adds to the main <Link to="/privacy">3ʙɪ Privacy Policy</Link>. It applies to hosts with a 3ʙɪ account and to guests who join by link.</p>
       <h2>What we collect</h2>
       <ul>
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/products/meet_/privacy")({
         <li>Guests can ask the host, or us, to remove their name or contributions.</li>
       </ul>
       <h2>Contact</h2>
-      <p>Questions or requests: <a href="mailto:c@3bi.io?subject=Meets%20privacy">c@3bi.io</a>.</p>
+      <p>Questions or requests: <a href={`mailto:${BRAND.supportEmail}?subject=Meets%20privacy`}>{BRAND.supportEmail}</a>.</p>
     </LegalPage>
   ),
 });

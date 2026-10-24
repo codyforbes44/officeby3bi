@@ -770,6 +770,48 @@ export type Database = {
         }
         Relationships: []
       }
+      leads: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string
+          email_error: string | null
+          email_sent: boolean
+          id: string
+          ip: string | null
+          message: string
+          name: string
+          source: string
+          status: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email: string
+          email_error?: string | null
+          email_sent?: boolean
+          id?: string
+          ip?: string | null
+          message: string
+          name: string
+          source?: string
+          status?: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string
+          email_error?: string | null
+          email_sent?: boolean
+          id?: string
+          ip?: string | null
+          message?: string
+          name?: string
+          source?: string
+          status?: string
+        }
+        Relationships: []
+      }
       mail_categories: {
         Row: {
           created_at: string

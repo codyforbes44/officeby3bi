@@ -59,12 +59,10 @@ const Player = memo(function Player({
   load,
   onPlay,
   frameRef,
-  onReady,
 }: {
   load: boolean;
   onPlay: () => void;
   frameRef: React.RefObject<HTMLIFrameElement | null>;
-  onReady: () => void;
 }) {
   if (load)
     return (
@@ -77,7 +75,6 @@ const Player = memo(function Player({
         allowFullScreen
         onLoad={(e) => {
           e.currentTarget.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "fv" }), "*");
-          onReady();
         }}
       />
     );
@@ -103,7 +100,6 @@ export function FloatingVideo() {
   const [corner, setCorner] = useState<Corner>("br");
   const [load, setLoad] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [playerReady, setPlayerReady] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const lastTap = useRef(0);
 
@@ -354,17 +350,7 @@ export function FloatingVideo() {
         </div>
       </div>
       <div className="relative aspect-video w-full bg-background group-data-[dragging]:pointer-events-none">
-        <Player load={load} onPlay={() => setLoad(true)} frameRef={frameRef} onReady={() => setPlayerReady(true)} />
-        {load && playerReady && muted && (
-          <button
-            type="button"
-            onClick={() => setSound(true)}
-            className="absolute bottom-2 left-1/2 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            <Volume2 className="size-4" aria-hidden />
-            Tap for sound
-          </button>
-        )}
+        <Player load={load} onPlay={() => setLoad(true)} frameRef={frameRef} />
       </div>
     </div>
   );

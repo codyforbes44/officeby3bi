@@ -54,7 +54,7 @@ export const PROJECTS = [
   { name: "Woody Ford", summary: "A custom personal website — designed, built, and launched by Ʒʙɪ.", href: "https://woodyford.me/" },
 ];
 
-export const GOOGLE_DEV_URL = "https://g.dev/cofyforbes";
+export const GOOGLE_DEV_URL = "https://g.dev/codyforbes";
 
 /** Quiz: answer to question 1 picks the main recommendation. */
 export const QUIZ = {

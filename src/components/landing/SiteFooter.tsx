@@ -1,16 +1,16 @@
-import { ClientOnly, Link } from "@tanstack/react-router";
-import { FloatingVideo } from "./FloatingVideo";
+import { Link } from "@tanstack/react-router";
+import { useRequestFloatingVideo } from "./floating-video-store";
 import { Brand } from "./SiteHeader";
 import { OS_URL, PRODUCTS } from "./products";
 import { GOOGLE_DEV_URL, SERVICES } from "./parent";
 import { BRAND } from "@/lib/brand";
 
 export function SiteFooter() {
+  useRequestFloatingVideo();
   const year = new Date().getFullYear();
   const link = "inline-flex min-h-10 items-center hover:text-foreground";
   return (
     <footer className="border-t border-border/60 pb-[env(safe-area-inset-bottom)]">
-      <ClientOnly fallback={null}><FloatingVideo /></ClientOnly>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:px-6 md:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr_1fr]">
         <div className="col-span-2 space-y-3 md:col-span-1">
           <Brand />

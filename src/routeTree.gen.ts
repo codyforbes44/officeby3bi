@@ -15,13 +15,17 @@ import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BusinessRouteImport } from './routes/business'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DurantRouteImport } from './routes/durant'
+import { Route as GetStartedRouteImport } from './routes/get-started'
 import { Route as HowToSetUpEmailWithOwnDomainRouteImport } from './routes/how-to-set-up-email-with-own-domain'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MapsRouteImport } from './routes/maps'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
@@ -38,6 +42,8 @@ import { Route as ProductsMapsRouteImport } from './routes/products.maps'
 import { Route as ProductsMeetRouteImport } from './routes/products.meet'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s.$token'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
+import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
@@ -85,6 +91,16 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DurantRoute = DurantRouteImport.update({
+  id: '/durant',
+  path: '/durant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetStartedRoute = GetStartedRouteImport.update({
+  id: '/get-started',
+  path: '/get-started',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowToSetUpEmailWithOwnDomainRoute =
   HowToSetUpEmailWithOwnDomainRouteImport.update({
     id: '/how-to-set-up-email-with-own-domain',
@@ -111,6 +127,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
@@ -119,6 +140,11 @@ const ResourcesRoute = ResourcesRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsRoute = SolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -199,6 +225,16 @@ const RSlugRoute = RSlugRouteImport.update({
 const STokenRoute = STokenRouteImport.update({
   id: '/s/$token',
   path: '/s/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/services/$slug',
+  path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCalendarIndexRoute =
@@ -299,13 +335,17 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/durant': typeof DurantRoute
+  '/get-started': typeof GetStartedRoute
   '/how-to-set-up-email-with-own-domain': typeof HowToSetUpEmailWithOwnDomainRoute
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
+  '/projects': typeof ProjectsRoute
   '/resources': typeof ResourcesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/solutions': typeof SolutionsRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -322,6 +362,8 @@ export interface FileRoutesByFullPath {
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
+  '/services/$slug': typeof ServicesSlugRoute
+  '/services/': typeof ServicesIndexRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -346,13 +388,17 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/durant': typeof DurantRoute
+  '/get-started': typeof GetStartedRoute
   '/how-to-set-up-email-with-own-domain': typeof HowToSetUpEmailWithOwnDomainRoute
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
+  '/projects': typeof ProjectsRoute
   '/resources': typeof ResourcesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/solutions': typeof SolutionsRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -369,6 +415,8 @@ export interface FileRoutesByTo {
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
+  '/services/$slug': typeof ServicesSlugRoute
+  '/services': typeof ServicesIndexRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -395,13 +443,17 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/business': typeof BusinessRoute
   '/contact': typeof ContactRoute
+  '/durant': typeof DurantRoute
+  '/get-started': typeof GetStartedRoute
   '/how-to-set-up-email-with-own-domain': typeof HowToSetUpEmailWithOwnDomainRoute
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
   '/privacy': typeof PrivacyRoute
+  '/projects': typeof ProjectsRoute
   '/resources': typeof ResourcesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/solutions': typeof SolutionsRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
@@ -418,6 +470,8 @@ export interface FileRoutesById {
   '/products/meet': typeof ProductsMeetRoute
   '/r/$slug': typeof RSlugRoute
   '/s/$token': typeof STokenRoute
+  '/services/$slug': typeof ServicesSlugRoute
+  '/services/': typeof ServicesIndexRoute
   '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -444,13 +498,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/durant'
+    | '/get-started'
     | '/how-to-set-up-email-with-own-domain'
     | '/install'
     | '/integrations'
     | '/maps'
     | '/privacy'
+    | '/projects'
     | '/resources'
     | '/sitemap.xml'
+    | '/solutions'
     | '/terms'
     | '/admin'
     | '/domains'
@@ -467,6 +525,8 @@ export interface FileRouteTypes {
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
+    | '/services/$slug'
+    | '/services/'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
@@ -491,13 +551,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/durant'
+    | '/get-started'
     | '/how-to-set-up-email-with-own-domain'
     | '/install'
     | '/integrations'
     | '/maps'
     | '/privacy'
+    | '/projects'
     | '/resources'
     | '/sitemap.xml'
+    | '/solutions'
     | '/terms'
     | '/admin'
     | '/domains'
@@ -514,6 +578,8 @@ export interface FileRouteTypes {
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
+    | '/services/$slug'
+    | '/services'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
@@ -539,13 +605,17 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business'
     | '/contact'
+    | '/durant'
+    | '/get-started'
     | '/how-to-set-up-email-with-own-domain'
     | '/install'
     | '/integrations'
     | '/maps'
     | '/privacy'
+    | '/projects'
     | '/resources'
     | '/sitemap.xml'
+    | '/solutions'
     | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/domains'
@@ -562,6 +632,8 @@ export interface FileRouteTypes {
     | '/products/meet'
     | '/r/$slug'
     | '/s/$token'
+    | '/services/$slug'
+    | '/services/'
     | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
@@ -588,13 +660,17 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BusinessRoute: typeof BusinessRoute
   ContactRoute: typeof ContactRoute
+  DurantRoute: typeof DurantRoute
+  GetStartedRoute: typeof GetStartedRoute
   HowToSetUpEmailWithOwnDomainRoute: typeof HowToSetUpEmailWithOwnDomainRoute
   InstallRoute: typeof InstallRoute
   IntegrationsRoute: typeof IntegrationsRoute
   MapsRoute: typeof MapsRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProjectsRoute: typeof ProjectsRoute
   ResourcesRoute: typeof ResourcesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SolutionsRoute: typeof SolutionsRoute
   TermsRoute: typeof TermsRoute
   BookingTokenRoute: typeof BookingTokenRoute
   MCodeRoute: typeof MCodeRoute
@@ -605,6 +681,8 @@ export interface RootRouteChildren {
   ProductsMeetRoute: typeof ProductsMeetRoute
   RSlugRoute: typeof RSlugRoute
   STokenRoute: typeof STokenRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
@@ -662,6 +740,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/durant': {
+      id: '/durant'
+      path: '/durant'
+      fullPath: '/durant'
+      preLoaderRoute: typeof DurantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-started': {
+      id: '/get-started'
+      path: '/get-started'
+      fullPath: '/get-started'
+      preLoaderRoute: typeof GetStartedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-to-set-up-email-with-own-domain': {
       id: '/how-to-set-up-email-with-own-domain'
       path: '/how-to-set-up-email-with-own-domain'
@@ -697,6 +789,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resources': {
       id: '/resources'
       path: '/resources'
@@ -709,6 +808,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions': {
+      id: '/solutions'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SolutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -821,6 +927,20 @@ declare module '@tanstack/react-router' {
       path: '/s/$token'
       fullPath: '/s/$token'
       preLoaderRoute: typeof STokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/': {
+      id: '/services/'
+      path: '/services'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/services/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendar/': {
@@ -986,13 +1106,17 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BusinessRoute: BusinessRoute,
   ContactRoute: ContactRoute,
+  DurantRoute: DurantRoute,
+  GetStartedRoute: GetStartedRoute,
   HowToSetUpEmailWithOwnDomainRoute: HowToSetUpEmailWithOwnDomainRoute,
   InstallRoute: InstallRoute,
   IntegrationsRoute: IntegrationsRoute,
   MapsRoute: MapsRoute,
   PrivacyRoute: PrivacyRoute,
+  ProjectsRoute: ProjectsRoute,
   ResourcesRoute: ResourcesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SolutionsRoute: SolutionsRoute,
   TermsRoute: TermsRoute,
   BookingTokenRoute: BookingTokenRoute,
   MCodeRoute: MCodeRoute,
@@ -1003,6 +1127,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsMeetRoute: ProductsMeetRoute,
   RSlugRoute: RSlugRoute,
   STokenRoute: STokenRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,

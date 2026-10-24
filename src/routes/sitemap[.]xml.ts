@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
+import { SERVICES } from "@/components/landing/parent";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
 
 const BASE_URL = "https://officeby3bi.lovable.app";
@@ -10,7 +11,8 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const router = await getRouterInstance();
-        const entries = sitemapStaticPaths(router).map((path) => ({ path }));
+        const entries = sitemapStaticPaths(router).map((path) => ({ path }))
+          .concat(SERVICES.map((s) => ({ path: `/services/${s.slug}` })));
         if (entries.length === 0) {
           return new Response("No public pages included in sitemap", { status: 404, headers: { "Cache-Control": "no-store" } });
         }

@@ -73,6 +73,7 @@ function Home() {
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
           </div>
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
+            <p className="mb-4 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Durant, OK · Local AI resources</p>
             <p className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl">Office by Ʒʙɪ</p>
             <p className="mt-4 text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>
             <h1 className="mt-4 max-w-4xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl">Your business, connected <span className="text-primary">— mail, bookings, files, meetings and maps on your own domain.</span></h1>
@@ -81,6 +82,7 @@ function Home() {
             <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
               {["Free to start", "No card required", "No domain transfer"].map((text) => <li key={text} className="flex items-center gap-1.5"><Check className="size-3.5 text-primary" aria-hidden />{text}</li>)}
             </ul>
+            <p className="mt-3 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802384777" className="font-medium text-primary hover:underline">Call or text 580-238-4777</a></p>
             <div className="mt-6 flex w-full flex-col items-center gap-3"><HeroWorkflowStrip /><HeroWorkflowCaption /></div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
               <a href="#suite" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary">See the five apps <ArrowDown className="size-4" aria-hidden /></a>
@@ -94,6 +96,20 @@ function Home() {
             {PRODUCTS.map((product) => <Link key={product.id} to={product.to} className="inline-flex min-h-11 items-center gap-2 text-sm text-foreground hover:text-primary"><product.icon className="size-4 text-primary" aria-hidden />{product.short}<span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium uppercase text-primary">Live</span></Link>)}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Check className="size-3.5 text-primary" aria-hidden />Works with Google, Apple & Outlook invites</span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Check className="size-3.5 text-primary" aria-hidden />Your domain stays with your provider</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="local-heading" className="border-b border-border py-12 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 id="local-heading" className="font-display text-2xl font-semibold sm:text-3xl">Built in Durant, serving Bryan County &amp; Texoma</h2>
+            <ul className="mt-6 grid gap-3 md:grid-cols-3">
+              {[["Local & reachable", "We're right here in Durant. Call, text or grab coffee — you'll talk to a real person."], ["No jargon", "We explain things like a friend would."], ["You own it", "Your domain, your data, your accounts. No lock-in."]].map(([t, d]) => <li key={t} className="rounded-2xl border border-border bg-card p-5"><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>)}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              <Link to="/solutions" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">More from Ʒʙɪ: all 8 tools →</Link>
+              <Link to="/services" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Services →</Link>
+              <Link to="/durant" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-primary">About us in Durant</Link>
+            </div>
           </div>
         </section>
 

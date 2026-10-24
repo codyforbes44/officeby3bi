@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "3ʙɪ for Business — Pricing, support and about us";
-const DESC = "Office by Ʒʙɪ brings mail, bookings, files, meetings and maps together. Local AI resources and friendly support from Durant, OK, for Bryan County and Texoma.";
+const DESC = "Ʒʙɪ brings mail, bookings, files, meetings and maps together. Local AI resources and friendly support from Durant, OK, for Bryan County and Texoma.";
 
 export const Route = createFileRoute("/business")({
   staticData: { sitemap: true },

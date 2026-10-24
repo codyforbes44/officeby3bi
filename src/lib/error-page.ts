@@ -5,7 +5,7 @@ export function renderErrorPage(): string {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load — Office by Ʒʙɪ</title>
+    <title>This page didn't load — Ʒʙɪ</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #02080d; color: #eef6f8; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }

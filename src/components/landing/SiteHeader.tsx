@@ -20,10 +20,7 @@ export function Brand() {
   return (
     <Link to="/" className="flex min-w-0 items-center gap-1.5 font-display sm:gap-2 md:shrink-0" aria-label="Ʒʙɪ home">
       <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-      <span className="flex min-w-0 items-baseline gap-1 leading-none sm:gap-2">
-        <span className="truncate text-[14px] font-bold tracking-tight sm:text-[17px]">Ʒʙɪ</span>
-        <span className="shrink-0 text-[10px] font-medium text-muted-foreground sm:text-xs sm:tracking-wide">by Ʒʙɪ</span>
-      </span>
+      <span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
     </Link>
   );
 }

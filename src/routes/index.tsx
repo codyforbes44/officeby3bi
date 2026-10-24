@@ -15,8 +15,8 @@ import { PRODUCTS } from "@/components/landing/products";
 import { BRAND } from "@/lib/brand";
 
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
-const TITLE = "Office by Ʒʙɪ — Your business, connected";
-const DESC = "Mail, bookings, files, meetings and maps on your own domain. From Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and Texoma.";
+const TITLE = "Ʒʙɪ — Your local AI team in Durant, OK";
+const DESC = "Curious about AI? Ʒʙɪ helps businesses around Durant and beyond set it up, learn it, and get time back. Friendly help, real tools, no hype.";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -74,15 +74,10 @@ function Home() {
           </div>
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
             <p className="mb-4 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Durant, OK · Local AI resources</p>
-            <p className="font-display text-5xl font-bold leading-none text-foreground sm:text-6xl">Office by Ʒʙɪ</p>
-            <p className="mt-4 text-xs font-medium uppercase text-primary">Your domain. Your workspace.</p>
-            <h1 className="mt-4 max-w-4xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl">Your business, connected <span className="text-primary">— mail, bookings, files, meetings and maps on your own domain.</span></h1>
-            <p className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Five apps, one account. Start free and keep your domain where it is.</p>
-            <div className="mt-7 flex w-full max-w-lg justify-center"><DomainStart id="hero-domain" /></div>
-            <ul className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              {["Free to start", "No card required", "No domain transfer"].map((text) => <li key={text} className="flex items-center gap-1.5"><Check className="size-3.5 text-primary" aria-hidden />{text}</li>)}
-            </ul>
-            <p className="mt-3 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802384777" className="font-medium text-primary hover:underline">Call or text 580-238-4777</a></p>
+            <h1 className="mt-2 max-w-4xl text-balance font-display text-4xl font-semibold leading-tight sm:text-6xl">Your local AI team — <span className="text-primary">here to make it simple.</span></h1>
+            <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Curious about AI but not sure where to start? We help businesses around Durant and beyond set it up, learn it, and actually get time back. Friendly help, real tools, no hype.</p>
+            <Button asChild size="lg" className="mt-7 h-12 px-6"><Link to="/get-started">Get started free <ArrowRight className="size-4" aria-hidden /></Link></Button>
+            <p className="mt-4 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802384777" className="font-medium text-primary hover:underline">Call or text 580-238-4777</a></p>
             <div className="mt-6 flex w-full flex-col items-center gap-3"><HeroWorkflowStrip /><HeroWorkflowCaption /></div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
               <a href="#suite" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary">See the five apps <ArrowDown className="size-4" aria-hidden /></a>

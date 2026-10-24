@@ -16,8 +16,8 @@ import { BRAND } from "@/lib/brand";
 
 export function Brand() {
   return (
-    <Link to="/" className="min-w-0 font-display md:shrink-0" aria-label="Ʒʙɪ home">
-      <span className="block truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
+    <Link to="/" className="inline-flex min-w-0 items-center font-display md:shrink-0" aria-label="Ʒʙɪ home">
+      <span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
     </Link>
   );
 }

@@ -11,7 +11,6 @@ const PARENT_LINKS = [
   { to: "/solutions", label: "Solutions" },
   { to: "/services", label: "Services" },
   { to: "/projects", label: "Projects" },
-  { to: "/durant", label: "Durant" },
   { to: "/get-started", label: "Get started" },
 ] as const;
 import { BRAND } from "@/lib/brand";

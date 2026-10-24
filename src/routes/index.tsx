@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { ArrowDown, ArrowRight, CalendarDays, Check, HardDrive, Mail, MapPin, Plug, ShieldCheck, Smartphone, Video } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, HardDrive, Mail, MapPin, Plug, ShieldCheck, Smartphone, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
 import { DomainStart } from "@/components/landing/DomainStart";
@@ -80,7 +80,6 @@ function Home() {
             <p className="mt-4 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802384777" className="font-medium text-primary hover:underline">Call or text 580-238-4777</a></p>
             <div className="mt-6 flex w-full flex-col items-center gap-3"><HeroWorkflowStrip /><HeroWorkflowCaption /></div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-              <a href="#suite" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary">See the five apps <ArrowDown className="size-4" aria-hidden /></a>
               <Link to="/auth" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">Already a customer? Sign in</Link>
             </div>
           </div>

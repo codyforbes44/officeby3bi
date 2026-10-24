@@ -74,7 +74,7 @@ function Home() {
           </div>
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
             <p className="mb-4 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Durant, OK · Local AI resources</p>
-            <h1 className="mt-2 max-w-4xl text-balance font-display text-4xl font-semibold leading-tight sm:text-6xl">Your local AI team — <span className="text-primary">here to make it simple.</span></h1>
+            <h1 className="mt-2 max-w-4xl text-balance font-display text-4xl font-semibold leading-tight sm:text-6xl">Your local AI team,<br /> <span className="text-primary">here to make it simple.</span></h1>
             <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Curious about AI but not sure where to start? We help businesses around Durant and beyond set it up, learn it, and actually get time back. Friendly help, real tools, no hype.</p>
             <Button asChild size="lg" className="mt-7 h-12 px-6"><Link to="/get-started">Get started free <ArrowRight className="size-4" aria-hidden /></Link></Button>
             <p className="mt-4 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802384777" className="font-medium text-primary hover:underline">Call or text 580-238-4777</a></p>

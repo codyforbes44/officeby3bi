@@ -29,9 +29,9 @@ export const Route = createFileRoute("/")({
   head: () => ({ meta: [
     { title: TITLE }, { name: "description", content: DESC }, { property: "og:title", content: TITLE },
     { property: "og:description", content: DESC }, { property: "og:type", content: "website" },
-    { property: "og:image", content: "https://3bi.io/og.jpg?v=12" }, { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "Office by 3ʙɪ — Your business, connected. Mail, Calendar, Drive, Meets and Maps on your own domain." },
-    { name: "twitter:image", content: "https://3bi.io/og.jpg?v=12" },
+    { property: "og:image", content: "https://3bi.io/og.jpg?v=13" }, { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "Ʒʙɪ — Your local AI team in Durant, OK. Mail, Calendar, Drive, Meets and Maps on your own domain." },
+    { name: "twitter:image", content: "https://3bi.io/og.jpg?v=13" },
     { name: "twitter:card", content: "summary_large_image" },
     { property: "og:url", content: `${BRAND.appWebsite}/` },
   ], links: [{ rel: "canonical", href: `${BRAND.appWebsite}/` }] }),

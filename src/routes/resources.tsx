@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/landing/SiteFooter";
 import { RESOURCES, RESOURCE_CATEGORIES } from "@/components/landing/resources";
 import { BRAND } from "@/lib/brand";
 
-const TITLE = "AI & Partner Resources — Office by Ʒʙɪ";
+const TITLE = "AI & Partner Resources — Ʒʙɪ";
 const DESC = "AI tools and partner picks from Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and the Texoma region.";
 
 export const Route = createFileRoute("/resources")({

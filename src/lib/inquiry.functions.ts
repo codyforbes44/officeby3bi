@@ -61,7 +61,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
       await resendFetch("/emails", {
         method: "POST",
         body: JSON.stringify({
-          from: `Office by ${BRAND.name} <${BRAND.systemEmail}>`,
+          from: `Ʒʙɪ <${BRAND.systemEmail}>`,
           to: [BRAND.supportEmail],
           reply_to: data.email,
           subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,

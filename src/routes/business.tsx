@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "3ʙɪ for Business — Pricing, support and about us";
-const DESC = "Office by Ʒʙɪ brings mail, bookings, files, meetings and maps together. Local AI resources and friendly support from Durant, OK, for Bryan County and Texoma.";
+const DESC = "Ʒʙɪ brings mail, bookings, files, meetings and maps together. Local AI resources and friendly support from Durant, OK, for Bryan County and Texoma.";
 
 export const Route = createFileRoute("/business")({
   staticData: { sitemap: true },
@@ -107,7 +107,7 @@ function BusinessPage() {
         <section id="about" aria-labelledby="about-h" className="scroll-mt-20 border-t border-border/60">
           <div className={SEC}>
             <h2 id="about-h" className={H2}>About {BRAND.name}</h2>
-            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">Office is part of <a href={BRAND.website} className="text-primary hover:underline">{BRAND.name}</a>, your local AI resources provider in {BRAND.location}. We help small businesses and everyday operators across Bryan County and the Texoma region make work simpler. Office brings mail, bookings, files, meetings and maps together on your own domain.</p>
+            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">{BRAND.name} is your local AI resources provider in {BRAND.location}. We help small businesses and everyday operators across Bryan County and the Texoma region make work simpler. Ʒʙɪ brings mail, bookings, files, meetings and maps together on your own domain.</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-3">
               {VALUES.map((v) => (
                 <li key={v.t} className="rounded-2xl border border-border bg-card p-5">

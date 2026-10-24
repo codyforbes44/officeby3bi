@@ -7,7 +7,7 @@ export const Route = createFileRoute("/privacy")({
   head: () => legalHead("/privacy", "Privacy Policy", "How 3ʙɪ collects, uses and protects your data and email."),
   component: () => (
     <LegalPage title="Privacy Policy" updated="October 18, 2026">
-      <p>Office is part of {BRAND.name}, a local AI resources provider based in {BRAND.location}, serving Bryan County and the Texoma region. This policy explains what we collect when you use Office and how we use it. Our parent website is <a href={BRAND.website}>3bi.io</a>.</p>
+      <p>{BRAND.name} is a local AI resources provider based in {BRAND.location}, serving Bryan County and the Texoma region. This policy explains what we collect when you use Ʒʙɪ and how we use it. Our parent website is <a href={BRAND.website}>3bi.io</a>.</p>
       <h2>What we collect</h2>
       <ul>
         <li>Account details: your email address and, if you use Google sign-in, your name and profile picture.</li>

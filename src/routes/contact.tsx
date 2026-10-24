@@ -6,8 +6,8 @@ import { InquiryForm } from "@/components/landing/InquiryForm";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
 
-const TITLE = "Contact Office by Ʒʙɪ — Durant, OK";
-const DESC = "Call or text 580-238-4777, email support@3bi.io, or send us a message. Local AI resources and Office support in Durant, Bryan County and Texoma.";
+const TITLE = "Contact Ʒʙɪ — Durant, OK";
+const DESC = "Call or text 580-238-4777, email support@3bi.io, or send us a message. Local AI resources and 3ʙɪ support in Durant, Bryan County and Texoma.";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
@@ -64,7 +64,7 @@ function ContactPage() {
           <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Contact</p>
             <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Talk to a <span className="text-primary">human</span>.</h1>
-            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Need help with Office or local AI resources? We're {BRAND.name}, based in {BRAND.location}, serving Bryan County and the Texoma region. Call, text or send us a message.</p>
+            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Need help with Ʒʙɪ or local AI resources? We're {BRAND.name}, based in {BRAND.location}, serving Bryan County and the Texoma region. Call, text or send us a message.</p>
           </div>
         </section>
 

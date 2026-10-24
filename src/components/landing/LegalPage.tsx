@@ -60,9 +60,9 @@ export function legalHead(path: string, title: string, description: string) {
   const url = `${BRAND.appWebsite}${path}`;
   return {
     meta: [
-      { title: `${title} — Office by Ʒʙɪ` },
+      { title: `${title} — Ʒʙɪ` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} — Office by Ʒʙɪ` },
+      { property: "og:title", content: `${title} — Ʒʙɪ` },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       { property: "og:url", content: url },

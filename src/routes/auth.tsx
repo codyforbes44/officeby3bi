@@ -17,9 +17,9 @@ export const Route = createFileRoute("/auth")({
   validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Sign in — Office by Ʒʙɪ" },
+      { title: "Sign in — Ʒʙɪ" },
       { name: "description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
-      { property: "og:title", content: "Sign in — Office by Ʒʙɪ" },
+      { property: "og:title", content: "Sign in — Ʒʙɪ" },
       { property: "og:description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${BRAND.appWebsite}/auth` },

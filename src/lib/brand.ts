@@ -2,6 +2,7 @@
 export const BRAND = {
   name: "Ʒʙɪ (3BI)",
   website: "https://3bi.io",
+  localWebsite: "https://durant.3bi.io",
   appWebsite: "https://officeby3bi.lovable.app",
   bookMeWebsite: "https://bookme.bet",
   supportEmail: "support@3bi.io",

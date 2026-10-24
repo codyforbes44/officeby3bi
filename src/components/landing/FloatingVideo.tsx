@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { GripHorizontal, Maximize2, Minimize2, Minus, Play, X } from "lucide-react";
+import { GripHorizontal, Maximize2, Minimize2, Minus, Play, Volume2, VolumeX, X } from "lucide-react";
 import { useFloatingVideoWanted } from "./floating-video-store";
 
 const VIDEO_ID = "ujmZ3bZOknQ";
@@ -17,8 +17,8 @@ type Insets = { t: number; r: number; b: number; l: number };
 const bar = () => (window.innerWidth < 640 ? 44 : 34);
 function widthFor(large: boolean) {
   const vw = window.innerWidth;
-  if (vw < 640) return Math.min(200, Math.round(vw * 0.6));
-  if (vw < 1024) return 280;
+  if (vw < 640) return large ? vw - 24 : Math.min(260, Math.round(vw * 0.72));
+  if (vw < 1024) return large ? 420 : 280;
   return large ? 480 : 320;
 }
 const heightFor = (w: number) => Math.round((w * 9) / 16) + bar();
@@ -55,15 +55,30 @@ function nearest(p: Pos, w: number): Corner {
 }
 
 // Iframe isolated so drag/minimize re-renders never touch the player.
-const Player = memo(function Player({ load, onPlay }: { load: boolean; onPlay: () => void }) {
+const Player = memo(function Player({
+  load,
+  onPlay,
+  frameRef,
+  onReady,
+}: {
+  load: boolean;
+  onPlay: () => void;
+  frameRef: React.RefObject<HTMLIFrameElement | null>;
+  onReady: () => void;
+}) {
   if (load)
     return (
       <iframe
+        ref={frameRef}
         className="size-full"
-        src={SRC}
+        src={`${SRC}&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
         title="Ʒʙɪ video"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
+        onLoad={(e) => {
+          e.currentTarget.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: "fv" }), "*");
+          onReady();
+        }}
       />
     );
   return (
@@ -87,6 +102,18 @@ export function FloatingVideo() {
   const [large, setLarge] = useState(false);
   const [corner, setCorner] = useState<Corner>("br");
   const [load, setLoad] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [playerReady, setPlayerReady] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const lastTap = useRef(0);
+
+  const setSound = useCallback((on: boolean) => {
+    const win = frameRef.current?.contentWindow;
+    if (!win) return;
+    const cmd = (func: string, args: unknown[] = []) => win.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+    if (on) { cmd("unMute"); cmd("setVolume", [100]); cmd("playVideo"); } else cmd("mute");
+    setMuted(!on);
+  }, []);
   const [saveData, setSaveData] = useState(false);
   const [covered, setCovered] = useState(false);
   const [lift, setLift] = useState(0);
@@ -156,7 +183,7 @@ export function FloatingVideo() {
       t = window.setTimeout(() => {
         ins.current = readInsets();
         setDesktop(window.innerWidth >= 1024);
-        setW(widthFor(large && window.innerWidth >= 1024));
+        setW(widthFor(large));
         pos.current = cornerPos(corner, widthFor(large), ins.current, 0);
         apply(false);
       }, 120);
@@ -218,6 +245,12 @@ export function FloatingVideo() {
     );
   }
 
+  const toggleSize = () => {
+    const n = !large;
+    setLarge(n);
+    setW(widthFor(n));
+    persist({ large: n });
+  };
   const onDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button")) return;
     drag.current = { dx: e.clientX - pos.current.x, dy: e.clientY - pos.current.y, moved: false };
@@ -247,6 +280,11 @@ export function FloatingVideo() {
     drag.current = null;
     cancelAnimationFrame(frame.current);
     box.current?.removeAttribute("data-dragging");
+    if (!d.moved) {
+      const now = Date.now();
+      if (now - lastTap.current < 320) { lastTap.current = 0; toggleSize(); return; }
+      lastTap.current = now;
+    }
     if (pos.current.x > window.innerWidth - w * 0.6) { minimize(); return; }
     const c = nearest(pos.current, w);
     setCorner(c);
@@ -292,10 +330,15 @@ export function FloatingVideo() {
       >
         <GripHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <div className="flex items-center">
+          {load && (
+            <button type="button" onClick={() => setSound(muted)} aria-label={muted ? "Turn sound on" : "Mute video"} aria-pressed={!muted} className={btn}>
+              {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4 text-primary" />}
+            </button>
+          )}
           {desktop && (
             <button
               type="button"
-              onClick={() => { const n = !large; setLarge(n); setW(widthFor(n)); persist({ large: n }); }}
+              onClick={toggleSize}
               aria-label={large ? "Smaller video" : "Larger video"}
               className={btn}
             >
@@ -310,8 +353,18 @@ export function FloatingVideo() {
           </button>
         </div>
       </div>
-      <div className="aspect-video w-full bg-background group-data-[dragging]:pointer-events-none">
-        <Player load={load} onPlay={() => setLoad(true)} />
+      <div className="relative aspect-video w-full bg-background group-data-[dragging]:pointer-events-none">
+        <Player load={load} onPlay={() => setLoad(true)} frameRef={frameRef} onReady={() => setPlayerReady(true)} />
+        {load && playerReady && muted && (
+          <button
+            type="button"
+            onClick={() => setSound(true)}
+            className="absolute bottom-2 left-1/2 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <Volume2 className="size-4" aria-hidden />
+            Tap for sound
+          </button>
+        )}
       </div>
     </div>
   );

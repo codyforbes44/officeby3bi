@@ -13,8 +13,6 @@ export function SiteFooter() {
         <div className="col-span-2 space-y-3 md:col-span-1">
           <Brand />
           <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive, Meets and Maps on the domain you already own.</p>
-          <p className="max-w-xs text-muted-foreground">Part of <a href={BRAND.localWebsite} className="text-primary hover:underline">{BRAND.name}</a> — local AI resources in {BRAND.location}.</p>
-          <p className="text-muted-foreground">{BRAND.serviceArea}</p>
           <ul className="break-words text-muted-foreground">
             <li><a href={`mailto:${BRAND.supportEmail}`} className={link}>{BRAND.supportEmail}</a></li>
             <li><a href={BRAND.callHref} className={link}>Call {BRAND.phone}</a></li>

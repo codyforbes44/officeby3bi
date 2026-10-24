@@ -1,4 +1,3 @@
-import logoIcon from "@/assets/logo-icon.png";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, Download, Menu, Monitor, Plug, Sparkles, LifeBuoy } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -17,9 +16,8 @@ import { BRAND } from "@/lib/brand";
 
 export function Brand() {
   return (
-    <Link to="/" className="flex min-w-0 items-center gap-1.5 font-display sm:gap-2 md:shrink-0" aria-label="Ʒʙɪ home">
-      <img src={logoIcon} alt="3ʙɪ" width={28} height={28} className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-      <span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
+    <Link to="/" className="min-w-0 font-display md:shrink-0" aria-label="Ʒʙɪ home">
+      <span className="block truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
     </Link>
   );
 }

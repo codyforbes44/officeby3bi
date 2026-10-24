@@ -5,7 +5,7 @@ import { TOOLS } from "@/components/landing/parent";
 
 export const Route = createFileRoute("/solutions")({
   staticData: { sitemap: true },
-  head: () => pageHead("/solutions", "Ʒʙɪ AI tools — 8 ready-to-use apps from Durant, OK", "BookMe, Browser, LinkDen, Office, OS, PlanIt, SixVox and Voice — ready-to-use AI tools made by Ʒʙɪ in Durant, OK, with local help to set them up."),
+  head: () => pageHead("/solutions", "Ʒʙɪ AI tools — 8 ready-to-use apps from Durant, OK", "BookMe, Browser, LinkDen, Ʒʙɪ, OS, PlanIt, SixVox and Voice — ready-to-use AI tools made by Ʒʙɪ in Durant, OK, with local help to set them up."),
   component: Solutions,
 });
 

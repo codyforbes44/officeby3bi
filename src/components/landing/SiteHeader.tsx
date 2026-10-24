@@ -6,6 +6,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OS_URL, PRODUCTS } from "./products";
+
+const PARENT_LINKS = [
+  { to: "/solutions", label: "Solutions" },
+  { to: "/services", label: "Services" },
+  { to: "/projects", label: "Projects" },
+  { to: "/durant", label: "Durant" },
+  { to: "/get-started", label: "Get started" },
+] as const;
 import { BRAND } from "@/lib/brand";
 
 export function Brand() {
@@ -64,8 +72,16 @@ export function SiteHeader() {
               <Link to={p.to} activeProps={{ className: "text-primary" }}>{p.short}</Link>
             </Button>
           ))}
-          <Button asChild variant="ghost"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
-          <Button asChild variant="ghost"><Link to="/resources" activeProps={{ className: "text-primary" }}>Resources</Link></Button>
+          <div className="group relative">
+            <Button variant="ghost" aria-haspopup="true">Ʒʙɪ <ChevronDown className="h-4 w-4" aria-hidden /></Button>
+            <div className="invisible absolute left-0 top-full w-52 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+              <ul className="rounded-2xl border border-border bg-popover p-2 shadow-xl">
+                {PARENT_LINKS.map((l) => <li key={l.to}><Link to={l.to} className="flex min-h-10 items-center rounded-lg px-3 text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none">{l.label}</Link></li>)}
+              </ul>
+            </div>
+          </div>
+          <Button asChild variant="ghost" className="hidden xl:inline-flex"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
+          <Button asChild variant="ghost" className="hidden xl:inline-flex"><Link to="/resources" activeProps={{ className: "text-primary" }}>Resources</Link></Button>
           <Button asChild variant="ghost"><a href={OS_URL} target="_blank" rel="noopener" className="gap-1.5">3ʙɪ OS<span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-primary-foreground">New</span></a></Button>
         </nav>
         <div className="flex items-center gap-1 md:ml-auto md:gap-2">
@@ -103,6 +119,10 @@ export function SiteHeader() {
                     </Link>
                   </li>
                 ))}
+              </ul>
+              <p className="mt-4 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ʒʙɪ · Durant, OK</p>
+              <ul className="mt-2 grid grid-cols-2 gap-2">
+                {PARENT_LINKS.map((l) => <li key={l.to}><Link to={l.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl border border-border px-3 text-sm font-medium active:bg-accent">{l.label}</Link></li>)}
               </ul>
               <div className="mt-4 grid gap-2">
                 <Link to="/contact" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent"><LifeBuoy className="h-5 w-5 text-primary" aria-hidden /> Contact support</Link>

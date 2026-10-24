@@ -35,3 +35,4 @@
 - The homepage suite overview lives in `HomeSuite.tsx` and derives its tabs and benefits from `products.ts`; this keeps product positioning consistent while preserving domain onboarding in the index route.
 
 - Every public, guest-facing, and authenticated page uses the Electric Cyan system with Space Grotesk/DM Sans; secure tools use the scoped workspace treatment while external content previews remain isolated.
+- Ʒʙɪ parent-brand pages (/solutions, /services, /projects, /durant, /get-started) read tools/services from `src/components/landing/parent.ts` and share `ParentShell`; service detail URLs are appended to the sitemap from that list because `$slug` routes are not auto-included.

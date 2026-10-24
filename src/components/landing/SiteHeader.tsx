@@ -11,7 +11,6 @@ const PARENT_LINKS = [
   { to: "/solutions", label: "Solutions" },
   { to: "/services", label: "Services" },
   { to: "/projects", label: "Projects" },
-  { to: "/durant", label: "Durant" },
   { to: "/get-started", label: "Get started" },
 ] as const;
 import { BRAND } from "@/lib/brand";
@@ -117,7 +116,7 @@ export function SiteHeader() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ʒʙɪ · Durant, OK</p>
+              <p className="mt-4 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ʒʙɪ</p>
               <ul className="mt-2 grid grid-cols-2 gap-2">
                 {PARENT_LINKS.map((l) => <li key={l.to}><Link to={l.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl border border-border px-3 text-sm font-medium active:bg-accent">{l.label}</Link></li>)}
               </ul>

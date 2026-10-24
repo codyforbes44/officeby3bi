@@ -20,6 +20,9 @@ describe("Official 3BI contact rules", () => {
     expect(BRAND.website).toBe("https://3bi.io");
     expect(parentOrganization.url).toBe("https://3bi.io");
   });
+  it("points the footer brand link at the Durant site", () => {
+    expect(BRAND.localWebsite).toBe("https://durant.3bi.io");
+  });
   it("uses the BookMe production domain", () => {
     expect(BRAND.bookMeWebsite).toBe("https://bookme.bet");
   });

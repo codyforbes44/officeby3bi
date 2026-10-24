@@ -4,8 +4,13 @@ import { z } from "zod";
 import { BRAND } from "./brand";
 
 const hits = new Map<string, number[]>();
+/** Owner's personal inbox that gets a copy of every lead alert. */
+const OWNER_ALERT_EMAIL = "codyforbes@gmail.com";
 
-/** Public: archives requests and sends them to the official support address. */
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Public: saves every request as a lead first, then archives it and emails the alert via Resend. */
 export const submitInquiry = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
@@ -24,53 +29,80 @@ export const submitInquiry = createServerFn({ method: "POST" })
     if (recent.length >= 5) throw new Error("Too many requests — please try again later.");
     hits.set(ip, [...recent, now]);
 
+    const source = data.source ?? "contact";
+    const kind = source === "contact" ? "Contact message" : "Integration request";
+    const subject = `${kind}: ${data.company || data.name}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: direct, error } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("address", BRAND.supportEmail).maybeSingle();
-    if (error) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
-    let mb = direct;
-    if (!mb) {
-      const { data: alias } = await supabaseAdmin.from("mailbox_aliases").select("mailbox_id").eq("address", BRAND.supportEmail).maybeSingle();
-      if (alias) {
-        const { data: archive } = await supabaseAdmin.from("mailboxes").select("id, owner_id, address").eq("id", alias.mailbox_id).maybeSingle();
-        mb = archive;
-      }
+
+    // 1. Save the lead. This is the only step that must succeed.
+    const { data: lead, error: leadErr } = await supabaseAdmin
+      .from("leads")
+      .insert({ source, name: data.name, email: data.email, company: data.company || null, message: data.message, ip })
+      .select("id")
+      .single();
+    if (leadErr || !lead) {
+      console.error("Lead save failed", leadErr);
+      throw new Error(`Couldn't send your message right now. Please email ${BRAND.supportEmail}.`);
     }
-    if (!mb) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
 
     const text = [
-      data.source === "contact" ? `New message from the 3ʙɪ Contact page` : `New integration request from the 3ʙɪ integrations page`,
-      ``,
+      source === "contact" ? "New message from the Ʒʙɪ Contact page" : "New integration request from the Ʒʙɪ integrations page",
+      "",
       `Name: ${data.name}`,
       `Email: ${data.email}`,
       data.company ? `Company: ${data.company}` : null,
-      ``,
+      "",
       data.message,
     ].filter((l) => l !== null).join("\n");
 
-    const { error: insErr } = await supabaseAdmin.from("emails").insert({
-      owner_id: mb.owner_id, mailbox_id: mb.id, folder: "inbox",
-      from_address: data.email, from_name: data.name, to_addresses: [BRAND.supportEmail],
-      subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,
-      text_body: text, snippet: data.message.slice(0, 160), read: false,
-    });
-    if (insErr) throw new Error(`Couldn't deliver your request right now. Please email ${BRAND.supportEmail}.`);
+    // 2. Archive into the support inbox (best effort).
+    try {
+      let mb = (await supabaseAdmin.from("mailboxes").select("id, owner_id").eq("address", BRAND.supportEmail).maybeSingle()).data;
+      if (!mb) {
+        const alias = (await supabaseAdmin.from("mailbox_aliases").select("mailbox_id").eq("address", BRAND.supportEmail).maybeSingle()).data;
+        if (alias) mb = (await supabaseAdmin.from("mailboxes").select("id, owner_id").eq("id", alias.mailbox_id).maybeSingle()).data;
+      }
+      if (mb) {
+        await supabaseAdmin.from("emails").insert({
+          owner_id: mb.owner_id, mailbox_id: mb.id, folder: "inbox",
+          from_address: data.email, from_name: data.name, to_addresses: [BRAND.supportEmail],
+          subject, text_body: text, snippet: data.message.slice(0, 160), read: false,
+        });
+      }
+    } catch (e) {
+      console.error("Lead inbox archive failed", e);
+    }
 
-    // Only confirm success when the provider accepts delivery to Support.
+    // 3. Email alert via Resend; outcome recorded on the lead.
+    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
+<p style="color:#555;margin:0 0 12px">${esc(kind)} from the Ʒʙɪ website</p>
+<table style="border-collapse:collapse;margin-bottom:16px">
+<tr><td style="padding:2px 12px 2px 0;color:#555">Name</td><td>${esc(data.name)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:#555">Email</td><td><a href="mailto:${esc(data.email)}">${esc(data.email)}</a></td></tr>
+${data.company ? `<tr><td style="padding:2px 12px 2px 0;color:#555">Company</td><td>${esc(data.company)}</td></tr>` : ""}
+</table>
+<div style="white-space:pre-wrap;border-left:3px solid #35D9E8;padding-left:12px">${esc(data.message)}</div>
+<p style="color:#888;font-size:12px;margin-top:16px">Reply to this email to answer ${esc(data.name)} directly.</p></div>`;
+    let emailError: string | null = null;
     try {
       const { resendFetch } = await import("@/lib/resend.server");
       await resendFetch("/emails", {
         method: "POST",
+        headers: { "Idempotency-Key": `lead-${lead.id}` },
         body: JSON.stringify({
-          from: `Ʒʙɪ <${BRAND.systemEmail}>`,
-          to: [BRAND.supportEmail],
+          from: `Ʒʙɪ Leads <${BRAND.systemEmail}>`,
+          to: [BRAND.supportEmail, OWNER_ALERT_EMAIL],
           reply_to: data.email,
-          subject: `${data.source === "contact" ? "Contact message" : "Integration request"}: ${data.company || data.name}`,
+          subject,
           text,
+          html,
         }),
       });
     } catch (e) {
-      console.error("Inquiry support delivery failed", e);
-      throw new Error(`Your message was saved, but we couldn't send the support alert. Please email ${BRAND.supportEmail}.`);
+      emailError = e instanceof Error ? e.message.slice(0, 500) : "send failed";
+      console.error("Lead email alert failed", e);
     }
+    await supabaseAdmin.from("leads").update({ email_sent: !emailError, email_error: emailError }).eq("id", lead.id);
+
     return { ok: true as const };
   });

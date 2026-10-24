@@ -7,7 +7,7 @@ export const TOOLS: ParentTool[] = [
   { id: "bookme", name: "BookMe", tag: "Customers book themselves online. No more phone tag.", who: "Salons, trades, coaches and anyone who takes appointments.", href: "https://bookme.bet/", icon: CalendarCheck },
   { id: "browser", name: "Browser", tag: "Search the web, or build a website from one sentence.", who: "Anyone who needs a quick site or wants AI help while browsing.", href: "https://browser.3bi.io/", icon: Globe },
   { id: "linkden", name: "LinkDen", tag: "A safe link page for student-athletes, free.", who: "Student-athletes, parents and coaches.", href: "https://linkden.me/", icon: Link2 },
-  { id: "office", name: "Office", tag: "Emails, documents and paperwork done in half the time.", who: "Small teams who want mail, calendar and files on their own domain.", href: "/", icon: Briefcase },
+  { id: "office", name: "Ʒʙɪ", tag: "Emails, documents and paperwork done in half the time.", who: "Small teams who want mail, calendar and files on their own domain.", href: "/", icon: Briefcase },
   { id: "os", name: "OS", tag: "One home base for all your tools and AI helpers.", who: "Owners juggling too many apps on TV, computer and phone.", href: "https://os.3bi.io/", icon: LayoutGrid },
   { id: "planit", name: "PlanIt", tag: "Plans and to-dos that actually get followed.", who: "Busy crews and families who need the week laid out.", href: "https://planit.3bi.io/", icon: ListChecks },
   { id: "sixvox", name: "SixVox", tag: "The business line that picks up when you can't.", who: "Owners out on jobs who miss calls.", href: "https://sixvox.3bi.io/", icon: PhoneCall },

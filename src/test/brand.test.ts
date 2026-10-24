@@ -32,7 +32,7 @@ describe("Official 3BI contact rules", () => {
 import { SERVICES, TOOLS } from "@/components/landing/parent";
 describe("parent brand catalog", () => {
   it("lists all 8 Ʒʙɪ tools", () => {
-    expect(TOOLS.map((t) => t.name)).toEqual(["BookMe", "Browser", "LinkDen", "Office", "OS", "PlanIt", "SixVox", "Voice"]);
+    expect(TOOLS.map((t) => t.name)).toEqual(["BookMe", "Browser", "LinkDen", "Ʒʙɪ", "OS", "PlanIt", "SixVox", "Voice"]);
   });
   it("lists the 6 services with unique slugs", () => {
     expect(SERVICES.map((s) => s.slug)).toEqual(["ai-setup", "websites", "custom-apps", "automation", "security", "social"]);

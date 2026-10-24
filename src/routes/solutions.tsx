@@ -33,7 +33,7 @@ function Solutions() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="together-h" className={H2}>How they work together</h2>
           <ul className="mt-6 grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-            <li className="rounded-2xl border border-border bg-card p-5"><b className="text-foreground">Never miss a customer.</b> Voice or SixVox answers the call, BookMe books the visit, Office sends the confirmation from your own address.</li>
+            <li className="rounded-2xl border border-border bg-card p-5"><b className="text-foreground">Never miss a customer.</b> Voice or SixVox answers the call, BookMe books the visit, Ʒʙɪ sends the confirmation from your own address.</li>
             <li className="rounded-2xl border border-border bg-card p-5"><b className="text-foreground">Keep the week on track.</b> PlanIt lays out what's due, and OS puts mail, calendar and files on one screen.</li>
             <li className="rounded-2xl border border-border bg-card p-5"><b className="text-foreground">Get found.</b> Browser builds the site; LinkDen gives student-athletes a safe page to share.</li>
           </ul>

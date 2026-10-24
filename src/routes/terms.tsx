@@ -7,7 +7,7 @@ export const Route = createFileRoute("/terms")({
   head: () => legalHead("/terms", "Terms of Service", "The terms that apply when you use 3ʙɪ."),
   component: () => (
     <LegalPage title="Terms of Service" updated="October 18, 2026">
-      <p>Office is part of <a href={BRAND.website}>{BRAND.name}</a>, a local AI resources provider based in {BRAND.location}, serving Bryan County and the Texoma region. By creating an account or using Office (Mail, Calendar, Drive, Meets or Maps), you agree to these terms.</p>
+      <p>{BRAND.name} is a local AI resources provider based in {BRAND.location}, serving Bryan County and the Texoma region. By creating an account or using Ʒʙɪ (Mail, Calendar, Drive, Meets or Maps), you agree to these terms.</p>
       <h2>Your account</h2>
       <p>You are responsible for keeping your sign-in secure and for all activity on your account.</p>
       <h2>Your domains</h2>

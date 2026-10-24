@@ -245,6 +245,12 @@ export function FloatingVideo() {
     );
   }
 
+  const toggleSize = () => {
+    const n = !large;
+    setLarge(n);
+    setW(widthFor(n));
+    persist({ large: n });
+  };
   const onDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button")) return;
     drag.current = { dx: e.clientX - pos.current.x, dy: e.clientY - pos.current.y, moved: false };

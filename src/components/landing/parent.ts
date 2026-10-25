@@ -50,8 +50,16 @@ export const STEPS = [
   { t: "You're ready", d: "Training, cheat sheets, and we're a call away after." },
 ];
 
-export const PROJECTS = [
-  { name: "Woody Ford", summary: "A custom personal website — designed, built, and launched by Ʒʙɪ.", href: "https://woodyford.me/" },
+export type Project = { name: string; summary: string; href: string; host: string; image: string; featured?: boolean };
+
+export const PROJECTS: Project[] = [
+  { name: "Browser — Builder", featured: true, href: "https://browser.3bi.io/app/", host: "browser.3bi.io", image: "https://browser.3bi.io/og-image.jpg", summary: "Describe a website and watch it build: real photos, matching pages, working forms and your own domain." },
+  { name: "SixVox", featured: true, href: "https://sixvox.3bi.io/", host: "sixvox.3bi.io", image: "https://sixvox.3bi.io/og-home-2026-10.jpg", summary: "The business line for trades and small crews. It answers when you're on a job, books the work and texts missed callers back." },
+  { name: "YouCut", href: "https://youcut.lovable.app/", host: "youcut.lovable.app", image: "https://storage.googleapis.com/gpt-engineer-file-uploads/dT3XUqBECrUNoEyjeiVIsQVbo1I3/social-images/social-1766292044855-og-image%20(2).png", summary: "Learn from long YouTube videos: highlights, notes and AI answers about any video." },
+  { name: "Eskimo Snow", href: "https://eskimosnow.me/", host: "eskimosnow.me", image: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&q=80&w=1200&h=630", summary: "Custom-swirled frozen smoothies and protein shakes with live GPS delivery tracking." },
+  { name: "LinkDen", href: "https://linkden.me/", host: "linkden.me", image: "https://linkden.me/linkden-og.jpg", summary: "Free, safe link pages for student-athletes with parent consent and private contact forms." },
+  { name: "Cookin' with Woody", href: "https://letscook.woodyford.me/", host: "letscook.woodyford.me", image: "https://madillcooks.woodyford.me/og-image.jpg", summary: "Import recipes from any link, plan your week and get a grocery list sorted by aisle." },
+  { name: "Woody Ford", href: "https://woodyford.me/", host: "woodyford.me", image: "https://woodyford.me/assets/og-home-DSakLInt.jpg", summary: "Website for Oklahoma's oldest Ford dealership in Madill: new trucks, certified pre-owned, service and financing." },
 ];
 
 export const GOOGLE_DEV_URL = "https://g.dev/codyforbes";

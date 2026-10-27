@@ -77,7 +77,7 @@ function Home() {
             <h1 className="mt-2 max-w-4xl text-balance font-display text-4xl font-semibold leading-tight sm:text-6xl">Your local AI team,<br /> <span className="text-primary">here to make it simple.</span></h1>
             <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Curious about AI but not sure where to start? We help businesses around Durant and beyond set it up, learn it, and actually get time back. Friendly help, real tools, no hype.</p>
             <Button asChild size="lg" className="mt-7 h-12 px-6"><Link to="/get-started">Get started free <ArrowRight className="size-4" aria-hidden /></Link></Button>
-            <p className="mt-4 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802384777" className="font-medium text-primary hover:underline">Call or text 580-238-4777</a></p>
+            <p className="mt-4 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802178444" className="font-medium text-primary hover:underline">Call or text 580-217-8444</a></p>
             <div className="mt-6 flex w-full flex-col items-center gap-3"><HeroWorkflowStrip /><HeroWorkflowCaption /></div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
               <Link to="/auth" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">Already a customer? Sign in</Link>

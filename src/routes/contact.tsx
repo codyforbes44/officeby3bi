@@ -7,7 +7,7 @@ import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "Contact Ʒʙɪ — Durant, OK";
-const DESC = "Call or text 580-238-4777, email support@3bi.io, or send us a message. Local AI resources and 3ʙɪ support in Durant, Bryan County and Texoma.";
+const DESC = "Call or text 580-217-8444, email support@3bi.io, or send us a message. Local AI resources and 3ʙɪ support in Durant, Bryan County and Texoma.";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },

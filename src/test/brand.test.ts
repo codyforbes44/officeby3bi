@@ -9,11 +9,11 @@ describe("Official 3BI contact rules", () => {
     expect(BRAND.systemEmail).toBe("x@3bi.io");
   });
   it("uses the official phone for calls", () => {
-    expect(BRAND.phone).toBe("580-238-4777");
-    expect(BRAND.callHref).toBe("tel:+15802384777");
+    expect(BRAND.phone).toBe("580-217-8444");
+    expect(BRAND.callHref).toBe("tel:+15802178444");
   });
   it("uses the official phone for texts", () => {
-    expect(BRAND.smsHref).toBe("sms:+15802384777");
+    expect(BRAND.smsHref).toBe("sms:+15802178444");
   });
   it("links the parent brand to its official website", () => {
     expect(BRAND.name).toBe("Ʒʙɪ (3BI)");

@@ -60,6 +60,7 @@ export const PROJECTS: Project[] = [
   { name: "LinkDen", href: "https://linkden.me/", host: "linkden.me", image: "https://linkden.me/linkden-og.jpg", summary: "Free, safe link pages for student-athletes with parent consent and private contact forms." },
   { name: "Cookin' with Woody", href: "https://letscook.woodyford.me/", host: "letscook.woodyford.me", image: "https://madillcooks.woodyford.me/og-image.jpg", summary: "Import recipes from any link, plan your week and get a grocery list sorted by aisle." },
   { name: "Woody Ford", href: "https://woodyford.me/", host: "woodyford.me", image: "https://woodyford.me/assets/og-home-DSakLInt.jpg", summary: "Website for Oklahoma's oldest Ford dealership in Madill: new trucks, certified pre-owned, service and financing." },
+  { name: "Xspaces", href: "https://xspaces.live/", host: "xspaces.live", image: "https://xspaces.live/og.png", summary: "A living coastal world you can step into: explore Tidehaven, meet its residents and build worlds of your own, free in the browser." },
 ];
 
 export type TeamMember = { id: string; name: string; role: string; monogram: string; bio: string; email?: string; ai: boolean };

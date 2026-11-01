@@ -32,12 +32,25 @@ describe("Official 3BI contact rules", () => {
     expect(parentOrganization.areaServed).toEqual(["Durant, OK", "Bryan County, OK", "Texoma region"]);
   });
 });
-import { SERVICES, TOOLS } from "@/components/landing/parent";
+import { SERVICES, TEAM, TOOLS } from "@/components/landing/parent";
 describe("parent brand catalog", () => {
   it("lists all 8 Ʒʙɪ tools", () => {
     expect(TOOLS.map((t) => t.name)).toEqual(["BookMe", "Browser", "LinkDen", "Ʒʙɪ", "OS", "PlanIt", "SixVox", "Voice"]);
   });
   it("lists the 6 services with unique slugs", () => {
     expect(SERVICES.map((s) => s.slug)).toEqual(["ai-setup", "websites", "custom-apps", "automation", "security", "social"]);
+  });
+});
+describe("Ʒʙɪ team roster", () => {
+  it("features Snow as Chief Operating Officer on her own mailbox", () => {
+    const snow = TEAM[0];
+    expect(snow.name).toBe("Snow");
+    expect(snow.role).toBe("Chief Operating Officer, Ʒʙɪ");
+    expect(snow.email).toBe("snow@3bi.io");
+    expect(snow.ai).toBe(true);
+  });
+  it("lists founder Cody Forbes as the second entry", () => {
+    expect(TEAM.map((m) => m.name)).toEqual(["Snow", "Cody Forbes"]);
+    expect(TEAM[1].ai).toBe(false);
   });
 });

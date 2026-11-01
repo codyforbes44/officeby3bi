@@ -6,7 +6,7 @@ import { PROJECTS, type Project } from "@/components/landing/parent";
 
 export const Route = createFileRoute("/projects")({
   staticData: { sitemap: true },
-  head: () => pageHead("/projects", "Recent work — websites and apps built by Ʒʙɪ", "Browser, SixVox, YouCut, Eskimo Snow, LinkDen, Woody Ford and more — sites and apps built by Ʒʙɪ in Durant, OK."),
+  head: () => pageHead("/projects", "Recent work — websites and apps built by Ʒʙɪ", "Browser, SixVox, YouCut, Eskimo Snow, LinkDen, Woody Ford, Xspaces and more — sites and apps built by Ʒʙɪ in Durant, OK."),
   component: Projects,
 });
 

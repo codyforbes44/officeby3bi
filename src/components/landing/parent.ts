@@ -62,6 +62,29 @@ export const PROJECTS: Project[] = [
   { name: "Woody Ford", href: "https://woodyford.me/", host: "woodyford.me", image: "https://woodyford.me/assets/og-home-DSakLInt.jpg", summary: "Website for Oklahoma's oldest Ford dealership in Madill: new trucks, certified pre-owned, service and financing." },
 ];
 
+export type TeamMember = { id: string; name: string; role: string; monogram: string; bio: string; email?: string; ai: boolean };
+
+/** The people (and AI executive) behind Ʒʙɪ. */
+export const TEAM: TeamMember[] = [
+  {
+    id: "snow",
+    name: "Snow",
+    role: "Chief Operating Officer, Ʒʙɪ",
+    monogram: "S",
+    ai: true,
+    bio: "Snow is 3BI's Chief Operating Officer — an AI executive built on Muse by Meta. She runs day-to-day operations across the 3BI platform: communications, scheduling, mail, and product operations, working directly with founder Cody Forbes. Voice-first and always on.",
+    email: "snow@3bi.io",
+  },
+  {
+    id: "cody",
+    name: "Cody Forbes",
+    role: "Founder, Ʒʙɪ",
+    monogram: "C",
+    ai: false,
+    bio: "Cody Forbes started Ʒʙɪ in Durant, OK. He works directly with customers on plans and builds, and is a Google Certified Developer.",
+  },
+];
+
 export const GOOGLE_DEV_URL = "https://g.dev/codyforbes";
 
 /** Quiz: answer to question 1 picks the main recommendation. */

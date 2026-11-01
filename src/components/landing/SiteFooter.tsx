@@ -53,6 +53,7 @@ export function SiteFooter() {
             <li><Link to="/install" className={link}>Download 3ʙɪ</Link></li>
             <li><Link to="/auth" search={{ mode: "up" }} className={link}>Get started</Link></li>
             <li><Link to="/business" className={link}>Business</Link></li>
+            <li><Link to="/team" className={link}>Team</Link></li>
             <li><Link to="/contact" className={link}>Contact</Link></li>
             <li><a href={`mailto:${BRAND.supportEmail}?subject=Abuse%20report`} className={link}>Report abuse</a></li>
           </ul>

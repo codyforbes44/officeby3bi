@@ -43,14 +43,14 @@ describe("parent brand catalog", () => {
 });
 describe("Ʒʙɪ team roster", () => {
   it("features Snow as Chief Operating Officer on her own mailbox", () => {
-    const snow = TEAM[0];
-    expect(snow.name).toBe("Snow");
-    expect(snow.role).toBe("Chief Operating Officer, Ʒʙɪ");
-    expect(snow.email).toBe("snow@3bi.io");
-    expect(snow.ai).toBe(true);
+    const snow = TEAM.find((m) => m.id === "snow");
+    expect(snow?.name).toBe("Snow");
+    expect(snow?.role).toBe("Chief Operating Officer, Ʒʙɪ");
+    expect(snow?.email).toBe("snow@3bi.io");
+    expect(snow?.ai).toBe(true);
   });
   it("lists founder Cody Forbes as the second entry", () => {
     expect(TEAM.map((m) => m.name)).toEqual(["Snow", "Cody Forbes"]);
-    expect(TEAM[1].ai).toBe(false);
+    expect(TEAM.find((m) => m.id === "cody")?.ai).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, Mic } from "lucide-react";
 import { H2, ParentShell, pageHead } from "@/components/landing/ParentShell";
-import { TEAM, type TeamMember } from "@/components/landing/parent";
+import { SNOW, TEAM, type TeamMember } from "@/components/landing/parent";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/team")({
@@ -53,7 +53,8 @@ function Member({ m }: { m: TeamMember }) {
 }
 
 function Team() {
-  const [lead, ...rest] = TEAM;
+  const lead = SNOW;
+  const rest = TEAM.filter((m) => m.id !== lead.id);
   return (
     <ParentShell eyebrow="Durant, OK · Team" title={<>Who runs <span className="text-primary">Ʒʙɪ</span>.</>} intro="A small operation with clear roles. Snow, an AI executive, runs day-to-day operations; Cody Forbes founded the company and works with customers directly.">
       <section aria-labelledby="team-h" className="border-t border-border/60">

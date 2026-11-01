@@ -65,16 +65,18 @@ export const PROJECTS: Project[] = [
 export type TeamMember = { id: string; name: string; role: string; monogram: string; bio: string; email?: string; ai: boolean };
 
 /** The people (and AI executive) behind Ʒʙɪ. */
+export const SNOW: TeamMember = {
+  id: "snow",
+  name: "Snow",
+  role: "Chief Operating Officer, Ʒʙɪ",
+  monogram: "S",
+  ai: true,
+  bio: "Snow is 3BI's Chief Operating Officer — an AI executive built on Muse by Meta. She runs day-to-day operations across the 3BI platform: communications, scheduling, mail, and product operations, working directly with founder Cody Forbes. Voice-first and always on.",
+  email: "snow@3bi.io",
+};
+
 export const TEAM: TeamMember[] = [
-  {
-    id: "snow",
-    name: "Snow",
-    role: "Chief Operating Officer, Ʒʙɪ",
-    monogram: "S",
-    ai: true,
-    bio: "Snow is 3BI's Chief Operating Officer — an AI executive built on Muse by Meta. She runs day-to-day operations across the 3BI platform: communications, scheduling, mail, and product operations, working directly with founder Cody Forbes. Voice-first and always on.",
-    email: "snow@3bi.io",
-  },
+  SNOW,
   {
     id: "cody",
     name: "Cody Forbes",

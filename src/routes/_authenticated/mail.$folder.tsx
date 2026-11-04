@@ -478,16 +478,48 @@ function MuseOrganizer({
     }
   }, [open]);
 
+  const [total, setTotal] = useState(count);
+  const [progress, setProgress] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    if (ids) return void setTotal(ids.length);
+    let qb = supabase.from("emails").select("id", { count: "exact", head: true }).eq("folder", folder);
+    if (mailboxId) qb = qb.eq("mailbox_id", mailboxId);
+    qb.then(({ count: c }) => setTotal(c ?? count));
+  }, [open, folder, mailboxId, ids, count]);
+
   async function createPlan(provider: "muse" | "lovable" = "muse") {
     setBusy(true);
+    const base = { folder, mailboxId, mode: canMove ? mode : "categorize", instructions, provider } as const;
+    const all: OrganizationSuggestion[] = [];
     try {
-      const result = await plan({ data: { ...{ folder, mailboxId, ids, mode: canMove ? mode : "categorize", instructions }, provider } });
-      setSuggestions(result.suggestions);
-      setChecked(new Set(result.suggestions.map((item) => item.emailId)));
+      let scanned = 0;
+      if (ids) {
+        for (let i = 0; i < ids.length; i += 100) {
+          setProgress(`Analyzing ${i} of ${ids.length}…`);
+          const r = await plan({ data: { ...base, ids: ids.slice(i, i + 100) } });
+          all.push(...r.suggestions);
+        }
+      } else {
+        for (;;) {
+          setProgress(`Analyzing ${scanned} of ${total}…`);
+          const r = await plan({ data: { ...base, offset: scanned, limit: 100 } });
+          all.push(...r.suggestions);
+          scanned += r.scanned;
+          if (r.scanned < 100) break;
+        }
+      }
+      setSuggestions(all);
+      setChecked(new Set(all.map((item) => item.emailId)));
     } catch (error) {
+      if (all.length) {
+        setSuggestions(all);
+        setChecked(new Set(all.map((item) => item.emailId)));
+      }
       toast.error(error instanceof Error ? error.message : "Muse couldn't organize this folder", provider === "muse" ? { action: { label: "Use 3ʙɪ AI instead", onClick: () => void createPlan("lovable") } } : undefined);
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -496,7 +528,12 @@ function MuseOrganizer({
     if (!approved.length) return;
     setBusy(true);
     try {
-      const result = await apply({ data: { suggestions: approved } });
+      const result = { moved: 0, categorized: 0 };
+      for (let i = 0; i < approved.length; i += 200) {
+        const r = await apply({ data: { suggestions: approved.slice(i, i + 200) } });
+        result.moved += r.moved;
+        result.categorized += r.categorized;
+      }
       toast.success(`Muse organized ${approved.length} message${approved.length === 1 ? "" : "s"}`, {
         description: `${result.moved} moved · ${result.categorized} categorized`,
       });
@@ -511,13 +548,20 @@ function MuseOrganizer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="secure-electric secure-overlay max-h-[90dvh] max-w-2xl overflow-hidden p-0">
-        <DialogHeader className="border-b border-border px-5 pb-4 pt-5 text-left">
+      <DialogContent className="secure-electric secure-overlay flex max-h-[90dvh] max-w-2xl flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="shrink-0 border-b border-border px-5 pb-4 pt-5 text-left">
           <DialogTitle className="flex items-center gap-2 font-display"><Sparkles className="h-5 w-5 text-primary" /> Organize with Meta Muse</DialogTitle>
-          <DialogDescription>{suggestions ? "Review every suggestion before applying it." : `Analyze ${count} message${count === 1 ? "" : "s"} in ${folder}. Nothing changes without your approval.`}</DialogDescription>
+          <DialogDescription>{suggestions ? "Review every suggestion before applying it." : `Analyze ${total} message${total === 1 ? "" : "s"} in ${folder}. Nothing changes without your approval.`}</DialogDescription>
         </DialogHeader>
         {suggestions ? (
-          <div className="min-h-0 overflow-y-auto px-5 py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+            {suggestions.length > 0 && (
+              <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="mr-auto">{checked.size} of {suggestions.length} selected</span>
+                <Button size="sm" variant="ghost" onClick={() => setChecked(new Set(suggestions.map((s) => s.emailId)))}>Select all</Button>
+                <Button size="sm" variant="ghost" onClick={() => setChecked(new Set())}>None</Button>
+              </div>
+            )}
             {suggestions.length === 0 ? (
               <div className="py-10 text-center text-sm text-muted-foreground">Muse found nothing useful to change.</div>
             ) : (
@@ -549,7 +593,7 @@ function MuseOrganizer({
             )}
           </div>
         ) : (
-          <div className="space-y-5 px-5 py-4">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4">
             <div>
               <div className="mb-2 text-sm font-medium">What should Muse do?</div>
               <div className="grid grid-cols-3 gap-2">
@@ -567,7 +611,8 @@ function MuseOrganizer({
             </div>
           </div>
         )}
-        <DialogFooter className="gap-2 border-t border-border px-5 py-4">
+        <DialogFooter className="shrink-0 items-center gap-2 border-t border-border px-5 py-4">
+          {progress && <span className="mr-auto text-xs text-muted-foreground" aria-live="polite">{progress}</span>}
           {suggestions ? (
             <>
               <Button variant="outline" onClick={() => setSuggestions(null)} disabled={busy}>Back</Button>
@@ -576,7 +621,7 @@ function MuseOrganizer({
               </Button>
             </>
           ) : (
-            <Button onClick={() => void createPlan()} disabled={busy || count === 0}>
+            <Button onClick={() => void createPlan()} disabled={busy || total === 0}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review Muse's plan
             </Button>
           )}

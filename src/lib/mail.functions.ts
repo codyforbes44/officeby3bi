@@ -169,7 +169,9 @@ export const planMailOrganization = createServerFn({ method: "POST" })
     z.object({
       folder: z.enum(["inbox", "sent", "drafts", "archive", "spam", "trash"]),
       mailboxId: z.string().uuid().optional(),
-      ids: z.array(z.string().uuid()).min(1).max(200).optional(),
+      ids: z.array(z.string().uuid()).min(1).max(100).optional(),
+      offset: z.number().int().min(0).default(0),
+      limit: z.number().int().min(1).max(100).default(100),
       mode: z.enum(["cleanup", "categorize", "both"]),
       instructions: z.string().trim().max(1000).default(""),
       provider: z.enum(["muse", "lovable"]).default("muse"),
@@ -181,12 +183,12 @@ export const planMailOrganization = createServerFn({ method: "POST" })
       .select("id,folder,from_address,from_name,to_addresses,subject,snippet,created_at,read")
       .eq("folder", data.folder)
       .order("created_at", { ascending: false })
-      .limit(200);
+      .order("id", { ascending: false });
     if (data.mailboxId) query = query.eq("mailbox_id", data.mailboxId);
-    if (data.ids) query = query.in("id", data.ids);
+    query = data.ids ? query.in("id", data.ids) : query.range(data.offset, data.offset + data.limit - 1);
     const { data: rows, error } = await query;
     if (error) throw new Error(error.message);
-    if (!rows?.length) throw new Error("There are no messages to organize here.");
+    if (!rows?.length) return { suggestions: [] as OrganizationSuggestion[], scanned: 0 };
 
     const allowMoves = data.mode !== "categorize" && data.folder !== "sent" && data.folder !== "drafts";
     const allowCategories = data.mode !== "cleanup";
@@ -234,7 +236,7 @@ ${JSON.stringify(messages)}`;
         currentFolder: row.folder,
       });
     }
-    return { suggestions };
+    return { suggestions, scanned: rows.length };
   });
 
 export const applyMailOrganization = createServerFn({ method: "POST" })

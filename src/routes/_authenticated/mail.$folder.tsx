@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Archive,
@@ -26,7 +26,7 @@ import {
   Tags,
   HardDrive,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -128,18 +128,36 @@ function MailPage() {
   useEffect(() => setSelected(new Set()), [folder, mailbox]);
 
 
-  const { data: emails = [], isLoading } = useQuery({
+  const PAGE = 100;
+  const { data: pages, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["emails", folder, mailbox ?? "all"],
-    queryFn: async () => {
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
       let qb = supabase.from("emails").select("*").eq("folder", folder);
       if (mailbox) qb = qb.eq("mailbox_id", mailbox);
       const { data, error } = await qb
         .order("created_at", { ascending: false })
-        .limit(200);
+        .order("id", { ascending: false })
+        .range(pageParam, pageParam + PAGE - 1);
       if (error) throw error;
       return data as EmailRow[];
     },
+    getNextPageParam: (last, all) => (last.length < PAGE ? undefined : all.length * PAGE),
   });
+  const emails = useMemo(() => {
+    const seen = new Set<string>();
+    return (pages?.pages ?? []).flat().filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+  }, [pages]);
+  const sentinel = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasNextPage) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && !isFetchingNextPage) fetchNextPage();
+    }, { rootMargin: "400px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, emails.length]);
 
   const { data: categoryData } = useQuery({
     queryKey: ["mail-categories"],
@@ -244,7 +262,7 @@ function MailPage() {
     <>
       <section
         aria-label={`${label} messages`}
-        className={`app-panel ${current ? "hidden md:flex" : "flex"} w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
+        className={`app-panel ${current ? "hidden md:flex" : "flex"} min-h-0 w-full min-w-0 flex-col border-r border-border md:w-[340px] md:shrink-0 xl:w-[400px]`}
       >
         <div className="app-toolbar border-b border-border p-3 sm:p-4">
           <div className="mb-3 flex items-center gap-2">
@@ -387,9 +405,20 @@ function MailPage() {
               </li>
             ))
           )}
+          {!isLoading && emails.length > 0 && (
+            <li ref={sentinel} className="p-4 text-center text-xs text-muted-foreground">
+              {hasNextPage ? (
+                <Button size="sm" variant="ghost" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+                  {isFetchingNextPage ? "Loading…" : "Load more"}
+                </Button>
+              ) : (
+                "All messages loaded"
+              )}
+            </li>
+          )}
         </ul>
       </section>
-      <section aria-label="Message" className={`app-workspace ${current ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}>
+      <section aria-label="Message" className={`app-workspace ${current ? "flex" : "hidden md:flex"} min-h-0 min-w-0 flex-1 flex-col`}>
         {current ? (
           <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} onSpam={(spam) => spamAction([current.id], spam)} />
         ) : (

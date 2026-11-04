@@ -130,7 +130,7 @@ function MailPage() {
 
   const PAGE = 100;
   const { data: pages, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ["emails", folder, mailbox ?? "all"],
+    queryKey: ["emails", "pages", folder, mailbox ?? "all"],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       let qb = supabase.from("emails").select("*").eq("folder", folder);
@@ -142,11 +142,11 @@ function MailPage() {
       if (error) throw error;
       return data as EmailRow[];
     },
-    getNextPageParam: (last, all) => (last.length < PAGE ? undefined : all.length * PAGE),
+    getNextPageParam: (last, all) => (!Array.isArray(last) || last.length < PAGE ? undefined : (all?.length ?? 0) * PAGE),
   });
   const emails = useMemo(() => {
     const seen = new Set<string>();
-    return (pages?.pages ?? []).flat().filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
+    return (Array.isArray(pages?.pages) ? pages.pages : []).flat().filter((e) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
   }, [pages]);
   const sentinel = useRef<HTMLLIElement>(null);
   useEffect(() => {

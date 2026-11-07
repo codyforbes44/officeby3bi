@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Verify exact-host root entry redirects and sign-in return destinations: 24 tests pass, all five HTTP redirects and signed-in returns checked; obsolete Meets domain search found no occurrences.
 - [x] Resolve recurring heading finding: strengthened Calendar and Maps content headings; verified 20 public pages retain one descriptive H1, including all legal/product pages; build OK, awaiting publish and rescan
 - [x] Resolve both stored SEO findings: fixed Maps Close directions accessible name; reverified 20 public pages have unique social descriptions and one H1, with article type on the guide. Stale metadata finding marked fixed after rendered verification; both await scanner confirmation and prior page changes await publish.
 - [x] Resolve stored SEO failures: accessible names, page metadata and sitemap discovery; verified real signed-in inbox, six folder previews, published sitemap and 10 passing tests; changes await publish

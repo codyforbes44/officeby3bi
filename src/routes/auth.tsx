@@ -11,10 +11,11 @@ import { signInWithAddress } from "@/lib/auth.functions";
 import { z } from "zod";
 import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
 import { BRAND } from "@/lib/brand";
+import { ENTRY_DESTINATIONS, ENTRY_RETURN_KEY, safeEntryDestination } from "@/lib/entry-routing";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional() }),
+  validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional(), redirect: z.enum(ENTRY_DESTINATIONS).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title: "Sign in — Ʒʙɪ" },
@@ -35,6 +36,13 @@ function AuthPage() {
   const search = Route.useSearch();
   const [mode, setMode] = useState<"in" | "up">(search.mode ?? "in");
   const goIn = () => {
+    const destination = search.redirect ?? safeEntryDestination(sessionStorage.getItem(ENTRY_RETURN_KEY));
+    if (destination) {
+      sessionStorage.removeItem(ENTRY_RETURN_KEY);
+      if (destination === "/mail/inbox") navigate({ to: "/mail/$folder", params: { folder: "inbox" }, replace: true });
+      else navigate({ to: destination, replace: true });
+      return;
+    }
     if (localStorage.getItem(PENDING_DOMAIN_KEY)) navigate({ to: "/welcome" });
     else navigate({ to: "/mail/$folder", params: { folder: "inbox" } });
   };
@@ -50,7 +58,7 @@ function AuthPage() {
       if (session) goIn();
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, search.redirect]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -82,6 +90,8 @@ function AuthPage() {
   }
 
   async function google() {
+    if (search.redirect) sessionStorage.setItem(ENTRY_RETURN_KEY, search.redirect);
+    else sessionStorage.removeItem(ENTRY_RETURN_KEY);
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
     if (result.error) toast.error(result.error.message ?? "Google sign-in failed");
   }

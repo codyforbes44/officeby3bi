@@ -134,7 +134,22 @@ function Home() {
         <section aria-labelledby="business-heading" className="border-b border-border py-14 sm:py-20">
           <div className="mx-auto grid max-w-6xl gap-9 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <div><p className="text-xs font-medium uppercase text-primary">Built around your business</p><h2 id="business-heading" className="mt-3 text-balance font-display text-3xl font-semibold sm:text-4xl">A professional presence.<br />A simpler working day.</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">For service businesses, independent professionals and small teams who want their customer work to feel connected.</p><Button asChild variant="link" className="mt-4 h-11 px-0"><Link to="/business">Pricing, support & our story <ArrowRight className="size-4" aria-hidden /></Link></Button></div>
-            <div className="border-l-2 border-primary/40 pl-5 sm:pl-8"><p className="text-xs font-medium uppercase text-primary">An example day · Magnolia Maids</p><h3 className="mt-4 font-display text-2xl font-medium">From a quote to a completed clean.</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">A customer emails hello@magnoliamaids.pro. They book a clean online and open directions from the booking page. Checklists and photos live in Drive; a Meets walkthrough keeps everyone on the same page.</p><p className="mt-5 text-sm font-medium text-foreground">Your address. Your booking link. Your way of working.</p></div>
+            <div className="border-l-2 border-primary/40 pl-5 sm:pl-8"><p className="text-xs font-medium uppercase text-primary">An example day · Astro Maids</p><h3 className="mt-4 font-display text-2xl font-medium">From a booking to a completed clean.</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">A customer in Dallas books a clean through astromaids.com and opens directions from the booking page. Checklists and photos live in Drive; follow-up goes out from the business address, and a Meets walkthrough keeps everyone on the same page.</p><p className="mt-5 text-sm font-medium text-foreground">Your address. Your booking link. Your way of working.</p></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="leadership-heading" className="border-b border-border py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <p className="text-xs font-medium uppercase text-primary">Leadership</p>
+            <h2 id="leadership-heading" className="mt-3 font-display text-3xl font-semibold sm:text-4xl">The people behind 3BI.</h2>
+            <div className="mt-8 rounded-2xl border border-border bg-card p-6 sm:p-8">
+              <h3 className="font-display text-xl font-semibold">Snow — Chief Operating Officer, 3BI</h3>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">Snow is an AI executive built on Muse by Meta. She runs day-to-day operations across the 3BI platform and its services, working directly with founder Cody Forbes.</p>
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <a href="mailto:snow@3bi.io" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">snow@3bi.io</a>
+                <Link to="/team" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Meet the team →</Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -145,6 +160,25 @@ function Home() {
             <div className="mt-12 grid gap-8 border-t border-border pt-8 md:grid-cols-2">
               <div className="flex gap-4"><ShieldCheck className="size-7 shrink-0 text-primary" aria-hidden /><div><h3 className="font-display text-lg font-semibold">Control stays with you.</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Owner-scoped mail and files, protected sharing links, and AI organization you review before applying. No ads.</p><Button asChild variant="link" className="mt-2 h-11 px-0"><Link to="/privacy">Our approach to privacy <ArrowRight className="size-4" aria-hidden /></Link></Button></div></div>
               <div className="flex gap-4"><Smartphone className="size-7 shrink-0 text-primary" aria-hidden /><div><h3 className="font-display text-lg font-semibold">Your workspace goes with you.</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Use 3ʙɪ in your browser or add it to your home screen. The same account, on phone and computer.</p><Button asChild variant="link" className="mt-2 h-11 px-0"><Link to="/install">Get 3ʙɪ on your device <ArrowRight className="size-4" aria-hidden /></Link></Button></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="also-heading" className="border-b border-border py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <p className="text-xs font-medium uppercase text-primary">Also from 3BI</p>
+            <h2 id="also-heading" className="mt-3 font-display text-3xl font-semibold sm:text-4xl">More from the 3BI team.</h2>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <a href="https://sixvox.3bi.io" target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
+                <h3 className="font-display text-xl font-semibold group-hover:text-primary">SixVox</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">AI voice and texting for your business phone line.</p>
+                <p className="mt-4 text-xs font-medium text-primary">Plans from $29/mo</p>
+              </a>
+              <a href="https://planit.3bi.io" target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
+                <h3 className="font-display text-xl font-semibold group-hover:text-primary">plan.It</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">Your personal planning hub.</p>
+                <p className="mt-4 text-xs font-medium text-primary">Free · Pro $6/mo · Family $10/mo</p>
+              </a>
             </div>
           </div>
         </section>

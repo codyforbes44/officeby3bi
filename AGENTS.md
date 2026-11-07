@@ -24,13 +24,13 @@
 - Attachments live in the private `attachments` storage bucket under `{owner_id}/...` with rows in `email_attachments`; outgoing files upload client-side and the send server fn reads them with the user's session, inbound files are copied from Resend by the webhook — keeps files owner-scoped by storage RLS.
 - Domains with status `verified` or `partially_verified` can send (partial = only the incoming-mail record is missing); "Check records" only asks Resend to re-verify when not already verified, since a re-check flips status to pending.
 - `emails.alias_id` records the alias a message was sent from or delivered through (set by sendEmail and the inbound webhook); the reader shows it plus a per-contact history so conversations through aliases stay traceable.
-- `/` is a public SSR marketing page (no redirect); its domain field stores a pending domain in localStorage and routes through /auth to /welcome, so onboarding survives the Google OAuth round-trip. Installed app start_url stays /mail/inbox.
+- `/` remains public SSR marketing except on the five exact product hosts mapped by `src/lib/entry-routing.ts`; product entry destinations are allowlisted through /auth and sessionStorage for OAuth, while domain onboarding and installed app start_url remain unchanged.
 - Admin features live in `src/lib/admin.functions.ts`: each server fn checks `has_role(admin)` with the caller's session before loading the service-role client; the `/admin` page and menu link are UI only — the server check is the security boundary.
 - AI helpers route through `src/lib/ai.server.ts`; `profiles.ai_provider` picks the Lovable AI Gateway (default) or Meta Muse (`MUSE_API_KEY`), and provider errors surface to the user without silently switching engines.
 - Mailbox organization (Meta Muse by default; 3ʙɪ AI only when the user explicitly picks it after a Muse error) analyzes only message metadata/snippets, returns a reviewable plan, and applies only user-selected changes; Sent and Drafts may be categorized but never moved.
-- 3ʙɪ Calendar lives in the same app: `calendar.*` hosts redirect `/` to `/calendar` (isomorphic host check in `src/routes/index.tsx`); owner pages are under `_authenticated/calendar.*`, public booking pages are `/book/$page[/$type]` and `/booking/$token`.
+- 3ʙɪ Calendar lives in the same app: only `calendar.3bi.io` redirects `/` to `/calendar`; owner pages are under `_authenticated/calendar.*`, public booking pages are `/book/$page[/$type]` and `/booking/$token`.
 
-- 3ʙɪ Drive lives in the same app: `drive.*` hosts redirect `/` to `/drive`. Booking, Drive, spam and MCP rules live in `src/lib/AGENTS.md`.
+- 3ʙɪ Drive lives in the same app: only `drive.3bi.io` redirects `/` to `/drive`. Booking, Drive, spam and MCP rules live in `src/lib/AGENTS.md`.
 - Public marketing pages share `src/components/landing/` (SiteHeader with bottom-sheet menu below md, SiteFooter, ProductMock, ProductPage) and read the product list from `products.ts`; product pages live at `/products/*` so they never collide with in-app routes like `/calendar` and `/drive`.
 - The homepage suite overview lives in `HomeSuite.tsx` and derives its tabs and benefits from `products.ts`; this keeps product positioning consistent while preserving domain onboarding in the index route.
 

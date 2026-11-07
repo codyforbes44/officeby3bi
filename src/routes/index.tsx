@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { PRODUCTS } from "@/components/landing/products";
 import { BRAND } from "@/lib/brand";
+import { entryDestination } from "@/lib/entry-routing";
 
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
 const TITLE = "Ʒʙɪ — Your local AI team in Durant, OK";
@@ -20,11 +21,10 @@ const DESC = "Curious about AI? Ʒʙɪ helps businesses around Durant and beyond
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  beforeLoad: () => {
-    if (/^calendar\./i.test(currentHost())) throw redirect({ to: "/calendar" });
-    if (/^drive\./i.test(currentHost())) throw redirect({ to: "/drive" });
-    if (/^meet\./i.test(currentHost())) throw redirect({ to: "/products/meet" });
-    if (/^maps\./i.test(currentHost())) throw redirect({ to: "/maps" });
+  beforeLoad: ({ location }) => {
+    const destination = entryDestination(currentHost(), location.pathname);
+    if (destination === "/mail/inbox") throw redirect({ to: "/mail/$folder", params: { folder: "inbox" }, replace: true });
+    if (destination) throw redirect({ to: destination, replace: true });
   },
   head: () => ({ meta: [
     { title: TITLE }, { name: "description", content: DESC }, { property: "og:title", content: TITLE },

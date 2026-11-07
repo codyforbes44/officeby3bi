@@ -28,6 +28,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TexomaRouteImport } from './routes/texoma'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
 import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/drive'
@@ -156,6 +157,11 @@ const TeamRoute = TeamRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TexomaRoute = TexomaRouteImport.update({
+  id: '/texoma',
+  path: '/texoma',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -354,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/solutions': typeof SolutionsRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/texoma': typeof TexomaRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/drive': typeof AuthenticatedDriveRoute
@@ -408,6 +415,7 @@ export interface FileRoutesByTo {
   '/solutions': typeof SolutionsRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/texoma': typeof TexomaRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/drive': typeof AuthenticatedDriveRoute
@@ -464,6 +472,7 @@ export interface FileRoutesById {
   '/solutions': typeof SolutionsRoute
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
+  '/texoma': typeof TexomaRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
   '/_authenticated/drive': typeof AuthenticatedDriveRoute
@@ -520,6 +529,7 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/team'
     | '/terms'
+    | '/texoma'
     | '/admin'
     | '/domains'
     | '/drive'
@@ -574,6 +584,7 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/team'
     | '/terms'
+    | '/texoma'
     | '/admin'
     | '/domains'
     | '/drive'
@@ -629,6 +640,7 @@ export interface FileRouteTypes {
     | '/solutions'
     | '/team'
     | '/terms'
+    | '/texoma'
     | '/_authenticated/admin'
     | '/_authenticated/domains'
     | '/_authenticated/drive'
@@ -685,6 +697,7 @@ export interface RootRouteChildren {
   SolutionsRoute: typeof SolutionsRoute
   TeamRoute: typeof TeamRoute
   TermsRoute: typeof TermsRoute
+  TexomaRoute: typeof TexomaRoute
   BookingTokenRoute: typeof BookingTokenRoute
   MCodeRoute: typeof MCodeRoute
   ProductsCalendarRoute: typeof ProductsCalendarRoute
@@ -842,6 +855,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/texoma': {
+      id: '/texoma'
+      path: '/texoma'
+      fullPath: '/texoma'
+      preLoaderRoute: typeof TexomaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -1139,6 +1159,7 @@ const rootRouteChildren: RootRouteChildren = {
   SolutionsRoute: SolutionsRoute,
   TeamRoute: TeamRoute,
   TermsRoute: TermsRoute,
+  TexomaRoute: TexomaRoute,
   BookingTokenRoute: BookingTokenRoute,
   MCodeRoute: MCodeRoute,
   ProductsCalendarRoute: ProductsCalendarRoute,

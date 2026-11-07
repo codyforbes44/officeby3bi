@@ -34,6 +34,7 @@ export function SiteFooter() {
             <li><Link to="/services" className={link}>Services</Link></li>
             <li><Link to="/projects" className={link}>Projects</Link></li>
             <li><Link to="/durant" className={link}>Durant, OK</Link></li>
+            <li><Link to="/texoma" className={link}>Lake Texoma</Link></li>
             <li><Link to="/get-started" className={link}>Find the right tool</Link></li>
             <li><a href={GOOGLE_DEV_URL} target="_blank" rel="noopener" className={link}>Built by a Google Certified Developer</a></li>
           </ul>

@@ -18,7 +18,6 @@ export async function authenticate(db: any, header: string | null): Promise<KeyC
 }
 
 const ids = z.array(z.string().uuid()).min(1).max(100);
-const FOLDERS = ["inbox", "sent", "drafts", "archive", "trash", "spam"] as const;
 
 type Tool = { name: string; description: string; scope: Scope; schema: z.ZodTypeAny; inputSchema: object; run: (db: any, c: KeyCtx, a: any) => Promise<unknown> };
 

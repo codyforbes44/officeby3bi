@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resendFetch, type ResendDomain } from "./resend.server";
+import { mailFolderDestination, systemFolderIds, folderPath } from "./mail-folders";
 
 // "partially_verified" = sending records OK, only the incoming-mail record is missing.
 const SENDABLE = new Set(["verified", "partially_verified"]);
@@ -138,7 +139,7 @@ export const setAiProvider = createServerFn({ method: "POST" })
 
 // ---------- Muse mailbox organizer ----------
 
-const organizationFolder = z.enum(["inbox", "archive", "spam", "trash"]);
+const organizationFolder = z.union([z.enum(["inbox", "archive", "spam", "trash"]), z.string().uuid()]);
 const organizationSuggestion = z.object({
   emailId: z.string().uuid(),
   folder: organizationFolder.nullable().default(null),
@@ -167,7 +168,7 @@ export const planMailOrganization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z.object({
-      folder: z.enum(["inbox", "sent", "drafts", "archive", "spam", "trash"]),
+      folder: mailFolderDestination,
       mailboxId: z.string().uuid().optional(),
       ids: z.array(z.string().uuid()).min(1).max(100).optional(),
       offset: z.number().int().min(0).default(0),
@@ -180,10 +181,10 @@ export const planMailOrganization = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     let query = context.supabase
       .from("emails")
-      .select("id,folder,from_address,from_name,to_addresses,subject,snippet,created_at,read")
-      .eq("folder", data.folder)
+      .select("id,folder,custom_folder_id,from_address,from_name,to_addresses,subject,snippet,created_at,read")
       .order("created_at", { ascending: false })
       .order("id", { ascending: false });
+    query = systemFolderIds.some((id) => id === data.folder) ? query.eq("folder", data.folder as typeof systemFolderIds[number]).is("custom_folder_id", null) : query.eq("custom_folder_id", data.folder);
     if (data.mailboxId) query = query.eq("mailbox_id", data.mailboxId);
     query = data.ids ? query.in("id", data.ids) : query.range(data.offset, data.offset + data.limit - 1);
     const { data: rows, error } = await query;
@@ -192,9 +193,12 @@ export const planMailOrganization = createServerFn({ method: "POST" })
 
     const allowMoves = data.mode !== "categorize" && data.folder !== "sent" && data.folder !== "drafts";
     const allowCategories = data.mode !== "cleanup";
+    const { data: folders, error: folderError } = await context.supabase.from("mail_folders").select("id,name,parent_id,parent_system");
+    if (folderError) throw new Error(folderError.message);
+    const allowed = new Set<string>(["inbox", "archive", "spam", "trash", ...(folders ?? []).map((f) => f.id)]);
     const messages = rows.map((row) => ({
       id: row.id,
-      folder: row.folder,
+      folder: row.custom_folder_id ?? row.folder,
       from: row.from_name ? `${row.from_name} <${row.from_address}>` : row.from_address,
       to: row.to_addresses,
       subject: row.subject,
@@ -202,7 +206,9 @@ export const planMailOrganization = createServerFn({ method: "POST" })
       read: row.read,
       snippet: (row.snippet ?? "").slice(0, 500),
     }));
-    const prompt = `You organize an email mailbox. Return ONLY a JSON array. Each item must be {"emailId":"uuid","folder":"inbox|archive|spam|trash" or null,"category":"short reusable category" or null,"reason":"brief reason"}.
+    const prompt = `You organize an email mailbox. Return ONLY a JSON array. Each item must be {"emailId":"uuid","folder":"inbox|archive|spam|trash or an existing custom folder UUID" or null,"category":"short reusable category" or null,"reason":"brief reason"}.
+
+Existing custom folders (use their exact IDs; never invent folders): ${JSON.stringify((folders ?? []).map((f) => ({ id: f.id, path: folderPath(f.id, folders ?? []) })))}
 
 Rules:
 - Include only messages where a useful change is warranted. Never invent IDs.
@@ -224,7 +230,7 @@ ${JSON.stringify(messages)}`;
     for (const item of parsed.data) {
       const row = byId.get(item.emailId);
       if (!row) continue;
-      const folder = allowMoves && item.folder !== row.folder ? item.folder : null;
+      const folder = allowMoves && item.folder && allowed.has(item.folder) && item.folder !== (row.custom_folder_id ?? row.folder) ? item.folder : null;
       const category = allowCategories ? item.category : null;
       if (!folder && !category) continue;
       suggestions.push({
@@ -233,7 +239,7 @@ ${JSON.stringify(messages)}`;
         category,
         subject: row.subject || "(no subject)",
         fromAddress: row.from_address,
-        currentFolder: row.folder,
+        currentFolder: row.custom_folder_id ?? row.folder,
       });
     }
     return { suggestions, scanned: rows.length };

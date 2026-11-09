@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Add owner-scoped Mail subfolders, Inbox Billing/High Priority, folder tree and message filing; verify lifecycle and Mail MCP tools.
 - [x] Verify exact-host root entry redirects and sign-in return destinations: 24 tests pass, all five HTTP redirects and signed-in returns checked; obsolete Meets domain search found no occurrences.
 - [x] Resolve recurring heading finding: strengthened Calendar and Maps content headings; verified 20 public pages retain one descriptive H1, including all legal/product pages; build OK, awaiting publish and rescan
 - [x] Resolve both stored SEO findings: fixed Maps Close directions accessible name; reverified 20 public pages have unique social descriptions and one H1, with article type on the guide. Stale metadata finding marked fixed after rendered verification; both await scanner confirmation and prior page changes await publish.

@@ -470,6 +470,7 @@ function MuseOrganizer({
   onApplied: () => void;
 }) {
   const plan = useServerFn(planMailOrganization);
+  const { data: folders = [] } = useMailFolders();
   const apply = useServerFn(applyMailOrganization);
   const [mode, setMode] = useState<"cleanup" | "categorize" | "both">("both");
   const [instructions, setInstructions] = useState("");
@@ -590,7 +591,7 @@ function MuseOrganizer({
                       <div className="truncate text-sm font-semibold">{item.subject}</div>
                       <div className="truncate text-xs text-muted-foreground">{item.fromAddress}</div>
                       <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                        {item.folder && <span className="rounded bg-primary/15 px-2 py-1 text-primary">Move to {item.folder}</span>}
+                        {item.folder && <span className="rounded bg-primary/15 px-2 py-1 text-primary">Move to {folderPath(item.folder, folders)}</span>}
                         {item.category && <span className="rounded bg-muted px-2 py-1">Category: {item.category}</span>}
                       </div>
                       <p className="mt-2 text-xs text-muted-foreground">{item.reason}</p>

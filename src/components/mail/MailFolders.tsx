@@ -18,13 +18,12 @@ export function useMailFolders() {
   } });
 }
 
-export function FolderTree({ parent = null, mailbox }: { parent?: string | null; mailbox?: string }) {
+export function FolderTree({ parent = null, mailbox }: { parent?: string | null; mailbox?: string | undefined }) {
   const { data: folders = [], error } = useMailFolders();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [edit, setEdit] = useState<{ mode: "create" | "rename" | "delete"; parent: string | null; folder?: MailFolder } | null>(null);
+  const [edit, setEdit] = useState<{ mode: "create" | "rename" | "delete"; parent: string | null; folder?: MailFolder | undefined } | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   function start(mode: "create" | "rename" | "delete", target: string | null, folder?: MailFolder) {

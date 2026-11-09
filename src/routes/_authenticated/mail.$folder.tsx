@@ -50,12 +50,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { MoveToFolder, useMailFolders } from "@/components/mail/MailFolders";
+import { folderPatch, folderPath, mailFolderDestination, systemFolderIds } from "@/lib/mail-folders";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
   staticData: { sitemap: false },
   validateSearch: z.object({ id: z.string().optional(), mailbox: z.string().optional() }),
   beforeLoad: ({ params }) => {
-    if (!FOLDERS.some((f) => f.id === params.folder)) throw notFound();
+    if (!mailFolderDestination.safeParse(params.folder).success) throw notFound();
   },
   head: ({ params }) => {
     const title = `${FOLDERS.find((folder) => folder.id === params.folder)?.label ?? "Mailbox"} — 3ʙɪ Mail`;
@@ -84,6 +86,7 @@ export const Route = createFileRoute("/_authenticated/mail/$folder")({
 type EmailRow = {
   id: string;
   folder: FolderId;
+  custom_folder_id: string | null;
   from_address: string;
   from_name: string | null;
   to_addresses: string[];
@@ -114,7 +117,9 @@ function fmtDate(s: string) {
 }
 
 function MailPage() {
-  const { folder } = Route.useParams() as { folder: FolderId };
+  const { folder } = Route.useParams();
+  const { data: customFolders = [] } = useMailFolders();
+  const custom = !systemFolderIds.some((id) => id === folder);
   const { id, mailbox } = Route.useSearch();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -133,7 +138,8 @@ function MailPage() {
     queryKey: ["emails", "pages", folder, mailbox ?? "all"],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      let qb = supabase.from("emails").select("*").eq("folder", folder);
+      let qb = supabase.from("emails").select("*");
+      qb = custom ? qb.eq("custom_folder_id", folder) : qb.eq("folder", folder as FolderId).is("custom_folder_id", null);
       if (mailbox) qb = qb.eq("mailbox_id", mailbox);
       const { data, error } = await qb
         .order("created_at", { ascending: false })
@@ -188,7 +194,7 @@ function MailPage() {
 
   const current = emails.find((e) => e.id === id) ?? null;
 
-  async function update(ids: string[], patch: Partial<Pick<EmailRow, "folder" | "read">>) {
+  async function update(ids: string[], patch: Partial<Pick<EmailRow, "folder" | "read" | "custom_folder_id">>) {
     const { error } = await supabase.from("emails").update(patch).in("id", ids);
     if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["emails"] });
@@ -199,8 +205,8 @@ function MailPage() {
     if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["emails"] });
   }
-  async function move(ids: string[], to: FolderId) {
-    await update(ids, { folder: to });
+  async function move(ids: string[], to: string) {
+    await update(ids, folderPatch(to));
     if (current && ids.includes(current.id)) navigate({ to: "/mail/$folder", params: { folder }, search: mailbox ? { mailbox } : {} });
     setSelected(new Set());
   }
@@ -254,7 +260,7 @@ function MailPage() {
   }
 
   const sel = [...selected];
-  const label = FOLDERS.find((f) => f.id === folder)!.label;
+  const label = custom ? folderPath(folder, customFolders) : FOLDERS.find((f) => f.id === folder)?.label ?? "Mail";
 
   const closeEmail = () => navigate({ to: "/mail/$folder", params: { folder }, search: mailbox ? { mailbox } : {} });
 
@@ -266,7 +272,7 @@ function MailPage() {
       >
         <div className="app-toolbar border-b border-border p-3 sm:p-4">
           <div className="mb-3 flex items-center gap-2">
-            <h1 className="mr-auto font-display text-xl font-semibold">{label}</h1>
+            <h1 className="mr-auto min-w-0 break-words font-display text-xl font-semibold">{label}</h1>
             <Button size="sm" variant="outline" className="h-11 gap-1.5 px-2 md:h-9" onClick={() => setOrganizerOpen(true)} disabled={!emails.length}>
               <Sparkles className="h-4 w-4" /> <span className="hidden xl:inline">Organize with Muse</span><span className="xl:hidden">Organize</span>
             </Button>
@@ -297,6 +303,7 @@ function MailPage() {
         {sel.length > 0 && (
           <div className="app-toolbar flex items-center gap-1 border-b border-border bg-muted px-3 py-1 text-sm" role="toolbar" aria-label="Selected messages">
             <span className="mr-auto">{sel.length} selected</span>
+            <MoveToFolder onMove={(destination) => void move(sel, destination)} />
             <Button size="icon" variant="ghost" className="h-11 w-11 md:h-9 md:w-9" aria-label="Organize selected with Muse" title="Organize with Muse" onClick={() => setOrganizerOpen(true)}>
               <Sparkles className="h-4 w-4" />
             </Button>
@@ -456,13 +463,14 @@ function MuseOrganizer({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  folder: FolderId;
+  folder: string;
   mailboxId: string | undefined;
   ids: string[] | undefined;
   count: number;
   onApplied: () => void;
 }) {
   const plan = useServerFn(planMailOrganization);
+  const { data: folders = [] } = useMailFolders();
   const apply = useServerFn(applyMailOrganization);
   const [mode, setMode] = useState<"cleanup" | "categorize" | "both">("both");
   const [instructions, setInstructions] = useState("");
@@ -483,7 +491,8 @@ function MuseOrganizer({
   useEffect(() => {
     if (!open) return;
     if (ids) return void setTotal(ids.length);
-    let qb = supabase.from("emails").select("id", { count: "exact", head: true }).eq("folder", folder);
+    let qb = supabase.from("emails").select("id", { count: "exact", head: true });
+    qb = systemFolderIds.some((id) => id === folder) ? qb.eq("folder", folder as FolderId).is("custom_folder_id", null) : qb.eq("custom_folder_id", folder);
     if (mailboxId) qb = qb.eq("mailbox_id", mailboxId);
     qb.then(({ count: c }) => setTotal(c ?? count));
   }, [open, folder, mailboxId, ids, count]);
@@ -582,7 +591,7 @@ function MuseOrganizer({
                       <div className="truncate text-sm font-semibold">{item.subject}</div>
                       <div className="truncate text-xs text-muted-foreground">{item.fromAddress}</div>
                       <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                        {item.folder && <span className="rounded bg-primary/15 px-2 py-1 text-primary">Move to {item.folder}</span>}
+                        {item.folder && <span className="rounded bg-primary/15 px-2 py-1 text-primary">Move to {folderPath(item.folder, folders)}</span>}
                         {item.category && <span className="rounded bg-muted px-2 py-1">Category: {item.category}</span>}
                       </div>
                       <p className="mt-2 text-xs text-muted-foreground">{item.reason}</p>
@@ -667,7 +676,7 @@ function SenderHistory({ email }: { email: EmailRow }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("emails")
-        .select("id,folder,subject,snippet,created_at,from_address,alias_id")
+        .select("id,folder,custom_folder_id,subject,snippet,created_at,from_address,alias_id")
         .or(`from_address.eq."${contact}",to_addresses.cs.{"${contact}"}`)
         .neq("folder", "drafts")
         .order("created_at", { ascending: false })
@@ -697,7 +706,7 @@ function SenderHistory({ email }: { email: EmailRow }) {
               <li key={r.id}>
                 <button
                   type="button"
-                  onClick={() => navigate({ to: "/mail/$folder", params: { folder: r.folder as FolderId }, search: { id: r.id } })}
+                  onClick={() => navigate({ to: "/mail/$folder", params: { folder: r.custom_folder_id ?? r.folder }, search: { id: r.id } })}
                   className="flex min-h-11 w-full items-start gap-3 rounded-md px-2 py-2 text-left hover:bg-muted"
                 >
                   {out ? (
@@ -732,7 +741,7 @@ function EmailDetail({
 }: {
   email: EmailRow;
   onBack: () => void;
-  onMove: (f: FolderId) => void;
+  onMove: (f: string) => void;
   onDelete: () => void;
   onSpam: (spam: boolean) => void;
 }) {
@@ -872,6 +881,7 @@ function EmailDetail({
           {busy === "reply" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1 h-4 w-4" />} Smart reply
         </Button>
         <div className="ml-auto flex gap-1">
+          <MoveToFolder onMove={onMove} />
           {isSpam ? (
             <Button variant="ghost" size="sm" className="h-11 px-2 md:h-9" aria-label="Not spam" title="Not spam" onClick={() => onSpam(false)}>
               <ShieldCheck className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Not spam</span>

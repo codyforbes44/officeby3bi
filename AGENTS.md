@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Mail custom folders use owner-scoped `mail_folders` and stable UUID routes; `emails.custom_folder_id` separates filed mail from system Inbox, database triggers enforce same-owner acyclic trees, and deleting a tree returns its messages to Inbox without deleting mail.
 - Page-specific titles, descriptions and social metadata belong to leaf route heads; the root provides only sitewide defaults so pages cannot inherit generic previews.
 - Sitemap static URLs derive from required per-route `staticData.sitemap` decisions via `src/lib/sitemap.ts`; private subtrees and guest-specific links stay excluded so new routes cannot leak into search by default.
 - Official parent identity, contact channels and Organization schema are centralized in `src/lib/brand.ts`; support delivery uses these constants without changing user-owned mailboxes or booking senders.

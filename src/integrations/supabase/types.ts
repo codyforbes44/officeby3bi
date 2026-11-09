@@ -661,6 +661,7 @@ export type Database = {
           alias_id: string | null
           cc_addresses: string[]
           created_at: string
+          custom_folder_id: string | null
           delivery_status: string | null
           folder: Database["public"]["Enums"]["mail_folder"]
           from_address: string
@@ -687,6 +688,7 @@ export type Database = {
           alias_id?: string | null
           cc_addresses?: string[]
           created_at?: string
+          custom_folder_id?: string | null
           delivery_status?: string | null
           folder?: Database["public"]["Enums"]["mail_folder"]
           from_address?: string
@@ -713,6 +715,7 @@ export type Database = {
           alias_id?: string | null
           cc_addresses?: string[]
           created_at?: string
+          custom_folder_id?: string | null
           delivery_status?: string | null
           folder?: Database["public"]["Enums"]["mail_folder"]
           from_address?: string
@@ -741,6 +744,13 @@ export type Database = {
             columns: ["alias_id"]
             isOneToOne: false
             referencedRelation: "mailbox_aliases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emails_custom_folder_id_fkey"
+            columns: ["custom_folder_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
             referencedColumns: ["id"]
           },
           {
@@ -832,6 +842,48 @@ export type Database = {
           owner_id?: string
         }
         Relationships: []
+      }
+      mail_folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          parent_id: string | null
+          parent_system: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          parent_id?: string | null
+          parent_system?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          parent_id?: string | null
+          parent_system?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_folders_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_folders_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "mail_folders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mailbox_aliases: {
         Row: {

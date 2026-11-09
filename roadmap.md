@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add Mail subfolders, Inbox Billing/High Priority, folder tree and filing; signed-in creation/rename/delete and real message filing/restoring verified, 32 tests pass. Existing PAT MCP adds list_folders/create_folder and custom filing; manifest extraction tool unavailable, republish required.
 - [x] Verify exact-host root entry redirects and sign-in return destinations: 24 tests pass, all five HTTP redirects and signed-in returns checked; obsolete Meets domain search found no occurrences.
 - [x] Resolve recurring heading finding: strengthened Calendar and Maps content headings; verified 20 public pages retain one descriptive H1, including all legal/product pages; build OK, awaiting publish and rescan
 - [x] Resolve both stored SEO findings: fixed Maps Close directions accessible name; reverified 20 public pages have unique social descriptions and one H1, with article type on the guide. Stale metadata finding marked fixed after rendered verification; both await scanner confirmation and prior page changes await publish.

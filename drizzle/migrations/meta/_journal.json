@@ -113,6 +113,20 @@
       "when": 1792832330984,
       "tag": "0015_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794194087141,
+      "tag": "0016_mail_subfolders",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794194180344,
+      "tag": "0017_organize_mail_subfolders",
+      "breakpoints": true
     }
   ]
 }

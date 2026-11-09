@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { z } from "zod";
 import { sendAsOwner } from "./send.server";
+import { folderName, folderPatch, folderPath, mailFolderDestination, systemFolderIds } from "./mail-folders";
 
 export type Scope = "read" | "send" | "organize";
 export type KeyCtx = { ownerId: string; scopes: Scope[] };
@@ -8,7 +9,8 @@ export type KeyCtx = { ownerId: string; scopes: Scope[] };
 export async function authenticate(db: any, header: string | null): Promise<KeyCtx | null> {
   const m = /^Bearer\s+(3bi_[A-Za-z0-9_-]{20,})$/.exec(header ?? "");
   if (!m) return null;
-  const hash = createHash("sha256").update(m[1]!).digest("hex");
+  if (!m[1]) return null;
+  const hash = createHash("sha256").update(m[1]).digest("hex");
   const { data } = await db.from("api_keys").select("id,owner_id,scopes,revoked_at").eq("key_hash", hash).maybeSingle();
   if (!data || data.revoked_at) return null;
   await db.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
@@ -16,7 +18,6 @@ export async function authenticate(db: any, header: string | null): Promise<KeyC
 }
 
 const ids = z.array(z.string().uuid()).min(1).max(100);
-const FOLDERS = ["inbox", "sent", "drafts", "archive", "trash", "spam"] as const;
 
 type Tool = { name: string; description: string; scope: Scope; schema: z.ZodTypeAny; inputSchema: object; run: (db: any, c: KeyCtx, a: any) => Promise<unknown> };
 
@@ -26,6 +27,25 @@ const strip = (html: string) =>
 const idsSchema = { type: "object", properties: { ids: { type: "array", items: { type: "string", format: "uuid" }, minItems: 1, maxItems: 100 } }, required: ["ids"], additionalProperties: false };
 
 export const TOOLS: Tool[] = [
+  {
+    name: "list_folders", description: "List built-in and nested Mail folders with IDs, parents and full paths.", scope: "read",
+    schema: z.object({}), inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    run: async (db, c) => {
+      const { data, error } = await db.from("mail_folders").select("id,name,parent_id,parent_system").eq("owner_id", c.ownerId).order("name");
+      if (error) throw new Error(error.message);
+      return { folders: [...systemFolderIds.map((id) => ({ id, name: id, parent_id: null, path: id, system: true })), ...(data ?? []).map((f: any) => ({ ...f, path: folderPath(f.id, data ?? []), system: false }))] };
+    },
+  },
+  {
+    name: "create_folder", description: "Create a Mail folder at the root, under Inbox, or under an existing custom folder. Returns its stable ID.", scope: "organize",
+    schema: z.object({ name: folderName, parent: z.union([z.literal("inbox"), z.string().uuid()]).nullable().default(null) }),
+    inputSchema: { type: "object", properties: { name: { type: "string", minLength: 1, maxLength: 80 }, parent: { type: ["string", "null"], description: "inbox, a custom folder ID from list_folders, or null for a root folder" } }, required: ["name"], additionalProperties: false },
+    run: async (db, c, a) => {
+      const { data, error } = await db.from("mail_folders").insert({ owner_id: c.ownerId, name: a.name, parent_id: a.parent && a.parent !== "inbox" ? a.parent : null, parent_system: a.parent === "inbox" ? "inbox" : null }).select("id,name,parent_id,parent_system").single();
+      if (error) throw new Error(error.message);
+      return { folder: data };
+    },
+  },
   {
     name: "list_addresses",
     description: "List the user's email addresses (mailboxes) and aliases they can send from, with domain verification status.",
@@ -46,7 +66,7 @@ export const TOOLS: Tool[] = [
     description: "List emails in a folder, newest first. Optionally filter by address, unread state, or a search term (matches subject, sender, and snippet).",
     scope: "read",
     schema: z.object({
-      folder: z.enum(FOLDERS).default("inbox"),
+      folder: mailFolderDestination.default("inbox"),
       mailbox_id: z.string().uuid().optional(),
       query: z.string().max(200).optional(),
       unread_only: z.boolean().default(false),
@@ -56,7 +76,7 @@ export const TOOLS: Tool[] = [
     inputSchema: {
       type: "object",
       properties: {
-        folder: { type: "string", enum: FOLDERS, default: "inbox" },
+        folder: { type: "string", description: "Built-in folder name or custom folder UUID from list_folders", default: "inbox" },
         mailbox_id: { type: "string", format: "uuid", description: "Only emails for this address (see list_addresses)" },
         query: { type: "string", maxLength: 200 },
         unread_only: { type: "boolean", default: false },
@@ -68,11 +88,11 @@ export const TOOLS: Tool[] = [
     run: async (db, c, a) => {
       let q = db
         .from("emails")
-        .select("id,folder,mailbox_id,from_address,from_name,to_addresses,subject,snippet,read,starred,created_at")
+        .select("id,folder,custom_folder_id,mailbox_id,from_address,from_name,to_addresses,subject,snippet,read,starred,created_at")
         .eq("owner_id", c.ownerId)
-        .eq("folder", a.folder)
         .order("created_at", { ascending: false })
         .limit(a.limit);
+      q = systemFolderIds.some((id) => id === a.folder) ? q.eq("folder", a.folder).is("custom_folder_id", null) : q.eq("custom_folder_id", a.folder);
       if (a.mailbox_id) q = q.eq("mailbox_id", a.mailbox_id);
       if (a.unread_only) q = q.eq("read", false);
       if (a.before) q = q.lt("created_at", a.before);
@@ -94,7 +114,7 @@ export const TOOLS: Tool[] = [
     run: async (db, c, a) => {
       const { data: e } = await db
         .from("emails")
-        .select("id,folder,mailbox_id,from_address,from_name,to_addresses,cc_addresses,subject,text_body,html,read,starred,created_at,message_id,spam_reason")
+        .select("id,folder,custom_folder_id,mailbox_id,from_address,from_name,to_addresses,cc_addresses,subject,text_body,html,read,starred,created_at,message_id,spam_reason")
         .eq("owner_id", c.ownerId)
         .eq("id", a.id)
         .maybeSingle();
@@ -152,12 +172,17 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "move_emails",
-    description: "Move emails to inbox, archive, or trash.",
+    description: "Move received emails to Inbox, Archive, Trash, or a custom Mail folder ID from list_folders. Sent and Drafts are not moved.",
     scope: "organize",
-    schema: z.object({ ids, folder: z.enum(["inbox", "archive", "trash"]) }),
-    inputSchema: { ...idsSchema, properties: { ...idsSchema.properties, folder: { type: "string", enum: ["inbox", "archive", "trash"] } }, required: ["ids", "folder"] },
+    schema: z.object({ ids, folder: z.union([z.enum(["inbox", "archive", "trash"]), z.string().uuid()]) }),
+    inputSchema: { ...idsSchema, properties: { ...idsSchema.properties, folder: { type: "string", description: "inbox, archive, trash, or a custom folder UUID" } }, required: ["ids", "folder"] },
     run: async (db, c, a) => {
-      const { data, error } = await db.from("emails").update({ folder: a.folder }).eq("owner_id", c.ownerId).in("id", a.ids).neq("folder", "drafts").select("id");
+      const patch = folderPatch(a.folder);
+      if (patch.custom_folder_id) {
+        const { data: target, error } = await db.from("mail_folders").select("id").eq("id", patch.custom_folder_id).eq("owner_id", c.ownerId).maybeSingle();
+        if (error || !target) throw new Error("Destination folder not found");
+      }
+      const { data, error } = await db.from("emails").update(patch).eq("owner_id", c.ownerId).in("id", a.ids).neq("folder", "drafts").neq("folder", "sent").select("id");
       if (error) throw new Error(error.message);
       return { moved: data?.length ?? 0 };
     },

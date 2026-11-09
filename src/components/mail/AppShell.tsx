@@ -16,6 +16,7 @@ import { Plug, ShieldAlert, ShieldBan, ShieldCheck, Sparkles } from "lucide-reac
 import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
 import { BRAND } from "@/lib/brand";
+import { FolderTree } from "./MailFolders";
 
 function AdminLink({ className }: { className: string }) {
   const check = useServerFn(isAdmin);
@@ -79,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: unreadRows = [] } = useQuery({
     queryKey: ["unread"],
     queryFn: async () => {
-      const { data } = await supabase.from("emails").select("mailbox_id").eq("folder", "inbox").eq("read", false).limit(5000);
+      const { data } = await supabase.from("emails").select("mailbox_id").eq("folder", "inbox").is("custom_folder_id", null).eq("read", false).limit(5000);
       return data ?? [];
     },
   });
@@ -147,6 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Button>
       <nav aria-label="Folders" className="space-y-1">
         {FOLDERS.map((f) => (
+          <div key={f.id}>
           <Link
             key={f.id}
             to="/mail/$folder"
@@ -167,7 +169,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="text-xs font-semibold text-muted-foreground" aria-label={`${spamUnread} unread spam`}>{spamUnread}</span>
             )}
           </Link>
+          {f.id === "inbox" && pathname.startsWith("/mail/") && <div className="ml-3"><FolderTree parent="inbox" mailbox={activeMailbox} /></div>}
+          </div>
         ))}
+        {pathname.startsWith("/mail/") && <FolderTree mailbox={activeMailbox} />}
       </nav>
 
       {boxes.length > 0 && (

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OS_URL, PRODUCTS } from "./products";
+import logoIcon from "@/assets/logo-icon.png";
 
 const PARENT_LINKS = [
   { to: "/solutions", label: "Solutions" },
@@ -18,7 +19,7 @@ import { BRAND } from "@/lib/brand";
 export function Brand() {
   return (
     <Link to="/" className="inline-flex min-w-0 items-center justify-self-start font-display md:shrink-0" aria-label="Ʒʙɪ home">
-      <span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
+      <img src={logoIcon} alt="" width={28} height={28} className="mr-2 h-7 w-7 shrink-0" /><span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
     </Link>
   );
 }

@@ -276,7 +276,7 @@ function TimeGrid({ days, instances, onOpen, onNew, onMove }: {
       {days.map((d) => (
         <div key={d.toISOString()} className="relative border-l border-border">
           {HOURS.map((h) => (
-            <div key={h} className="border-b border-border/50" style={{ height: HOUR_PX }}
+            <div key={h} className="border-b border-border" style={{ height: HOUR_PX }}
               onClick={() => { const n = new Date(d); n.setHours(h); onNew(n); }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {

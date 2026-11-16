@@ -74,18 +74,22 @@
   --card-foreground: oklch(0.965 0.012 205);
   --popover: oklch(0.18 0.025 230);
   --popover-foreground: oklch(0.965 0.012 205);
-  --primary: oklch(0.72 0.13 215);
+  --primary: oklch(0.72 0.095 215);
   --primary-foreground: oklch(0.13 0.02 235);
   --secondary: oklch(0.2 0.025 230);
   --secondary-foreground: oklch(0.965 0.012 205);
   --muted: oklch(0.2 0.022 230);
-  --muted-foreground: oklch(0.74 0.02 220);
+  --muted-foreground: oklch(0.8 0.015 220);
   --accent: oklch(0.23 0.035 225);
   --accent-foreground: oklch(0.965 0.012 205);
   --destructive: oklch(0.65 0.21 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.27 0.03 225);
-  --input: oklch(0.27 0.03 225);
+  --border: oklch(0.4 0.025 225);
+  --input: oklch(0.55 0.02 225);
+  --scrollbar-thumb: oklch(0.5 0.02 225);
+  --alias-background: oklch(0.3 0.045 215);
+  --alias-foreground: oklch(0.88 0.045 215);
+  --email-preview-brightness: 0.94;
   --ring: oklch(0.72 0.13 215);
   --chart-1: oklch(0.72 0.13 215);
   --chart-2: oklch(0.7 0.15 200);
@@ -94,11 +98,11 @@
   --chart-5: oklch(0.65 0.21 25);
   --sidebar: oklch(0.155 0.022 232);
   --sidebar-foreground: oklch(0.93 0.012 205);
-  --sidebar-primary: oklch(0.72 0.13 215);
+  --sidebar-primary: oklch(0.72 0.095 215);
   --sidebar-primary-foreground: oklch(0.13 0.02 235);
   --sidebar-accent: oklch(0.2 0.025 230);
   --sidebar-accent-foreground: oklch(0.965 0.012 205);
-  --sidebar-border: oklch(0.25 0.03 225);
+  --sidebar-border: oklch(0.4 0.025 225);
   --sidebar-ring: oklch(0.72 0.13 215);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -191,24 +195,24 @@
   --card-foreground: oklch(0.965 0.012 205);
   --popover: oklch(0.18 0.025 230);
   --popover-foreground: oklch(0.965 0.012 205);
-  --primary: oklch(0.72 0.13 215);
+  --primary: oklch(0.72 0.095 215);
   --primary-foreground: oklch(0.13 0.02 235);
   --secondary: oklch(0.2 0.025 230);
   --secondary-foreground: oklch(0.965 0.012 205);
   --muted: oklch(0.2 0.022 230);
-  --muted-foreground: oklch(0.74 0.02 220);
+  --muted-foreground: oklch(0.8 0.015 220);
   --accent: oklch(0.23 0.035 225);
   --accent-foreground: oklch(0.965 0.012 205);
-  --border: oklch(0.27 0.03 225);
-  --input: oklch(0.27 0.03 225);
+  --border: oklch(0.4 0.025 225);
+  --input: oklch(0.55 0.02 225);
   --ring: oklch(0.72 0.13 215);
   --sidebar: oklch(0.155 0.022 232);
   --sidebar-foreground: oklch(0.93 0.012 205);
-  --sidebar-primary: oklch(0.72 0.13 215);
+  --sidebar-primary: oklch(0.72 0.095 215);
   --sidebar-primary-foreground: oklch(0.13 0.02 235);
   --sidebar-accent: oklch(0.2 0.025 230);
   --sidebar-accent-foreground: oklch(0.965 0.012 205);
-  --sidebar-border: oklch(0.25 0.03 225);
+  --sidebar-border: oklch(0.4 0.025 225);
   --sidebar-ring: oklch(0.72 0.13 215);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -220,7 +224,7 @@
 .public-electric .public-glass { background: color-mix(in oklab, var(--card) 88%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-glow); }
 .public-electric main > section { border-color: color-mix(in oklab, var(--primary) 12%, transparent); }
 .public-electric main > section:nth-of-type(even) { background-color: var(--sidebar); }
-.public-electric input, .public-electric textarea, .public-electric select { background-color: color-mix(in oklab, var(--card) 90%, transparent); border-color: color-mix(in oklab, var(--primary) 22%, transparent); }
+.public-electric input, .public-electric textarea, .public-electric select { background-color: color-mix(in oklab, var(--card) 90%, transparent); border-color: var(--input); }
 .public-electric details, .public-electric article { border-color: color-mix(in oklab, var(--primary) 16%, transparent); }
 .home-gradient-text { background: linear-gradient(90deg, oklch(0.85 0.08 205), oklch(0.72 0.13 215)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .eyebrow { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.3em; font-size: 0.75rem; color: var(--primary); }
@@ -294,12 +298,16 @@ html.app-light, html.app-light .secure-electric {
   --secondary: oklch(0.955 0.012 220);
   --secondary-foreground: oklch(0.24 0.03 240);
   --muted: oklch(0.955 0.01 220);
-  --muted-foreground: oklch(0.47 0.025 235);
+  --muted-foreground: oklch(0.43 0.025 235);
   --accent: oklch(0.94 0.025 215);
   --accent-foreground: oklch(0.22 0.03 240);
   --destructive: oklch(0.55 0.21 25);
-  --border: oklch(0.89 0.015 225);
-  --input: oklch(0.87 0.018 225);
+  --border: oklch(0.76 0.015 225);
+  --input: oklch(0.62 0.018 225);
+  --scrollbar-thumb: oklch(0.69 0.018 225);
+  --alias-background: oklch(0.9 0.035 215);
+  --alias-foreground: oklch(0.36 0.06 225);
+  --email-preview-brightness: 1;
   --ring: oklch(0.52 0.12 225);
   --sidebar: oklch(0.97 0.009 220);
   --sidebar-foreground: oklch(0.25 0.03 240);
@@ -307,9 +315,44 @@ html.app-light, html.app-light .secure-electric {
   --sidebar-primary-foreground: oklch(0.99 0.004 220);
   --sidebar-accent: oklch(0.93 0.025 215);
   --sidebar-accent-foreground: oklch(0.2 0.03 240);
-  --sidebar-border: oklch(0.9 0.015 225);
+  --sidebar-border: oklch(0.76 0.015 225);
   --sidebar-ring: oklch(0.52 0.12 225);
   --shadow-glow: 0 24px 60px -36px oklch(0.4 0.06 230 / 0.35);
   color-scheme: light;
 }
 html.app-light .secure-electric .app-card { box-shadow: 0 12px 32px -24px oklch(0.4 0.06 230 / 0.3); }
+
+/* Readability roles shared across workspace panes and signed-in overlays. */
+.secure-electric, .secure-overlay {
+  scrollbar-color: var(--scrollbar-thumb) var(--background);
+}
+.secure-electric *, .secure-overlay * {
+  scrollbar-color: var(--scrollbar-thumb) var(--background);
+}
+.secure-electric ::-webkit-scrollbar-thumb, .secure-overlay ::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+}
+.secure-electric ::-webkit-scrollbar-track, .secure-overlay ::-webkit-scrollbar-track {
+  background-color: var(--background);
+}
+input::placeholder, textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.mail-alias {
+  background-color: var(--alias-background);
+  color: var(--alias-foreground);
+}
+.mail-filter {
+  color: var(--muted-foreground);
+  border-color: var(--input);
+}
+.mail-filter-active {
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+.mail-email-body {
+  color-scheme: light;
+  filter: brightness(var(--email-preview-brightness));
+}

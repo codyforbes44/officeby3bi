@@ -291,9 +291,9 @@ function MailPage() {
           </div>
           {(categoryData?.categories.length ?? 0) > 0 && (
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Filter by category">
-              <Button size="sm" variant={category === null ? "secondary" : "ghost"} className="h-8 shrink-0" onClick={() => setCategory(null)}>All</Button>
+              <Button size="sm" variant={category === null ? "secondary" : "ghost"} className={`h-8 shrink-0 border ${category === null ? "mail-filter-active" : "mail-filter"}`} onClick={() => setCategory(null)}>All</Button>
               {categoryData?.categories.map((item) => (
-                <Button key={item.id} size="sm" variant={category === item.name ? "secondary" : "ghost"} className="h-8 shrink-0 gap-1" onClick={() => setCategory(item.name)}>
+                <Button key={item.id} size="sm" variant={category === item.name ? "secondary" : "ghost"} className={`h-8 shrink-0 gap-1 border ${category === item.name ? "mail-filter-active" : "mail-filter"}`} onClick={() => setCategory(item.name)}>
                   <Tags className="h-3.5 w-3.5" /> {item.name}
                 </Button>
               ))}
@@ -404,7 +404,7 @@ function MailPage() {
                   </div>
                   <div className="truncate text-xs text-muted-foreground">
                     {e.alias_id && aliasMap.get(e.alias_id) && (
-                      <span className="mr-1 rounded bg-primary/15 px-1 font-medium text-primary">via {aliasMap.get(e.alias_id)}</span>
+                      <span className="mail-alias mr-1 rounded px-1 font-medium">via {aliasMap.get(e.alias_id)}</span>
                     )}
                     {e.snippet}
                   </div>
@@ -969,7 +969,7 @@ function EmailDetail({
               {new Date(email.created_at).toLocaleString()}
             </div>
             {via && (
-              <div className="mt-1 inline-flex items-center gap-1 rounded bg-primary/15 px-1.5 py-0.5 text-xs font-medium text-primary">
+              <div className="mail-alias mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium">
                 <AtSign className="h-3 w-3" aria-hidden />
                 {email.folder === "sent" ? "Sent from alias" : "Received via alias"} {via}
               </div>
@@ -1029,7 +1029,7 @@ function EmailDetail({
               title="Email body"
               sandbox={isSpam ? "" : "allow-popups allow-popups-to-escape-sandbox"}
               srcDoc={`${isSpam ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style>a{pointer-events:none;color:inherit}</style>' : '<base target="_blank">'}<style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px}</style>${email.html}`}
-              className="h-[70vh] w-full rounded-lg border border-border bg-card"
+              className="mail-email-body h-[70vh] w-full rounded-lg border border-border bg-card"
             />
           ) : (
             <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{email.text_body}</pre>

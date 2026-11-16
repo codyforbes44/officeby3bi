@@ -39,3 +39,4 @@
 - Ʒʙɪ parent-brand pages (/solutions, /services, /projects, /team, /durant, /get-started) read tools, services and the team roster from `src/components/landing/parent.ts` and share `ParentShell`; service detail URLs are appended to the sitemap from that list because `$slug` routes are not auto-included.
 - Public form submissions are saved to `leads` (admin-only RLS) before any delivery step; inbox archive and the Resend alert are best effort and the outcome is recorded on the lead, so inquiries are never lost when email fails.
 - Light mode is signed-in only: the authenticated layout toggles `html.app-light` (removed on unmount) from `profiles.theme`, so public pages and portals outside the workspace always stay dark.
+- Readability roles live in shared CSS theme tokens; email iframe brightness is applied outside its sandbox so authored white backgrounds soften in dark mode without altering untrusted message HTML or isolation.

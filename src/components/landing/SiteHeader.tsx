@@ -16,10 +16,10 @@ const PARENT_LINKS = [
 ] as const;
 import { BRAND } from "@/lib/brand";
 
-export function Brand() {
+export function Brand({ wordmark = true }: { wordmark?: boolean }) {
   return (
     <Link to="/" className="inline-flex min-w-0 items-center justify-self-start font-display md:shrink-0" aria-label="Ʒʙɪ home">
-      <img src={logoIcon} alt="" width={28} height={28} className="mr-2 h-7 w-7 shrink-0" /><span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>
+      <img src={logoIcon} alt="" width={28} height={28} className={wordmark ? "mr-2 h-7 w-7 shrink-0" : "h-7 w-7 shrink-0"} />{wordmark && <span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>}
     </Link>
   );
 }
@@ -39,7 +39,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 md:flex">
-        <Brand />
+        <Brand wordmark={false} />
         <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
           <div className="relative" onMouseLeave={() => setProducts(false)}>
             <Button variant="ghost" aria-expanded={products} aria-haspopup="true" onClick={() => setProducts((v) => !v)} onMouseEnter={() => setProducts(true)}>

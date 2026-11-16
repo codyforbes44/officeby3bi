@@ -356,3 +356,12 @@ input::placeholder, textarea::placeholder {
   color-scheme: light;
   filter: brightness(var(--email-preview-brightness));
 }
+
+/* Mail view density (signed-in only; compact = default, unchanged) */
+html[data-density="comfortable"] .mail-row { padding-top: 1rem; padding-bottom: 1rem; gap: 0.875rem; }
+html[data-density="expanded"] .mail-row { padding-top: 1.375rem; padding-bottom: 1.375rem; gap: 1rem; }
+html[data-density="expanded"] .mail-row .text-sm { font-size: 0.9375rem; line-height: 1.5rem; }
+html[data-density="comfortable"] .mail-reader-text { font-size: 1rem; line-height: 1.75; }
+html[data-density="expanded"] .mail-reader-text { font-size: 1.125rem; line-height: 1.9; }
+html[data-density="comfortable"] .mail-reader-meta { font-size: 0.9375rem; line-height: 1.6; }
+html[data-density="expanded"] .mail-reader-meta { font-size: 1rem; line-height: 1.7; }

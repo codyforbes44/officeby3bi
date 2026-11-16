@@ -10,3 +10,13 @@ describe("theme", () => {
   });
   it("unknown values default to dark", () => expect(parseTheme("blue")).toBe("dark"));
 });
+
+import { parseDensity, READER_TEXT } from "./theme";
+describe("density", () => {
+  it("defaults to compact", () => { expect(parseDensity(null)).toBe("compact"); expect(parseDensity("huge")).toBe("compact"); });
+  it("reading text grows with density", () => {
+    expect(READER_TEXT.comfortable.size).toBeGreaterThan(READER_TEXT.compact.size);
+    expect(READER_TEXT.expanded.size).toBeGreaterThan(READER_TEXT.comfortable.size);
+    expect(READER_TEXT.expanded.lineHeight).toBeGreaterThan(READER_TEXT.comfortable.lineHeight);
+  });
+});

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { GripHorizontal, Maximize2, Minimize2, Minus, Play, Volume2, VolumeX, X } from "lucide-react";
 import { useFloatingVideoWanted } from "./floating-video-store";
 
-const VIDEO_ID = "Yx1N_NaU0W0";
+const VIDEO_ID = "e1OEys2XlXM";
 const KEY = "floating-video";
 const SRC = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`;
 const THUMB = `https://i.ytimg.com/vi/${VIDEO_ID}/mqdefault.jpg`;

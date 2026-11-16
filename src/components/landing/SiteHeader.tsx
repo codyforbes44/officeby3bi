@@ -39,7 +39,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 md:flex">
-        <Brand />
+        <Brand wordmark={false} />
         <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
           <div className="relative" onMouseLeave={() => setProducts(false)}>
             <Button variant="ghost" aria-expanded={products} aria-haspopup="true" onClick={() => setProducts((v) => !v)} onMouseEnter={() => setProducts(true)}>

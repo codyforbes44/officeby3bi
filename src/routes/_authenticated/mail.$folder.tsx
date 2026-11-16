@@ -51,6 +51,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { MoveToFolder, useMailFolders } from "@/components/mail/MailFolders";
+import { useTheme } from "@/components/mail/useTheme";
+import { READER_TEXT } from "@/lib/theme";
 import { folderPatch, folderPath, mailFolderDestination, systemFolderIds } from "@/lib/mail-folders";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
@@ -749,6 +751,7 @@ function EmailDetail({
   const unsubFn = useServerFn(unsubscribe);
   const [unsubBusy, setUnsubBusy] = useState(false);
   const isSpam = email.folder === "spam";
+  const { density } = useTheme();
   const canSpam = email.folder === "inbox" || email.folder === "archive";
   async function doUnsubscribe() {
     setUnsubBusy(true);

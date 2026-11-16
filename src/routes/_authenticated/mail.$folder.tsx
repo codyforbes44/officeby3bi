@@ -366,7 +366,7 @@ function MailPage() {
             filtered.map((e) => (
               <li
                 key={e.id}
-                className={`flex gap-3 border-b border-border px-3 py-3 transition-colors hover:bg-accent sm:px-4 ${e.id === id ? "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
+                className={`mail-row flex gap-3 border-b border-border px-3 py-3 transition-colors hover:bg-accent sm:px-4 ${e.id === id ? "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]" : ""}`}
               >
                 <div className="-m-2 flex items-start p-2 pt-3">
                   <Checkbox
@@ -958,7 +958,7 @@ function EmailDetail({
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-semibold text-primary-foreground" aria-hidden>
             {(email.from_name || email.from_address)[0]?.toUpperCase()}
           </div>
-          <div className="min-w-0 break-words text-sm">
+          <div className="mail-reader-meta min-w-0 break-words text-sm">
             <div className="font-semibold">
               {email.from_name || email.from_address}{" "}
               {email.from_name && <span className="font-normal text-muted-foreground">&lt;{email.from_address}&gt;</span>}
@@ -1028,11 +1028,11 @@ function EmailDetail({
             <iframe
               title="Email body"
               sandbox={isSpam ? "" : "allow-popups allow-popups-to-escape-sandbox"}
-              srcDoc={`${isSpam ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style>a{pointer-events:none;color:inherit}</style>' : '<base target="_blank">'}<style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px}</style>${email.html}`}
+              srcDoc={`${isSpam ? '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style>a{pointer-events:none;color:inherit}</style>' : '<base target="_blank">'}<style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px;font-size:${READER_TEXT[density].size}px;line-height:${READER_TEXT[density].lineHeight}}</style>${email.html}`}
               className="mail-email-body h-[70vh] w-full rounded-lg border border-border bg-card"
             />
           ) : (
-            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">{email.text_body}</pre>
+            <pre className="mail-reader-text whitespace-pre-wrap font-sans text-sm leading-relaxed">{email.text_body}</pre>
           )}
         </div>
         <SenderHistory email={email} />

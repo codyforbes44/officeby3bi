@@ -17,7 +17,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
 import { BRAND } from "@/lib/brand";
 import { FolderTree } from "./MailFolders";
-import { ThemeSwitch } from "./useTheme";
+import { DensitySwitch, ThemeSwitch } from "./useTheme";
 
 function AdminLink({ className }: { className: string }) {
   const check = useServerFn(isAdmin);
@@ -255,7 +255,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NotifyButton className={`${navItem} w-full`} />
         <SetPasswordButton className={`${navItem} w-full`} />
         <InstallAppButton className={`${navItem} w-full`} />
-        <div className="px-3 pt-3"><p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Appearance</p><ThemeSwitch /></div>
+        <div className="px-3 pt-3"><p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Appearance</p><ThemeSwitch /><p className="mb-1.5 mt-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Density</p><DensitySwitch /></div>
       </div>
       <button
         className={`${navItem} mt-auto !text-muted-foreground hover:!text-foreground`}

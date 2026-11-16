@@ -27,7 +27,7 @@ export function ThemeProvider({ userId, children }: { userId: string; children: 
   const setPref = useCallback((p: ThemePref) => {
     setPrefState(p);
     localStorage.setItem(THEME_KEY, p);
-    void supabase.from("profiles").update({ theme: p }).eq("id", userId);
+    void supabase.from("profiles").update({ theme: p }).eq("id", userId).then(({ error }) => { if (error) console.error("Could not save appearance", error.message); });
   }, [userId]);
 
   return <Ctx.Provider value={{ pref, setPref }}>{children}</Ctx.Provider>;

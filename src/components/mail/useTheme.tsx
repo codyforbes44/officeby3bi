@@ -34,8 +34,8 @@ export function ThemeProvider({ userId, children }: { userId: string; children: 
   }, [userId]);
 
   useEffect(() => {
-    document.documentElement.dataset.density = density;
-    return () => { delete document.documentElement.dataset.density; };
+    document.documentElement.dataset["density"] = density;
+    return () => { delete document.documentElement.dataset["density"]; };
   }, [density]);
 
   const setDensity = useCallback((d: DensityPref) => {

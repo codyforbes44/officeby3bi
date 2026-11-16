@@ -1159,6 +1159,7 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
+          theme: string
         }
         Insert: {
           ai_provider?: string
@@ -1167,6 +1168,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id: string
+          theme?: string
         }
         Update: {
           ai_provider?: string
@@ -1175,6 +1177,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
+          theme?: string
         }
         Relationships: []
       }

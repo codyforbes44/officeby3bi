@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS density text NOT NULL DEFAULT 'compact';
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_density_check CHECK (density IN ('compact','comfortable','expanded'));

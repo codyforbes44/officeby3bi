@@ -1156,6 +1156,7 @@ export type Database = {
           ai_provider: string
           created_at: string
           default_mailbox_id: string | null
+          density: string
           display_name: string | null
           email: string | null
           id: string
@@ -1165,6 +1166,7 @@ export type Database = {
           ai_provider?: string
           created_at?: string
           default_mailbox_id?: string | null
+          density?: string
           display_name?: string | null
           email?: string | null
           id: string
@@ -1174,6 +1176,7 @@ export type Database = {
           ai_provider?: string
           created_at?: string
           default_mailbox_id?: string | null
+          density?: string
           display_name?: string | null
           email?: string | null
           id?: string

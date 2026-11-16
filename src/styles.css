@@ -280,3 +280,36 @@
   --lk-control-bg: var(--secondary);
   --lk-border-color: var(--border);
 }
+
+/* Light mode: signed-in workspace only. The class lives on <html> solely while the authenticated layout is mounted. */
+html.app-light, html.app-light .secure-electric {
+  --background: oklch(0.985 0.006 220);
+  --foreground: oklch(0.2 0.025 240);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.025 240);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.025 240);
+  --primary: oklch(0.52 0.12 225);
+  --primary-foreground: oklch(0.99 0.004 220);
+  --secondary: oklch(0.955 0.012 220);
+  --secondary-foreground: oklch(0.24 0.03 240);
+  --muted: oklch(0.955 0.01 220);
+  --muted-foreground: oklch(0.47 0.025 235);
+  --accent: oklch(0.94 0.025 215);
+  --accent-foreground: oklch(0.22 0.03 240);
+  --destructive: oklch(0.55 0.21 25);
+  --border: oklch(0.89 0.015 225);
+  --input: oklch(0.87 0.018 225);
+  --ring: oklch(0.52 0.12 225);
+  --sidebar: oklch(0.97 0.009 220);
+  --sidebar-foreground: oklch(0.25 0.03 240);
+  --sidebar-primary: oklch(0.52 0.12 225);
+  --sidebar-primary-foreground: oklch(0.99 0.004 220);
+  --sidebar-accent: oklch(0.93 0.025 215);
+  --sidebar-accent-foreground: oklch(0.2 0.03 240);
+  --sidebar-border: oklch(0.9 0.015 225);
+  --sidebar-ring: oklch(0.52 0.12 225);
+  --shadow-glow: 0 24px 60px -36px oklch(0.4 0.06 230 / 0.35);
+  color-scheme: light;
+}
+html.app-light .secure-electric .app-card { box-shadow: 0 12px 32px -24px oklch(0.4 0.06 230 / 0.3); }

@@ -1,12 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { useRequestFloatingVideo } from "./floating-video-store";
 import { Brand } from "./SiteHeader";
 import { OS_URL, PRODUCTS } from "./products";
 import { GOOGLE_DEV_URL, SERVICES } from "./parent";
 import { BRAND } from "@/lib/brand";
 
 export function SiteFooter() {
-  useRequestFloatingVideo();
   const year = new Date().getFullYear();
   const link = "inline-flex min-h-10 items-center hover:text-foreground";
   return (

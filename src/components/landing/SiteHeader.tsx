@@ -63,11 +63,6 @@ export function SiteHeader() {
               </div>
             )}
           </div>
-          {PRODUCTS.map((p) => (
-            <Button key={p.id} asChild variant="ghost" className="hidden lg:inline-flex">
-              <Link to={p.to} activeProps={{ className: "text-primary" }}>{p.short}</Link>
-            </Button>
-          ))}
           <div className="group relative">
             <Button variant="ghost" aria-haspopup="true">Ʒʙɪ <ChevronDown className="h-4 w-4" aria-hidden /></Button>
             <div className="invisible absolute left-0 top-full w-52 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">

@@ -2,13 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SCOPES = ["read", "send", "organize"] as const;
+import { SCOPES } from "./keytools/types";
 
-/** Creates a personal access key for the MCP server. The raw key is returned once and only its hash is stored. */
+/** Creates a personal access key for the assistant endpoint and the web API. A full access key stores only the `full` scope. The raw key is returned once and only its hash is stored. */
 export const createApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ name: z.string().trim().min(1).max(80), scopes: z.array(z.enum(SCOPES)).min(1).max(3) }).parse(d),
+    z.object({ name: z.string().trim().min(1).max(80), scopes: z.array(z.enum(SCOPES)).min(1).max(4) }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const { randomBytes, createHash } = await import("crypto");
@@ -23,7 +23,7 @@ export const createApiKey = createServerFn({ method: "POST" })
       name: data.name,
       prefix: raw.slice(0, 10),
       key_hash: hash,
-      scopes: [...new Set(data.scopes)],
+      scopes: data.scopes.includes("full") ? ["full"] : [...new Set(data.scopes)],
     });
     if (error) throw new Error(error.message);
     return { key: raw };

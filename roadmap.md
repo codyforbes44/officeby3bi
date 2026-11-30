@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Full access keys: `full` permission, Mail/Calendar/Drive actions incl. delete, plain web API at /api/public/v1, settings + public page copy; 91 tests pass; live round trip in preview verified for Drive, Calendar, mail folders, limited-key refusal and revoke (permanent mail delete covered by tests only); awaits publish
 - [x] Improve both themes' text, structure, controls and email-reader contrast without changing layout, content or signed-in-only light mode; verified real Mail reader, Calendar, Drive, phone menu and public dark isolation, AA token ratios and 4 theme tests; preview healthy.
 - [x] Add Mail subfolders, Inbox Billing/High Priority, folder tree and filing; signed-in creation/rename/delete and real message filing/restoring verified, 32 tests pass. Existing PAT MCP adds list_folders/create_folder and custom filing; manifest extraction tool unavailable, republish required.
 - [x] Verify exact-host root entry redirects and sign-in return destinations: 24 tests pass, all five HTTP redirects and signed-in returns checked; obsolete Meets domain search found no occurrences.

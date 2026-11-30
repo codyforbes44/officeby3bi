@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, KeyRound, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,9 +17,9 @@ export const Route = createFileRoute("/_authenticated/settings/integrations")({
   head: () => ({
     meta: [{ name: "twitter:card", content: "summary" }, { property: "og:type", content: "website" }, 
       { title: "Integrations — 3ʙɪ Mail" },
-      { name: "description", content: "Create access keys for the 3ʙɪ Mail MCP server and choose your AI engine." },
+      { name: "description", content: "Create access keys for AI tools and other apps, and choose your AI engine." },
       { property: "og:title", content: "Integrations — 3ʙɪ Mail" },
-      { property: "og:description", content: "Create access keys for the 3ʙɪ Mail MCP server and choose your AI engine." },
+      { property: "og:description", content: "Create access keys for AI tools and other apps, and choose your AI engine." },
     ],
   }),
   component: () => (
@@ -30,6 +30,12 @@ export const Route = createFileRoute("/_authenticated/settings/integrations")({
 });
 
 export const MCP_URL = "https://3bi.io/api/public/mcp";
+export const API_URL = "https://3bi.io/api/public/v1";
+const FULL_CAN = [
+  "Read, send, organize and permanently delete your mail",
+  "See, add, change and delete your calendar events",
+  "See, download, add, move and permanently delete your Drive files",
+];
 const SCOPES = [
   { id: "read", label: "Read mail" },
   { id: "send", label: "Send mail" },
@@ -98,6 +104,9 @@ function Keys() {
   const revoke = useServerFn(revokeApiKey);
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<string[]>(["read"]);
+  const [full, setFull] = useState(false);
+  const [confirmName, setConfirmName] = useState("");
+  const ready = !!name.trim() && (full ? confirmName.trim() === name.trim() : scopes.length > 0);
   const [busy, setBusy] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
   const { data: keys = [], isLoading } = useQuery({
@@ -107,12 +116,14 @@ function Keys() {
 
   const onCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !scopes.length) return;
+    if (!ready) return;
     setBusy(true);
     try {
-      const { key } = await create({ data: { name: name.trim(), scopes: scopes as any } });
+      const { key } = await create({ data: { name: name.trim(), scopes: (full ? ["full"] : scopes) as any } });
       setFresh(key);
       setName("");
+      setConfirmName("");
+      setFull(false);
       qc.invalidateQueries({ queryKey: ["api_keys"] });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't create key");
@@ -124,11 +135,24 @@ function Keys() {
   return (
     <section aria-labelledby="keys-h" className="space-y-4">
       <div>
-        <h2 id="keys-h" className="flex items-center gap-2 font-display text-lg font-semibold"><KeyRound className="h-4 w-4 text-primary" aria-hidden /> MCP access keys</h2>
+        <h2 id="keys-h" className="flex items-center gap-2 font-display text-lg font-semibold"><KeyRound className="h-4 w-4 text-primary" aria-hidden /> Access keys</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Let AI tools like Claude, Cursor or ChatGPT work with your mail. Server address: <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{MCP_URL}</code>{" "}
+          Let AI tools like Claude, Cursor or ChatGPT, or another app or script, work with your account.{" "}
           <Link to="/integrations" hash="mcp" className="text-primary underline-offset-4 hover:underline">Setup guide</Link>
         </p>
+        <dl className="mt-3 grid gap-2 text-sm">
+          {[{ label: "AI tools (MCP)", url: MCP_URL }, { label: "Other apps (web API)", url: API_URL }].map((a) => (
+            <div key={a.url} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border px-3 py-2">
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{a.label}</dt>
+                <dd className="truncate"><code className="text-xs">{a.url}</code></dd>
+              </div>
+              <Button type="button" size="sm" variant="ghost" aria-label={`Copy address for ${a.label}`} onClick={() => { navigator.clipboard.writeText(a.url); toast.success("Copied"); }}>
+                <Copy className="h-4 w-4" aria-hidden />
+              </Button>
+            </div>
+          ))}
+        </dl>
       </div>
 
       {fresh && (
@@ -148,24 +172,50 @@ function Keys() {
         <label className="block text-sm font-medium" htmlFor="key-name">New key name</label>
         <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude on my laptop" maxLength={80} />
         <fieldset className="flex flex-wrap gap-2">
-          <legend className="mb-2 text-sm font-medium">What can it do?</legend>
-          {SCOPES.map((s) => {
-            const on = scopes.includes(s.id);
-            return (
-              <button
-                type="button"
-                key={s.id}
-                aria-pressed={on}
-                onClick={() => setScopes((v) => (on ? v.filter((x) => x !== s.id) : [...v, s.id]))}
-                className={`min-h-11 rounded-full border px-4 text-sm ${on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
-              >
-                {s.label}
-              </button>
-            );
-          })}
+          <legend className="mb-2 text-sm font-medium">Access level</legend>
+          {[{ on: !full, label: "Limited", set: false }, { on: full, label: "Full access", set: true }].map((m) => (
+            <button
+              type="button"
+              key={m.label}
+              aria-pressed={m.on}
+              onClick={() => setFull(m.set)}
+              className={`min-h-11 rounded-full border px-4 text-sm ${m.on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+            >
+              {m.label}
+            </button>
+          ))}
         </fieldset>
-        <Button type="submit" disabled={busy || !name.trim() || !scopes.length}>
-          {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Create key
+        {full ? (
+          <div className="space-y-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold"><ShieldAlert className="h-4 w-4 shrink-0" aria-hidden /> Anyone holding this key can act as you</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {FULL_CAN.map((x) => <li key={x}>{x}</li>)}
+            </ul>
+            <p className="text-sm text-muted-foreground">It can't create or revoke keys, change your sign-in details, or manage domains. Only give it to a tool you trust, and revoke it when you're done.</p>
+            <label className="block text-sm font-medium" htmlFor="key-confirm">Type the key name again to confirm</label>
+            <Input id="key-confirm" value={confirmName} onChange={(e) => setConfirmName(e.target.value)} maxLength={80} autoComplete="off" />
+          </div>
+        ) : (
+          <fieldset className="flex flex-wrap gap-2">
+            <legend className="mb-2 text-sm font-medium">What can it do in Mail?</legend>
+            {SCOPES.map((s) => {
+              const on = scopes.includes(s.id);
+              return (
+                <button
+                  type="button"
+                  key={s.id}
+                  aria-pressed={on}
+                  onClick={() => setScopes((v) => (on ? v.filter((x) => x !== s.id) : [...v, s.id]))}
+                  className={`min-h-11 rounded-full border px-4 text-sm ${on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
+          </fieldset>
+        )}
+        <Button type="submit" disabled={busy || !ready}>
+          {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {full ? "Create full access key" : "Create key"}
         </Button>
       </form>
 
@@ -178,9 +228,9 @@ function Keys() {
           {keys.map((k) => (
             <li key={k.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{k.name} {k.revoked_at && <Badge variant="secondary">Revoked</Badge>}</p>
+                <div className="flex flex-wrap items-center gap-2 font-medium">{k.name} {k.scopes.includes("full") && <Badge variant="destructive">Full access</Badge>} {k.revoked_at && <Badge variant="secondary">Revoked</Badge>}</div>
                 <p className="text-xs text-muted-foreground">
-                  {k.prefix}… · {k.scopes.join(", ")} · {k.last_used_at ? `last used ${new Date(k.last_used_at).toLocaleString()}` : "never used"}
+                  {k.prefix}… · {k.scopes.includes("full") ? "Mail, Calendar and Drive" : k.scopes.join(", ")} · {k.last_used_at ? `last used ${new Date(k.last_used_at).toLocaleString()}` : "never used"}
                 </p>
               </div>
               {!k.revoked_at && (

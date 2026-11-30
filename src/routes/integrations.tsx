@@ -60,6 +60,16 @@ const curl = `curl ${URL_} \\
   -H "Accept: application/json, text/event-stream" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
 
+const API_ = "https://3bi.io/api/public/v1";
+const rest = `# What can this key do?
+curl ${API_} -H "Authorization: Bearer YOUR_KEY"
+
+# Run one action
+curl ${API_}/list_emails \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"folder":"inbox","limit":10}'`;
+
 const TOOLS = [
   { icon: Mail, t: "Read mail", d: "list_addresses, list_emails, get_email — search any folder or address and open messages." },
   { icon: Send, t: "Send mail", d: "send_email — send or reply from your own-domain addresses and aliases." },
@@ -151,7 +161,7 @@ function IntegrationsPage() {
             <p className="mt-2 max-w-2xl text-muted-foreground">Let AI assistants like Claude, Cursor or ChatGPT-style tools read, send and tidy your 3ʙɪ Mail — with a personal key you can turn off any time.</p>
             <div className={ROW}>{TOOLS.map((c) => <Card key={c.t} {...c} />)}</div>
             <ol className="mt-8 space-y-3 text-sm">
-              <li className="flex gap-3"><KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Create a key</strong> in 3ʙɪ Mail → Integrations and pick what it can do: read, send, organize. It's shown once.</span></li>
+              <li className="flex gap-3"><KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Create a key</strong> in 3ʙɪ Mail → Integrations and pick what it can do: read, send or organize mail, or full access to Mail, Calendar and Drive. It's shown once.</span></li>
               <li className="flex gap-3"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Add it to your AI tool</strong> using the setup below.</span></li>
             </ol>
             <details className="group mt-6 rounded-2xl border border-border bg-card">
@@ -166,9 +176,11 @@ function IntegrationsPage() {
                   <Code label="Claude Desktop">{claude}</Code>
                 </div>
                 <Code label="Test with curl">{curl}</Code>
+                <p className="break-words text-sm text-muted-foreground">Web API for any app or script: <code className="rounded bg-muted px-1.5 py-0.5">{API_}</code>. The same key and the same actions, sent as plain JSON.</p>
+                <Code label="Web API">{rest}</Code>
               </div>
             </details>
-            <p className="mt-6 text-sm text-muted-foreground">Keys only see the account that created them. Revoke one and it stops working immediately. Today AI tools work with Mail.</p>
+            <p className="mt-6 text-sm text-muted-foreground">Keys only see the account that created them. Revoke one and it stops working immediately. Limited keys work with Mail. A full access key also reaches Calendar and Drive and can delete, so share it only with tools you trust.</p>
             <Button asChild className="mt-4 h-12 w-full sm:w-auto"><Link to="/settings/integrations">Create an access key</Link></Button>
           </div>
         </section>

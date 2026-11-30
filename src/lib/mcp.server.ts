@@ -3,8 +3,12 @@ import { z } from "zod";
 import { sendAsOwner } from "./send.server";
 import { folderName, folderPatch, folderPath, mailFolderDestination, systemFolderIds } from "./mail-folders";
 
-export type Scope = "read" | "send" | "organize";
-export type KeyCtx = { ownerId: string; scopes: Scope[] };
+import { allows, type KeyCtx, type Scope, type Tool } from "./keytools/types";
+import { MAIL_FULL_TOOLS } from "./keytools/mail.server";
+import { CALENDAR_TOOLS } from "./keytools/calendar.server";
+import { DRIVE_TOOLS } from "./keytools/drive.server";
+
+export type { KeyCtx, Scope, Tool };
 
 export async function authenticate(db: any, header: string | null): Promise<KeyCtx | null> {
   const m = /^Bearer\s+(3bi_[A-Za-z0-9_-]{20,})$/.exec(header ?? "");
@@ -19,14 +23,13 @@ export async function authenticate(db: any, header: string | null): Promise<KeyC
 
 const ids = z.array(z.string().uuid()).min(1).max(100);
 
-type Tool = { name: string; description: string; scope: Scope; schema: z.ZodTypeAny; inputSchema: object; run: (db: any, c: KeyCtx, a: any) => Promise<unknown> };
 
 const strip = (html: string) =>
   html.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\n{3,}/g, "\n\n").trim();
 
 const idsSchema = { type: "object", properties: { ids: { type: "array", items: { type: "string", format: "uuid" }, minItems: 1, maxItems: 100 } }, required: ["ids"], additionalProperties: false };
 
-export const TOOLS: Tool[] = [
+const MAIL_TOOLS: Tool[] = [
   {
     name: "list_folders", description: "List built-in and nested Mail folders with IDs, parents and full paths.", scope: "read",
     schema: z.object({}), inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -233,6 +236,29 @@ export const TOOLS: Tool[] = [
   },
 ];
 
+/** Every action a key can reach. Mail read/send/organize for limited keys; the rest needs a full access key. */
+export const TOOLS: Tool[] = [...MAIL_TOOLS, ...MAIL_FULL_TOOLS, ...CALENDAR_TOOLS, ...DRIVE_TOOLS];
+
+export const visibleTools = (c: KeyCtx) => TOOLS.filter((t) => allows(c.scopes, t.scope));
+
+export type ToolOutcome = { ok: true; result: unknown } | { ok: false; reason: "unknown" | "forbidden" | "invalid" | "failed"; message: string };
+
+/** The one place a key's permission is checked before an action runs; the assistant endpoint and the web API both go through it. */
+export async function runTool(db: any, c: KeyCtx, name: unknown, args: unknown): Promise<ToolOutcome> {
+  const tool = TOOLS.find((t) => t.name === name);
+  if (!tool) return { ok: false, reason: "unknown", message: `Unknown tool: ${String(name)}` };
+  if (!allows(c.scopes, tool.scope)) {
+    return { ok: false, reason: "forbidden", message: tool.scope === "full" ? "This action needs a full access key." : `This key doesn't have the "${tool.scope}" permission.` };
+  }
+  const parsed = tool.schema.safeParse(args ?? {});
+  if (!parsed.success) return { ok: false, reason: "invalid", message: `Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` };
+  try {
+    return { ok: true, result: await tool.run(db, c, parsed.data) };
+  } catch (e) {
+    return { ok: false, reason: "failed", message: e instanceof Error ? e.message : "Tool failed" };
+  }
+}
+
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: any };
 
 export async function handleRpc(db: any, c: KeyCtx, msg: Rpc) {
@@ -244,24 +270,17 @@ export async function handleRpc(db: any, c: KeyCtx, msg: Rpc) {
         protocolVersion: typeof msg.params?.protocolVersion === "string" ? msg.params.protocolVersion : "2025-06-18",
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "3bi-mail", title: "3ʙɪ Mail", version: "1.0.0" },
-        instructions: "Read, send, and organize email on the user's own domains. Call list_addresses first to get address ids for sending.",
+        instructions: "Work with the user's own 3ʙɪ account. The tools listed depend on the key's permissions. Call list_addresses first to get address ids for sending.",
       });
     case "ping":
       return ok({});
     case "tools/list":
-      return ok({ tools: TOOLS.filter((t) => c.scopes.includes(t.scope)).map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) });
+      return ok({ tools: visibleTools(c).map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) });
     case "tools/call": {
-      const tool = TOOLS.find((t) => t.name === msg.params?.name);
-      if (!tool) return err(-32602, `Unknown tool: ${msg.params?.name}`);
-      if (!c.scopes.includes(tool.scope)) return ok({ isError: true, content: [{ type: "text", text: `This key doesn't have the "${tool.scope}" permission.` }] });
-      const parsed = tool.schema.safeParse(msg.params?.arguments ?? {});
-      if (!parsed.success) return ok({ isError: true, content: [{ type: "text", text: `Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` }] });
-      try {
-        const result = await tool.run(db, c, parsed.data);
-        return ok({ content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result });
-      } catch (e) {
-        return ok({ isError: true, content: [{ type: "text", text: e instanceof Error ? e.message : "Tool failed" }] });
-      }
+      const out = await runTool(db, c, msg.params?.name, msg.params?.arguments);
+      if (out.ok) return ok({ content: [{ type: "text", text: JSON.stringify(out.result, null, 2) }], structuredContent: out.result });
+      if (out.reason === "unknown") return err(-32602, out.message);
+      return ok({ isError: true, content: [{ type: "text", text: out.message }] });
     }
     default:
       return err(-32601, `Method not found: ${msg.method}`);

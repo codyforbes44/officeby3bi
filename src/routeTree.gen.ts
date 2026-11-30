@@ -66,6 +66,8 @@ import { Route as OauthGmailReturnRouteImport } from './routes/oauth.gmail.retur
 import { Route as ProductsMeetAcceptableUseRouteImport } from './routes/products.meet_.acceptable-use'
 import { Route as ProductsMeetPrivacyRouteImport } from './routes/products.meet_.privacy'
 import { Route as ProductsMeetTermsRouteImport } from './routes/products.meet_.terms'
+import { Route as ApiPublicV1IndexRouteImport } from './routes/api/public/v1.index'
+import { Route as ApiPublicV1ActionRouteImport } from './routes/api/public/v1.$action'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -359,6 +361,16 @@ const ProductsMeetTermsRoute = ProductsMeetTermsRouteImport.update({
   path: '/products/meet/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1IndexRoute = ApiPublicV1IndexRouteImport.update({
+  id: '/api/public/v1/',
+  path: '/api/public/v1/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ActionRoute = ApiPublicV1ActionRouteImport.update({
+  id: '/api/public/v1/$action',
+  path: '/api/public/v1/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -417,6 +429,8 @@ export interface FileRoutesByFullPath {
   '/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/meet/': typeof AuthenticatedMeetIndexRoute
   '/book/$page/': typeof BookPageIndexRoute
+  '/api/public/v1/$action': typeof ApiPublicV1ActionRoute
+  '/api/public/v1/': typeof ApiPublicV1IndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -475,6 +489,8 @@ export interface FileRoutesByTo {
   '/calendar': typeof AuthenticatedCalendarIndexRoute
   '/meet': typeof AuthenticatedMeetIndexRoute
   '/book/$page': typeof BookPageIndexRoute
+  '/api/public/v1/$action': typeof ApiPublicV1ActionRoute
+  '/api/public/v1': typeof ApiPublicV1IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -535,6 +551,8 @@ export interface FileRoutesById {
   '/_authenticated/calendar/': typeof AuthenticatedCalendarIndexRoute
   '/_authenticated/meet/': typeof AuthenticatedMeetIndexRoute
   '/book/$page/': typeof BookPageIndexRoute
+  '/api/public/v1/$action': typeof ApiPublicV1ActionRoute
+  '/api/public/v1/': typeof ApiPublicV1IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -595,6 +613,8 @@ export interface FileRouteTypes {
     | '/calendar/'
     | '/meet/'
     | '/book/$page/'
+    | '/api/public/v1/$action'
+    | '/api/public/v1/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -653,6 +673,8 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/meet'
     | '/book/$page'
+    | '/api/public/v1/$action'
+    | '/api/public/v1'
   id:
     | '__root__'
     | '/'
@@ -712,6 +734,8 @@ export interface FileRouteTypes {
     | '/_authenticated/calendar/'
     | '/_authenticated/meet/'
     | '/book/$page/'
+    | '/api/public/v1/$action'
+    | '/api/public/v1/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -760,6 +784,8 @@ export interface RootRouteChildren {
   ProductsMeetPrivacyRoute: typeof ProductsMeetPrivacyRoute
   ProductsMeetTermsRoute: typeof ProductsMeetTermsRoute
   BookPageIndexRoute: typeof BookPageIndexRoute
+  ApiPublicV1ActionRoute: typeof ApiPublicV1ActionRoute
+  ApiPublicV1IndexRoute: typeof ApiPublicV1IndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1163,6 +1189,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsMeetTermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/': {
+      id: '/api/public/v1/'
+      path: '/api/public/v1'
+      fullPath: '/api/public/v1/'
+      preLoaderRoute: typeof ApiPublicV1IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/$action': {
+      id: '/api/public/v1/$action'
+      path: '/api/public/v1/$action'
+      fullPath: '/api/public/v1/$action'
+      preLoaderRoute: typeof ApiPublicV1ActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1247,6 +1287,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsMeetPrivacyRoute: ProductsMeetPrivacyRoute,
   ProductsMeetTermsRoute: ProductsMeetTermsRoute,
   BookPageIndexRoute: BookPageIndexRoute,
+  ApiPublicV1ActionRoute: ApiPublicV1ActionRoute,
+  ApiPublicV1IndexRoute: ApiPublicV1IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

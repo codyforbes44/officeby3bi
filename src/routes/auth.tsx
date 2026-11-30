@@ -11,11 +11,12 @@ import { signInWithAddress } from "@/lib/auth.functions";
 import { z } from "zod";
 import { PENDING_DOMAIN_KEY } from "@/components/landing/DomainStart";
 import { BRAND } from "@/lib/brand";
+import { OAUTH_NEXT_KEY, consentReturnPath } from "@/lib/oauth-return-path";
 import { ENTRY_DESTINATIONS, ENTRY_RETURN_KEY, safeEntryDestination } from "@/lib/entry-routing";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional(), redirect: z.enum(ENTRY_DESTINATIONS).optional().catch(undefined) }),
+  validateSearch: z.object({ domain: z.string().max(253).optional(), mode: z.enum(["in", "up"]).optional(), redirect: z.enum(ENTRY_DESTINATIONS).optional().catch(undefined), next: z.string().max(2000).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title: "Sign in — Ʒʙɪ" },
@@ -35,7 +36,15 @@ function AuthPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const [mode, setMode] = useState<"in" | "up">(search.mode ?? "in");
+  // Assistant-connection approvals come back here; only that page is an allowed target.
+  const next = consentReturnPath(search.next);
   const goIn = () => {
+    const approval = next ?? consentReturnPath(sessionStorage.getItem(OAUTH_NEXT_KEY));
+    if (approval) {
+      sessionStorage.removeItem(OAUTH_NEXT_KEY);
+      window.location.replace(approval);
+      return;
+    }
     const destination = search.redirect ?? safeEntryDestination(sessionStorage.getItem(ENTRY_RETURN_KEY));
     if (destination) {
       sessionStorage.removeItem(ENTRY_RETURN_KEY);
@@ -58,7 +67,7 @@ function AuthPage() {
       if (session) goIn();
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate, search.redirect]);
+  }, [navigate, search.redirect, next]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,7 +86,7 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: next ? new URL(next, window.location.origin).href : window.location.origin },
         });
         if (error) throw error;
         if (!data.session) toast.success("Check your inbox to confirm your email.");
@@ -90,6 +99,8 @@ function AuthPage() {
   }
 
   async function google() {
+    if (next) sessionStorage.setItem(OAUTH_NEXT_KEY, next);
+    else sessionStorage.removeItem(OAUTH_NEXT_KEY);
     if (search.redirect) sessionStorage.setItem(ENTRY_RETURN_KEY, search.redirect);
     else sessionStorage.removeItem(ENTRY_RETURN_KEY);
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });

@@ -1,4 +1,6 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { useWebMCP } from "use-webmcp-tool";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -265,6 +267,57 @@ function MailPage() {
   const label = custom ? folderPath(folder, customFolders) : FOLDERS.find((f) => f.id === folder)?.label ?? "Mail";
 
   const closeEmail = () => navigate({ to: "/mail/$folder", params: { folder }, search: mailbox ? { mailbox } : {} });
+
+  // Browser-agent tools for this screen; they act only on what the list shows.
+  useWebMCP({
+    name: "list_visible_emails",
+    description: "List the emails currently shown in the open Mail folder, respecting the search box and category filter.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_visible_emails", () => {
+        if (isLoading) return "Mail is still loading; try again shortly.";
+        if (filtered.length === 0) return "No emails shown.";
+        return filtered
+          .slice(0, 50)
+          .map((e) => `${e.id}: ${e.read ? "" : "[unread] "}${e.from_name || e.from_address} — ${e.subject || "(no subject)"}`)
+          .join("\n");
+      }),
+  });
+  useWebMCP({
+    name: "search_visible_emails",
+    description: "Type a search term into the Mail search box to narrow the emails shown in the open folder. Pass an empty string to clear it.",
+    inputSchema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Text to match against subject, sender, recipients and preview." } },
+      required: ["query"],
+      additionalProperties: false,
+    },
+    execute: ({ query }: { query: string }) =>
+      runWebMCPTool("search_visible_emails", () => {
+        if (typeof query !== "string") throw new Error("query must be text.");
+        setQ(query);
+        return query ? "Search applied." : "Search cleared.";
+      }),
+  });
+  useWebMCP({
+    name: "open_email",
+    description: "Open one of the emails currently shown in the list, by ID from list_visible_emails. Opening an unread email marks it read.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string", description: "Email ID from list_visible_emails." } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { untrustedContentHint: true },
+    execute: ({ id: emailId }: { id: string }) =>
+      runWebMCPTool("open_email", async () => {
+        const target = typeof emailId === "string" ? filtered.find((e) => e.id === emailId) : undefined;
+        if (!target) throw new Error("That email is not in the current view.");
+        await open(target);
+        return `Opened "${target.subject || "(no subject)"}".`;
+      }),
+  });
 
   return (
     <>

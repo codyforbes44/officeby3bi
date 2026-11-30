@@ -21,6 +21,7 @@ import { Route as HowToSetUpEmailWithOwnDomainRouteImport } from './routes/how-t
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as MapsRouteImport } from './routes/maps'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResourcesRouteImport } from './routes/resources'
@@ -29,6 +30,7 @@ import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TexomaRouteImport } from './routes/texoma'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
 import { Route as AuthenticatedDriveRouteImport } from './routes/_authenticated/drive'
@@ -46,6 +48,7 @@ import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedCalendarIndexRouteImport } from './routes/_authenticated/calendar.index'
 import { Route as AuthenticatedCalendarBookingRouteImport } from './routes/_authenticated/calendar.booking'
 import { Route as AuthenticatedMailFolderRouteImport } from './routes/_authenticated/mail.$folder'
@@ -124,6 +127,11 @@ const MapsRoute = MapsRouteImport.update({
   path: '/maps',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -164,6 +172,12 @@ const TexomaRoute = TexomaRouteImport.update({
   path: '/texoma',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -247,6 +261,11 @@ const ServicesIndexRoute = ServicesIndexRouteImport.update({
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
   id: '/services/$slug',
   path: '/services/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCalendarIndexRoute =
@@ -353,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
   '/resources': typeof ResourcesRoute
@@ -361,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/texoma': typeof TexomaRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/drive': typeof AuthenticatedDriveRoute
@@ -378,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/s/$token': typeof STokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/services/': typeof ServicesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -408,6 +430,7 @@ export interface FileRoutesByTo {
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
   '/resources': typeof ResourcesRoute
@@ -416,6 +439,7 @@ export interface FileRoutesByTo {
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/texoma': typeof TexomaRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/drive': typeof AuthenticatedDriveRoute
@@ -433,6 +457,7 @@ export interface FileRoutesByTo {
   '/s/$token': typeof STokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/services': typeof ServicesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -465,6 +490,7 @@ export interface FileRoutesById {
   '/install': typeof InstallRoute
   '/integrations': typeof IntegrationsRoute
   '/maps': typeof MapsRoute
+  '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
   '/resources': typeof ResourcesRoute
@@ -473,6 +499,7 @@ export interface FileRoutesById {
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/texoma': typeof TexomaRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
   '/_authenticated/drive': typeof AuthenticatedDriveRoute
@@ -490,6 +517,7 @@ export interface FileRoutesById {
   '/s/$token': typeof STokenRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/services/': typeof ServicesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/calendar/booking': typeof AuthenticatedCalendarBookingRoute
   '/_authenticated/mail/$folder': typeof AuthenticatedMailFolderRoute
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
@@ -522,6 +550,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/integrations'
     | '/maps'
+    | '/mcp'
     | '/privacy'
     | '/projects'
     | '/resources'
@@ -530,6 +559,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/terms'
     | '/texoma'
+    | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/domains'
     | '/drive'
@@ -547,6 +577,7 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/services/$slug'
     | '/services/'
+    | '/.lovable/oauth/consent'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
@@ -577,6 +608,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/integrations'
     | '/maps'
+    | '/mcp'
     | '/privacy'
     | '/projects'
     | '/resources'
@@ -585,6 +617,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/terms'
     | '/texoma'
+    | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/domains'
     | '/drive'
@@ -602,6 +635,7 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/services/$slug'
     | '/services'
+    | '/.lovable/oauth/consent'
     | '/calendar/booking'
     | '/mail/$folder'
     | '/settings/integrations'
@@ -633,6 +667,7 @@ export interface FileRouteTypes {
     | '/install'
     | '/integrations'
     | '/maps'
+    | '/mcp'
     | '/privacy'
     | '/projects'
     | '/resources'
@@ -641,6 +676,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/terms'
     | '/texoma'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
     | '/_authenticated/domains'
     | '/_authenticated/drive'
@@ -658,6 +694,7 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/services/$slug'
     | '/services/'
+    | '/.lovable/oauth/consent'
     | '/_authenticated/calendar/booking'
     | '/_authenticated/mail/$folder'
     | '/_authenticated/settings/integrations'
@@ -690,6 +727,7 @@ export interface RootRouteChildren {
   InstallRoute: typeof InstallRoute
   IntegrationsRoute: typeof IntegrationsRoute
   MapsRoute: typeof MapsRoute
+  McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   ProjectsRoute: typeof ProjectsRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -698,6 +736,7 @@ export interface RootRouteChildren {
   TeamRoute: typeof TeamRoute
   TermsRoute: typeof TermsRoute
   TexomaRoute: typeof TexomaRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BookingTokenRoute: typeof BookingTokenRoute
   MCodeRoute: typeof MCodeRoute
   ProductsCalendarRoute: typeof ProductsCalendarRoute
@@ -709,6 +748,7 @@ export interface RootRouteChildren {
   STokenRoute: typeof STokenRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
@@ -808,6 +848,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -862,6 +909,13 @@ declare module '@tanstack/react-router' {
       path: '/texoma'
       fullPath: '/texoma'
       preLoaderRoute: typeof TexomaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -981,6 +1035,13 @@ declare module '@tanstack/react-router' {
       path: '/services/$slug'
       fullPath: '/services/$slug'
       preLoaderRoute: typeof ServicesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/calendar/': {
@@ -1152,6 +1213,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstallRoute: InstallRoute,
   IntegrationsRoute: IntegrationsRoute,
   MapsRoute: MapsRoute,
+  McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   ProjectsRoute: ProjectsRoute,
   ResourcesRoute: ResourcesRoute,
@@ -1160,6 +1222,8 @@ const rootRouteChildren: RootRouteChildren = {
   TeamRoute: TeamRoute,
   TermsRoute: TermsRoute,
   TexomaRoute: TexomaRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BookingTokenRoute: BookingTokenRoute,
   MCodeRoute: MCodeRoute,
   ProductsCalendarRoute: ProductsCalendarRoute,
@@ -1171,6 +1235,7 @@ const rootRouteChildren: RootRouteChildren = {
   STokenRoute: STokenRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,

@@ -13,6 +13,11 @@ export const Route = createFileRoute("/api/public/v1/")({
         const { handleRest } = await import("@/lib/keyapi.server");
         return handleRest(supabaseAdmin, request, null);
       },
+      POST: async ({ request }) => {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { handleRest } = await import("@/lib/keyapi.server");
+        return handleRest(supabaseAdmin, request, null);
+      },
     },
   },
 });

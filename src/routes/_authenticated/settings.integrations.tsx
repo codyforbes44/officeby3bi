@@ -36,6 +36,13 @@ const FULL_CAN = [
   "See, add, change and delete your calendar events",
   "See, download, add, move and permanently delete your Drive files",
 ];
+const HOW_TO = `curl -X POST ${API_URL} \\
+  -H "Authorization: Bearer 3bi_…" \\
+  -H "Content-Type: application/json" \\
+  -d '{"action":"list_files"}'`;
+const ACTIONS = "whoami, list_files, read_file, upload_file, delete_file, list_activity, list_emails, get_email, send_email, move_emails, list_events, create_event";
+type Activity = { id: string; key_name: string; action: string; ok: boolean; status: string; created_at: string };
+
 const SCOPES = [
   { id: "read", label: "Read mail" },
   { id: "send", label: "Send mail" },
@@ -112,6 +119,11 @@ function Keys() {
   const { data: keys = [], isLoading } = useQuery({
     queryKey: ["api_keys"],
     queryFn: async () => ((await supabase.from("api_keys").select("id,name,prefix,scopes,last_used_at,revoked_at,created_at").order("created_at", { ascending: false })).data ?? []) as Key[],
+  });
+
+  const { data: activity = [] } = useQuery({
+    queryKey: ["api_key_events"],
+    queryFn: async () => ((await supabase.from("api_key_events").select("id,key_name,action,ok,status,created_at").order("created_at", { ascending: false }).limit(25)).data ?? []) as Activity[],
   });
 
   const onCreate = async (e: React.FormEvent) => {
@@ -219,6 +231,19 @@ function Keys() {
         </Button>
       </form>
 
+      <div className="space-y-3 rounded-lg border border-border p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <h3 className="min-w-0 truncate font-medium">How to use a key</h3>
+          <Button type="button" size="sm" variant="ghost" aria-label="Copy example" onClick={() => { navigator.clipboard.writeText(HOW_TO); toast.success("Copied"); }}>
+            <Copy className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+        <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs leading-relaxed"><code>{HOW_TO}</code></pre>
+        <p className="text-sm text-muted-foreground">
+          Actions include: {ACTIONS}. A Limited key reaches Mail only; Calendar, Drive and activity need a Full access key. Every call shows in the activity below as “api key: name”. Up to 120 calls a minute per key.
+        </p>
+      </div>
+
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : keys.length === 0 ? (
@@ -228,7 +253,7 @@ function Keys() {
           {keys.map((k) => (
             <li key={k.id} className="flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 font-medium">{k.name} {k.scopes.includes("full") && <Badge variant="destructive">Full access</Badge>} {k.revoked_at && <Badge variant="secondary">Revoked</Badge>}</div>
+                <div className="flex flex-wrap items-center gap-2 font-medium">{k.name} {k.scopes.includes("full") && <Badge variant="destructive">Full access</Badge>} {k.revoked_at ? <Badge variant="secondary">Revoked</Badge> : <Badge variant="outline" className="border-primary/40 text-primary">Active</Badge>}</div>
                 <p className="text-xs text-muted-foreground">
                   {k.prefix}… · {k.scopes.includes("full") ? "Mail, Calendar and Drive" : k.scopes.join(", ")} · {k.last_used_at ? `last used ${new Date(k.last_used_at).toLocaleString()}` : "never used"}
                 </p>
@@ -251,6 +276,25 @@ function Keys() {
           ))}
         </ul>
       )}
+
+      <div className="space-y-2">
+        <h3 className="font-medium">Recent key activity</h3>
+        {activity.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nothing yet. Calls made with your keys will show here.</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {activity.map((e) => (
+              <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate">api key: {e.key_name} · <code className="text-xs">{e.action}</code></p>
+                  <p className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString()}</p>
+                </div>
+                <Badge variant={e.ok ? "outline" : "secondary"}>{e.ok ? "Done" : e.status === "forbidden" ? "Not allowed" : "Failed"}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

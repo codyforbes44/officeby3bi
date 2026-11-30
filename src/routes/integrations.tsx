@@ -65,10 +65,10 @@ const rest = `# What can this key do?
 curl ${API_} -H "Authorization: Bearer YOUR_KEY"
 
 # Run one action
-curl ${API_}/list_emails \\
+curl -X POST ${API_} \\
   -H "Authorization: Bearer YOUR_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"folder":"inbox","limit":10}'`;
+  -d '{"action":"list_emails","folder":"inbox","limit":10}'`;
 
 const TOOLS = [
   { icon: Mail, t: "Read mail", d: "list_addresses, list_emails, get_email — search any folder or address and open messages." },

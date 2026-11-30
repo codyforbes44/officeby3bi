@@ -7,6 +7,7 @@ import { allows, type KeyCtx, type Scope, type Tool } from "./keytools/types";
 import { MAIL_FULL_TOOLS } from "./keytools/mail.server";
 import { CALENDAR_TOOLS } from "./keytools/calendar.server";
 import { DRIVE_TOOLS } from "./keytools/drive.server";
+import { ACCOUNT_TOOLS } from "./keytools/account.server";
 
 export type { KeyCtx, Scope, Tool };
 
@@ -15,10 +16,10 @@ export async function authenticate(db: any, header: string | null): Promise<KeyC
   if (!m) return null;
   if (!m[1]) return null;
   const hash = createHash("sha256").update(m[1]).digest("hex");
-  const { data } = await db.from("api_keys").select("id,owner_id,scopes,revoked_at").eq("key_hash", hash).maybeSingle();
+  const { data } = await db.from("api_keys").select("id,name,owner_id,scopes,revoked_at").eq("key_hash", hash).maybeSingle();
   if (!data || data.revoked_at) return null;
   await db.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
-  return { ownerId: data.owner_id, scopes: data.scopes as Scope[] };
+  return { ownerId: data.owner_id, scopes: data.scopes as Scope[], keyId: data.id, keyName: data.name ?? "key" };
 }
 
 const ids = z.array(z.string().uuid()).min(1).max(100);
@@ -237,14 +238,29 @@ const MAIL_TOOLS: Tool[] = [
 ];
 
 /** Every action a key can reach. Mail read/send/organize for limited keys; the rest needs a full access key. */
-export const TOOLS: Tool[] = [...MAIL_TOOLS, ...MAIL_FULL_TOOLS, ...CALENDAR_TOOLS, ...DRIVE_TOOLS];
+export const TOOLS: Tool[] = [...ACCOUNT_TOOLS, ...MAIL_TOOLS, ...MAIL_FULL_TOOLS, ...CALENDAR_TOOLS, ...DRIVE_TOOLS];
 
 export const visibleTools = (c: KeyCtx) => TOOLS.filter((t) => allows(c.scopes, t.scope));
 
-export type ToolOutcome = { ok: true; result: unknown } | { ok: false; reason: "unknown" | "forbidden" | "invalid" | "failed"; message: string };
+export type ToolOutcome =
+  | { ok: true; result: unknown }
+  | { ok: false; reason: "unknown" | "forbidden" | "invalid" | "failed"; message: string }
+  | { ok: false; reason: "limited"; message: string; retryAfter: number };
 
-/** The one place a key's permission is checked before an action runs; the assistant endpoint and the web API both go through it. */
-export async function runTool(db: any, c: KeyCtx, name: unknown, args: unknown): Promise<ToolOutcome> {
+/** Each key may run this many actions in any 60 seconds, across the assistant endpoint and the web API. */
+export const CALLS_PER_MINUTE = 120;
+
+/** Seconds until the key may call again, or null when it is under the limit. Counted from the activity record, since the server keeps no memory between requests. */
+async function waitSeconds(db: any, c: KeyCtx): Promise<number | null> {
+  if (!c.keyId) return null;
+  const { data } = await db.from("api_key_events").select("created_at").eq("owner_id", c.ownerId).eq("key_id", c.keyId).order("created_at", { ascending: false }).range(CALLS_PER_MINUTE - 1, CALLS_PER_MINUTE - 1);
+  const at = data?.[0]?.created_at;
+  if (!at) return null;
+  const left = 60_000 - (Date.now() - new Date(at).getTime());
+  return left > 0 ? Math.ceil(left / 1000) : null;
+}
+
+async function decide(db: any, c: KeyCtx, name: unknown, args: unknown): Promise<ToolOutcome> {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) return { ok: false, reason: "unknown", message: `Unknown tool: ${String(name)}` };
   if (!allows(c.scopes, tool.scope)) {
@@ -257,6 +273,24 @@ export async function runTool(db: any, c: KeyCtx, name: unknown, args: unknown):
   } catch (e) {
     return { ok: false, reason: "failed", message: e instanceof Error ? e.message : "Tool failed" };
   }
+}
+
+/**
+ * The one place a key's permission is checked before an action runs; the assistant endpoint and the web API both go through it.
+ * It also enforces the per-key call limit and records the call (key name, action, outcome; never the arguments or results).
+ */
+export async function runTool(db: any, c: KeyCtx, name: unknown, args: unknown): Promise<ToolOutcome> {
+  const wait = await waitSeconds(db, c);
+  if (wait !== null) return { ok: false, reason: "limited", retryAfter: wait, message: `This key is limited to ${CALLS_PER_MINUTE} calls a minute. Try again in ${wait} seconds.` };
+  const out = await decide(db, c, name, args);
+  if (c.keyId) {
+    try {
+      await db.from("api_key_events").insert({ owner_id: c.ownerId, key_id: c.keyId, key_name: c.keyName ?? "key", action: String(name).slice(0, 80), ok: out.ok, status: out.ok ? "ok" : out.reason });
+    } catch {
+      // A missed record must not fail the action itself.
+    }
+  }
+  return out;
 }
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: any };

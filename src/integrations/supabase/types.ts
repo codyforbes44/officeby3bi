@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_key_events: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          key_id: string
+          key_name: string
+          ok: boolean
+          owner_id: string
+          status: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          key_id: string
+          key_name: string
+          ok: boolean
+          owner_id: string
+          status: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          key_id?: string
+          key_name?: string
+          ok?: boolean
+          owner_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_events_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           created_at: string
@@ -1311,6 +1352,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      purge_old_api_key_events: { Args: never; Returns: undefined }
       purge_old_spam: { Args: never; Returns: undefined }
     }
     Enums: {

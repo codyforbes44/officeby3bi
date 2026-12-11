@@ -9,6 +9,7 @@ import { HeroBackdrop } from "@/components/landing/ProductPage";
 import { IntegrationsShowcase } from "@/components/landing/IntegrationsShowcase";
 import showcase from "@/assets/integrations-showcase.jpg";
 import { BRAND } from "@/lib/brand";
+import { API_URL, MCP_KEY_URL, MCP_SIGNIN_URL } from "@/lib/mcp-urls";
 
 const TITLE = "3ʙɪ Integrations — Works with the tools you already use";
 const OG = "https://3bi.io/og-integrations.jpg?v=11";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/integrations")({
   component: IntegrationsPage,
 });
 
-const URL_ = "https://3bi.io/api/public/mcp";
+const URL_ = MCP_KEY_URL;
 
 const claude = `{
   "mcpServers": {
@@ -60,7 +61,7 @@ const curl = `curl ${URL_} \\
   -H "Accept: application/json, text/event-stream" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
 
-const API_ = "https://3bi.io/api/public/v1";
+const API_ = API_URL;
 const rest = `# What can this key do?
 curl ${API_} -H "Authorization: Bearer YOUR_KEY"
 
@@ -160,6 +161,31 @@ function IntegrationsPage() {
             <h2 id="mcp-h" className={H2}><Bot className="h-7 w-7 shrink-0 text-primary" aria-hidden /> AI tools</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Let AI assistants like Claude, Cursor or ChatGPT-style tools read, send and tidy your 3ʙɪ Mail — with a personal key you can turn off any time.</p>
             <div className={ROW}>{TOOLS.map((c) => <Card key={c.t} {...c} />)}</div>
+            <h3 className="mt-10 font-display text-lg font-semibold">Two ways to connect</h3>
+            <div className="mt-4 grid gap-3 md:grid-cols-2 lg:gap-4">
+              <div className="min-w-0 rounded-2xl border border-border bg-card p-5">
+                <p className="font-semibold">Sign in and approve</p>
+                <p className="mt-1 text-sm text-muted-foreground">For assistants with an "add connector" or "MCP URL" box. No key to paste.</p>
+                <code className="mt-3 block break-all rounded-lg bg-muted px-3 py-2 text-xs">{MCP_SIGNIN_URL}</code>
+                <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+                  <li>Paste the address into your assistant.</li>
+                  <li>Sign in to 3ʙɪ when it asks.</li>
+                  <li>Approve the connection.</li>
+                </ol>
+                <p className="mt-3 text-sm text-muted-foreground">It can read your mail, calendar events and Drive file names, and mark mail read or unread. It can't send or delete.</p>
+              </div>
+              <div className="min-w-0 rounded-2xl border border-border bg-card p-5">
+                <p className="font-semibold">Use an access key</p>
+                <p className="mt-1 text-sm text-muted-foreground">For tools that take an address plus a key, and when the tool should send, organize or delete.</p>
+                <code className="mt-3 block break-all rounded-lg bg-muted px-3 py-2 text-xs">{MCP_KEY_URL}</code>
+                <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+                  <li>Create a key in 3ʙɪ Mail → Integrations.</li>
+                  <li>Paste the address into your tool.</li>
+                  <li>Add the key as <span className="break-all">Authorization: Bearer YOUR_KEY</span>.</li>
+                </ol>
+                <p className="mt-3 text-sm text-muted-foreground">You choose what the key can do when you create it.</p>
+              </div>
+            </div>
             <ol className="mt-8 space-y-3 text-sm">
               <li className="flex gap-3"><KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Create a key</strong> in 3ʙɪ Mail → Integrations and pick what it can do: read, send or organize mail, or full access to Mail, Calendar and Drive. It's shown once.</span></li>
               <li className="flex gap-3"><Bot className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden /><span className="min-w-0"><strong>Add it to your AI tool</strong> using the setup below.</span></li>

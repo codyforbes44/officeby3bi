@@ -11,6 +11,7 @@ import { AppShell } from "@/components/mail/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { API_URL, MCP_KEY_URL, MCP_SIGNIN_URL } from "@/lib/mcp-urls";
 
 export const Route = createFileRoute("/_authenticated/settings/integrations")({
   staticData: { sitemap: false },
@@ -29,8 +30,6 @@ export const Route = createFileRoute("/_authenticated/settings/integrations")({
   ),
 });
 
-export const MCP_URL = "https://3bi.io/api/public/mcp";
-export const API_URL = "https://3bi.io/api/public/v1";
 const FULL_CAN = [
   "Read, send, organize and permanently delete your mail",
   "See, add, change and delete your calendar events",
@@ -153,11 +152,16 @@ function Keys() {
           <Link to="/integrations" hash="mcp" className="text-primary underline-offset-4 hover:underline">Setup guide</Link>
         </p>
         <dl className="mt-3 grid gap-2 text-sm">
-          {[{ label: "AI tools (MCP)", url: MCP_URL }, { label: "Other apps (web API)", url: API_URL }].map((a) => (
+          {[
+            { label: "Connect an AI assistant", url: MCP_SIGNIN_URL, note: "No key needed. The assistant asks you to sign in and approve. It can read your mail, calendar and file names and mark mail read." },
+            { label: "AI tools with a key (MCP)", url: MCP_KEY_URL, note: "" },
+            { label: "Other apps (web API)", url: API_URL, note: "" },
+          ].map((a) => (
             <div key={a.url} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border px-3 py-2">
               <div className="min-w-0">
                 <dt className="text-xs text-muted-foreground">{a.label}</dt>
                 <dd className="truncate"><code className="text-xs">{a.url}</code></dd>
+                {a.note && <dd className="mt-1 text-xs text-muted-foreground">{a.note}</dd>}
               </div>
               <Button type="button" size="sm" variant="ghost" aria-label={`Copy address for ${a.label}`} onClick={() => { navigator.clipboard.writeText(a.url); toast.success("Copied"); }}>
                 <Copy className="h-4 w-4" aria-hidden />

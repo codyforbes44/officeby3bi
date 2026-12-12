@@ -56,6 +56,7 @@ import { MoveToFolder, useMailFolders } from "@/components/mail/MailFolders";
 import { useTheme } from "@/components/mail/useTheme";
 import { READER_TEXT } from "@/lib/theme";
 import { folderPatch, folderPath, mailFolderDestination, systemFolderIds } from "@/lib/mail-folders";
+import { emailBodyOptions, MAIL_LIST_COLUMNS } from "@/lib/mail-data";
 
 export const Route = createFileRoute("/_authenticated/mail/$folder")({
   staticData: { sitemap: false },
@@ -111,6 +112,7 @@ type EmailRow = {
   list_id: string | null;
   unsubscribed_at: string | null;
 };
+type EmailListRow = Omit<EmailRow, "html" | "text_body">;
 
 function fmtDate(s: string) {
   const d = new Date(s);
@@ -141,8 +143,9 @@ function MailPage() {
   const { data: pages, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ["emails", "pages", folder, mailbox ?? "all"],
     initialPageParam: 0,
+    staleTime: 30_000,
     queryFn: async ({ pageParam }) => {
-      let qb = supabase.from("emails").select("*");
+      let qb = supabase.from("emails").select(MAIL_LIST_COLUMNS);
       qb = custom ? qb.eq("custom_folder_id", folder) : qb.eq("folder", folder as FolderId).is("custom_folder_id", null);
       if (mailbox) qb = qb.eq("mailbox_id", mailbox);
       const { data, error } = await qb
@@ -150,7 +153,7 @@ function MailPage() {
         .order("id", { ascending: false })
         .range(pageParam, pageParam + PAGE - 1);
       if (error) throw error;
-      return data as EmailRow[];
+      return data as EmailListRow[];
     },
     getNextPageParam: (last, all) => (!Array.isArray(last) || last.length < PAGE ? undefined : (all?.length ?? 0) * PAGE),
   });
@@ -215,14 +218,21 @@ function MailPage() {
     setSelected(new Set());
   }
 
-  async function open(e: EmailRow) {
+  async function open(e: EmailListRow) {
     if (e.folder === "drafts") {
-      const attachments = await loadAttachments(e.id);
+      let body;
+      let attachments;
+      try {
+        [body, attachments] = await Promise.all([qc.fetchQuery(emailBodyOptions(e.id)), loadAttachments(e.id)]);
+      } catch {
+        toast.error("Couldn't open that draft. Please try again.");
+        return;
+      }
       compose({
         to: e.to_addresses.join(", "),
         cc: e.cc_addresses.join(", "),
         subject: e.subject,
-        body: e.text_body ?? "",
+        body: body.text_body ?? "",
         draftId: e.id,
         mailboxId: e.mailbox_id,
         attachments: attachments.map((a) => ({ path: a.storage_path, filename: a.filename, contentType: a.content_type, size: a.size })),
@@ -482,7 +492,7 @@ function MailPage() {
       </section>
       <section aria-label="Message" className={`app-workspace ${current ? "flex" : "hidden md:flex"} min-h-0 min-w-0 flex-1 flex-col`}>
         {current ? (
-          <EmailDetail key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} onSpam={(spam) => spamAction([current.id], spam)} />
+          <MessageReader key={current.id} email={current} onBack={closeEmail} onMove={(f) => move([current.id], f)} onDelete={() => destroy([current.id])} onSpam={(spam) => spamAction([current.id], spam)} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Select an email to read</div>
         )}
@@ -785,6 +795,27 @@ function SenderHistory({ email }: { email: EmailRow }) {
       )}
     </section>
   );
+}
+
+function MessageReader(props: {
+  email: EmailListRow;
+  onBack: () => void;
+  onMove: (f: string) => void;
+  onDelete: () => void;
+  onSpam: (spam: boolean) => void;
+}) {
+  const { data: body, isError, refetch } = useQuery(emailBodyOptions(props.email.id));
+  if (!body) return (
+    <div className="p-4">
+      <Button variant="ghost" onClick={props.onBack}><ArrowLeft className="mr-2 h-4 w-4" /> Back</Button>
+      {isError ? (
+        <div role="alert" className="mt-4 text-sm">
+          Couldn't load this message. <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
+        </div>
+      ) : <div role="status" className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading message…</div>}
+    </div>
+  );
+  return <EmailDetail {...props} email={{ ...props.email, ...body }} />;
 }
 
 function EmailDetail({

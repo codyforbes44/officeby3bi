@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Improve Inbox LCP: list payload reduced from 2,739,782 to 80,566 bytes (97%); full selected-message reading, desktop/phone and both themes verified; draft body loading/error safety covered by tests; 106 tests pass. Publish and collect fresh traffic to confirm real-visitor p75 improvement.
 - [ ] Restore hello@companimates.com sending/receiving: existing mailbox and enabled Resend webhook checked; blocked on user adding five missing GoDaddy DNS records, then domain verification and approved send/reply test.
 - [x] Full access keys: `full` permission, Mail/Calendar/Drive actions incl. delete, plain web API at /api/public/v1, settings + public page copy; 91 tests pass; live round trip in preview verified for Drive, Calendar, mail folders, limited-key refusal and revoke (permanent mail delete covered by tests only); awaits publish
 - [x] Improve both themes' text, structure, controls and email-reader contrast without changing layout, content or signed-in-only light mode; verified real Mail reader, Calendar, Drive, phone menu and public dark isolation, AA token ratios and 4 theme tests; preview healthy.

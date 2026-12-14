@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { isoDateTime } from "../iso-datetime";
 import { obj, uuid, type Tool } from "./types";
 
-const when = z.string().datetime({ offset: true });
+const when = isoDateTime({ offset: true });
 const repeat = z.enum(["none", "daily", "weekly", "monthly", "yearly"]);
 const COLS = "id,calendar_id,title,description,location,start_at,end_at,all_day,guests,rrule,color,booking_id";
 const rule = (r: string) => (r === "none" ? null : `FREQ=${r.toUpperCase()}`);

@@ -60,39 +60,40 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "folder": {
-              "type": "string",
-              "maxLength": 40,
               "default": "inbox",
-              "description": "inbox, sent, drafts, archive, spam, trash, or a custom folder ID from list_mail_folders."
+              "description": "inbox, sent, drafts, archive, spam, trash, or a custom folder ID from list_mail_folders.",
+              "type": "string",
+              "maxLength": 40
             },
             "query": {
+              "description": "Matches subject, sender and snippet.",
               "type": "string",
-              "maxLength": 200,
-              "description": "Matches subject, sender and snippet."
+              "maxLength": 200
             },
             "unread_only": {
-              "type": "boolean",
               "default": false,
-              "description": "Only unread emails."
+              "description": "Only unread emails.",
+              "type": "boolean"
             },
             "limit": {
+              "default": 25,
+              "description": "Maximum emails to return.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 100,
-              "default": 25,
-              "description": "Maximum emails to return."
+              "maximum": 100
             },
             "before": {
+              "description": "Pagination: only emails created before this time.",
               "type": "string",
-              "format": "date-time",
-              "description": "Pagination: only emails created before this time."
+              "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d+)?)?(Z)$",
+              "format": "date-time"
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -106,19 +107,20 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "id": {
               "type": "string",
               "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "description": "Email ID from list_emails."
             }
           },
           "required": [
             "id"
           ],
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -133,29 +135,30 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "ids": {
+              "minItems": 1,
+              "maxItems": 100,
               "type": "array",
               "items": {
                 "type": "string",
-                "format": "uuid"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
-              "minItems": 1,
-              "maxItems": 100,
               "description": "Email IDs from list_emails."
             },
             "read": {
-              "type": "boolean",
               "default": true,
-              "description": "true to mark read, false to mark unread."
+              "description": "true to mark read, false to mark unread.",
+              "type": "boolean"
             }
           },
           "required": [
             "ids"
           ],
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -169,32 +172,34 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "from": {
               "type": "string",
+              "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d+)?)?(Z)$",
               "format": "date-time",
               "description": "Start of the range (ISO 8601)."
             },
             "to": {
               "type": "string",
+              "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d+)?)?(Z)$",
               "format": "date-time",
               "description": "End of the range (ISO 8601)."
             },
             "limit": {
+              "default": 50,
+              "description": "Maximum events to return.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 200,
-              "default": 50,
-              "description": "Maximum events to return."
+              "maximum": 200
             }
           },
           "required": [
             "from",
             "to"
           ],
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -208,28 +213,29 @@
           "openWorldHint": false
         },
         "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "parent_id": {
+              "description": "Folder ID to list; omit for the top level.",
               "type": "string",
               "format": "uuid",
-              "description": "Folder ID to list; omit for the top level."
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
             "query": {
+              "description": "Search all files by name instead of listing a folder.",
               "type": "string",
-              "maxLength": 200,
-              "description": "Search all files by name instead of listing a folder."
+              "maxLength": 200
             },
             "limit": {
+              "default": 50,
+              "description": "Maximum items to return.",
               "type": "integer",
               "minimum": 1,
-              "maximum": 200,
-              "default": 50,
-              "description": "Maximum items to return."
+              "maximum": 200
             }
           },
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         },
         "outputSchema": null
       }

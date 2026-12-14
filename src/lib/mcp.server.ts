@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import { z } from "zod";
+import { isoDateTime } from "./iso-datetime";
 import { sendAsOwner } from "./send.server";
 import { folderName, folderPatch, folderPath, mailFolderDestination, systemFolderIds } from "./mail-folders";
 
@@ -75,7 +76,7 @@ const MAIL_TOOLS: Tool[] = [
       query: z.string().max(200).optional(),
       unread_only: z.boolean().default(false),
       limit: z.number().int().min(1).max(100).default(25),
-      before: z.string().datetime().optional(),
+      before: isoDateTime().optional(),
     }),
     inputSchema: {
       type: "object",

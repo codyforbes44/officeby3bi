@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { isoDateTime } from "../../iso-datetime";
 import { fail, ok, supabaseForUser } from "../supabase";
 
 export default defineTool({
@@ -7,8 +8,8 @@ export default defineTool({
   title: "List calendar events",
   description: "List the signed-in user's calendar events that start in a time range. Repeating events are returned once with their repeat rule.",
   inputSchema: {
-    from: z.string().datetime().describe("Start of the range (ISO 8601)."),
-    to: z.string().datetime().describe("End of the range (ISO 8601)."),
+    from: isoDateTime().describe("Start of the range (ISO 8601)."),
+    to: isoDateTime().describe("End of the range (ISO 8601)."),
     limit: z.number().int().min(1).max(200).default(50).describe("Maximum events to return."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },

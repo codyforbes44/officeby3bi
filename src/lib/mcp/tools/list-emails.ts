@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { isoDateTime } from "../../iso-datetime";
 import { systemFolderIds } from "../../mail-folders";
 import { fail, ok, supabaseForUser } from "../supabase";
 
@@ -12,7 +13,7 @@ export default defineTool({
     query: z.string().max(200).optional().describe("Matches subject, sender and snippet."),
     unread_only: z.boolean().default(false).describe("Only unread emails."),
     limit: z.number().int().min(1).max(100).default(25).describe("Maximum emails to return."),
-    before: z.string().datetime().optional().describe("Pagination: only emails created before this time."),
+    before: isoDateTime().optional().describe("Pagination: only emails created before this time."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ folder, query, unread_only, limit, before }, ctx) => {

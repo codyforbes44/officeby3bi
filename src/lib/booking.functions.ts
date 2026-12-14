@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { isoDateTime } from "./iso-datetime";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const slug = z.string().regex(/^[a-z0-9-]{1,40}$/);
@@ -45,7 +46,7 @@ export const getOpenSlots = createServerFn({ method: "GET" })
 
 const bookingInput = z.object({
   slug, type: slug,
-  start: z.string().datetime(),
+  start: isoDateTime(),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().max(40).optional().default(""),
@@ -192,7 +193,7 @@ export const cancelManagedBooking = createServerFn({ method: "POST" })
   });
 
 export const rescheduleManagedBooking = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ token, start: z.string().datetime() }).parse(d))
+  .inputValidator((d) => z.object({ token, start: isoDateTime() }).parse(d))
   .handler(async ({ data }) => {
     const r = await bookingByToken(data.token);
     if (!r?.page) throw new Error("Booking not found.");
@@ -221,7 +222,7 @@ export const cancelBookingAsOwner = createServerFn({ method: "POST" })
 
 export const rescheduleBookingAsOwner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), start: z.string().datetime() }).parse(d))
+  .inputValidator((d) => z.object({ id: z.string().uuid(), start: isoDateTime() }).parse(d))
   .handler(async ({ data, context }) => {
     await doReschedule(await ownerBooking(context, data.id), data.start, true);
     return { ok: true };

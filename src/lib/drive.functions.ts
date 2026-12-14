@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { isoDateTime } from "./iso-datetime";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const uuid = z.string().uuid();
@@ -67,7 +68,7 @@ export const sharedWithMe = createServerFn({ method: "POST" })
 export const createLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({
-    itemId: uuid, password: z.string().min(4).max(128).optional(), expiresAt: z.string().datetime().optional(), allowDownload: z.boolean(),
+    itemId: uuid, password: z.string().min(4).max(128).optional(), expiresAt: isoDateTime().optional(), allowDownload: z.boolean(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: item } = await context.supabase.from("drive_items").select("id,owner_id").eq("id", data.itemId).maybeSingle();

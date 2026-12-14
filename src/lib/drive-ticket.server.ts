@@ -1,8 +1,9 @@
 /**
- * Drive file tickets. A file is never handed out as a long-lived storage URL: callers get a
- * signed ticket for /api/public/drive-file, and every request there asks the database whether
- * the person, share link or access key behind the ticket may still open the file. Removing a
- * share, revoking a link or key, or trashing the file therefore takes effect on the next request.
+ * Drive file tickets. A file is never handed out as a storage URL: callers get a signed ticket
+ * for /api/public/drive-file, which streams the file itself (drive-stream.server.ts). Every
+ * request there asks the database whether the person, share link or access key behind the ticket
+ * may still open the file, so removing a share, revoking a link or key, or trashing the file
+ * takes effect on the next request and cuts off a transfer already running.
  */
 import { z } from "zod";
 

@@ -38,6 +38,13 @@ export async function signedUrl(itemId: string, opts?: { download?: boolean }) {
   return absolute(path);
 }
 
+/** A file's bytes, fetched through the access-checked file address (never straight from storage). */
+export async function fetchFileBlob(itemId: string): Promise<Blob> {
+  const res = await fetch(await signedUrl(itemId), { credentials: "omit", cache: "no-store" });
+  if (!res.ok) throw new Error("Couldn't open that file");
+  return res.blob();
+}
+
 /** Creates the item row, then uploads bytes resumably (TUS) with progress. */
 export async function uploadFile(file: File | Blob, name: string, parentId: string | null, ownerId: string, onProgress?: (p: number) => void) {
   const { data: sess } = await supabase.auth.getSession();
@@ -99,8 +106,7 @@ export async function deleteForever(id: string) {
 }
 
 export async function copyFile(item: DriveItem, ownerId: string, parentId: string | null) {
-  const { data, error } = await supabase.storage.from("drive").download(item.storage_path!);
-  if (error || !data) throw new Error(error?.message ?? "Copy failed");
+  const data = await fetchFileBlob(item.id).catch(() => { throw new Error("Copy failed"); });
   return uploadFile(new File([data], item.name, { type: item.mime ?? "" }), `Copy of ${item.name}`, parentId, ownerId);
 }
 
@@ -124,7 +130,7 @@ export async function downloadItems(items: DriveItem[]) {
     const pathOf = (r: Sub): string => (r.id === it.id || !r.parent_id || !byId.has(r.parent_id) ? r.name : `${pathOf(byId.get(r.parent_id)!)}/${r.name}`);
     for (const r of rows) {
       if (r.kind !== "file" || !r.storage_path) continue;
-      const { data } = await supabase.storage.from("drive").download(r.storage_path);
+      const data = await fetchFileBlob(r.id).catch(() => null);
       if (data) {
         let p = pathOf(r);
         while (files[p]) p = `${p} (1)`;

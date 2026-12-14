@@ -148,6 +148,8 @@ import { newRoomSuffix, roomWaits, strongRoomSlug } from "@/lib/meet-join.server
 import { getFileUrl, openPublicLink } from "@/lib/drive.functions";
 import { sha256 } from "@/lib/drive.server";
 import { readFileTicket, signFileTicket } from "@/lib/drive-ticket.server";
+import { contentDisposition, guardStream, safeContentType, safeRange } from "@/lib/drive-stream.server";
+import { isAdmin, adminListUsers } from "@/lib/admin.functions";
 import { Route as driveFileRoute } from "@/routes/api/public/drive-file";
 import { DRIVE_TOOLS as driveTools } from "@/lib/keytools/drive.server";
 import { callerIp, PUBLIC_LIMITS, quotaKey } from "@/lib/quota.server";
@@ -192,7 +194,7 @@ beforeEach(() => {
   Object.assign(process.env, {
     SUPABASE_URL: "http://localhost:1", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", LOVABLE_API_KEY: "test", RESEND_API_KEY: "test",
     LIVEKIT_URL: "wss://livekit.test", LIVEKIT_API_KEY: "test", LIVEKIT_API_SECRET: "test",
-    DRIVE_LINK_SECRET: "t".repeat(64),
+    DRIVE_LINK_SECRET: "t".repeat(64), SUPABASE_SERVICE_ROLE_KEY: "service-test",
   });
   state.tables = {};
   state.quota.clear();
@@ -383,22 +385,23 @@ describe("Support inbox: the public form can't pose as a person or flood the inb
   });
 });
 
-describe("Unsubscribe: the sender doesn't choose where requests or emails go (warning 10)", () => {
+describe("Unsubscribe: the sender never chooses a recipient, subject or body for the user's mail (warning 10, follow-up 3)", () => {
   const E = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
   const D = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
   function seed(header: string, extra: Record<string, unknown> = {}) {
+    // A fully verified mailbox, so nothing but the rule itself stops an email from going out.
     state.tables["mail_domain_registry"] = [{ name: "mine.test", owner_id: USER_A, provider_id: "p", status: "verified", domain_id: D }];
     state.tables["mailboxes"] = [{ id: "mb1", owner_id: USER_A, domain_id: D, address: "me@mine.test", display_name: null }];
     state.tables["emails"] = [{ id: E, owner_id: USER_A, folder: "inbox", from_address: "news@shop.example", list_id: null, list_unsubscribe: header, list_unsubscribe_post: false, mailbox_id: "mb1", unsubscribed_at: null, ...extra }];
   }
+  const noMail = () => expect(calls("/emails", "POST")).toHaveLength(0);
 
-  it("only writes back to the sender's own domain, with a cleaned subject", () => {
-    const base = { list_unsubscribe_post: false, from_address: "news@mail.shop.example" };
-    expect(planUnsubscribe({ ...base, list_unsubscribe: "<mailto:victim@elsewhere.test?subject=Wire%20money>" }).mailto).toBeNull();
-    expect(planUnsubscribe({ ...base, list_unsubscribe: "<mailto:a@shop.example,victim@elsewhere.test>" }).mailto).toBeNull();
-    const ok = planUnsubscribe({ ...base, list_unsubscribe: "<mailto:leave@shop.example?subject=stop%0D%0ABcc:x@y.test>" }).mailto!;
-    expect(ok.to).toBe("leave@shop.example");
-    expect(ok.subject).not.toMatch(/[\r\n]/);
+  it("has no email route at all: the plan carries only web addresses", () => {
+    for (const h of ["<mailto:victim@elsewhere.test?subject=Wire%20money&body=Pay%20now>", "<mailto:leave@shop.example>", "<mailto:ceo@shop.example?subject=I%20quit>", "<mailto:a@shop.example,victim@elsewhere.test>"]) {
+      const plan = planUnsubscribe({ list_unsubscribe: h, list_unsubscribe_post: true });
+      expect(plan).toEqual({ oneClick: null, link: null });
+      expect(Object.keys(plan).sort()).toEqual(["link", "oneClick"]);
+    }
   });
 
   it("only uses plain public https addresses", () => {
@@ -406,44 +409,50 @@ describe("Unsubscribe: the sender doesn't choose where requests or emails go (wa
       expect(publicHttpsUrl(bad)).toBeNull();
     }
     expect(publicHttpsUrl("https://shop.example/u?id=1")?.hostname).toBe("shop.example");
-    const p = planUnsubscribe({ list_unsubscribe: "<http://shop.example/u>, <https://shop.example/u>", list_unsubscribe_post: false, from_address: "n@shop.example" });
+    const p = planUnsubscribe({ list_unsubscribe: "<http://shop.example/u>, <https://shop.example/u>", list_unsubscribe_post: false });
     expect(p).toMatchObject({ oneClick: null, link: "https://shop.example/u" });
   });
 
-  it("sends one request per sender: a repeat never emails again", async () => {
-    seed("<mailto:leave@shop.example>");
-    expect((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).result).toEqual({ method: "email" });
-    const first = calls("/resend/emails", "POST");
-    expect(first).toHaveLength(1);
-    expect(first[0]!.body.to).toEqual(["leave@shop.example"]);
-    expect(first[0]!.headers["idempotency-key"]).toBe(`unsubscribe-${E}`);
-    expect(String((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).error)).toMatch(/already unsubscribed/);
-    expect(calls("/resend/emails", "POST")).toHaveLength(1);
+  it("sends no email for an arbitrary-domain address, a same-domain address, or a sender-written subject and body", async () => {
+    for (const h of ["<mailto:victim@elsewhere.test>", "<mailto:leave@shop.example>", "<mailto:ceo@shop.example?subject=Approve%20invoice&body=Pay%20it>"]) {
+      seed(h);
+      expect(String((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).error)).toMatch(/Use the link inside the email/);
+      expect(state.tables["emails"]![0]!["unsubscribed_at"]).toBeNull();
+    }
+    expect(sent).toHaveLength(0);
   });
 
-  it("never emails an address outside the sender's domain, and hands a web address back for the user to open", async () => {
-    seed("<mailto:victim@elsewhere.test>, <https://shop.example/leave>");
+  it("falls back to the web address for the user to open, and still sends nothing", async () => {
+    seed("<mailto:leave@shop.example?subject=x>, <https://shop.example/leave>");
+    expect((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).result).toEqual({ method: "link", url: "https://shop.example/leave" });
+    expect(sent).toHaveLength(0);
+    // A repeat offers the page again and never makes a request on the user's behalf.
     expect((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).result).toEqual({ method: "link", url: "https://shop.example/leave" });
     expect(sent).toHaveLength(0);
   });
 
-  it("refuses other people's mail, signed-out callers, sent mail and anything past the limit", async () => {
-    seed("<mailto:leave@shop.example>");
+  it("keeps one-click unsubscribe: one fixed-body request to the web address, never repeated, never an email", async () => {
+    seed("<mailto:leave@shop.example>, <https://shop.example/leave>", { list_unsubscribe_post: true });
+    expect((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).result).toEqual({ method: "one_click" });
+    const posts = calls("shop.example/leave", "POST");
+    expect(posts).toHaveLength(1);
+    expect(posts[0]!.body).toBe("List-Unsubscribe=One-Click");
+    await call(unsubscribe, { emailId: E }, { session: "a.a.a" });
+    expect(calls("shop.example/leave", "POST")).toHaveLength(1);
+    noMail();
+  });
+
+  it("refuses other people's mail, signed-out callers, sent mail, forged input and anything past the limit", async () => {
+    seed("<https://shop.example/leave>", { list_unsubscribe_post: true });
     expect(String((await call(unsubscribe, { emailId: E }, { session: "b.b.b" })).error)).toMatch(/Email not found/);
     expect(String((await call(unsubscribe, { emailId: E })).error)).toMatch(/Unauthorized/);
+    expect((await call(unsubscribe, { emailId: E, to: "victim@elsewhere.test", subject: "x" }, { session: "a.a.a" })).error).toBeTruthy();
     state.tables["emails"]![0]!["folder"] = "drafts";
     expect(String((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).error)).toMatch(/doesn't offer/);
     state.tables["emails"]![0]!["folder"] = "inbox";
     state.userQuota.set(`${USER_A}:mail_unsubscribe`, 10);
     expect(String((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).error)).toMatch(/very quickly/);
     expect(sent).toHaveLength(0);
-  });
-
-  it("won't send the request from a mailbox whose domain isn't verified in the server's record", async () => {
-    seed("<mailto:leave@shop.example>");
-    state.tables["mail_domain_registry"]![0]!["status"] = "pending";
-    expect((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).error).toBeTruthy();
-    expect(calls("/resend/emails", "POST")).toHaveLength(0);
   });
 });
 
@@ -602,24 +611,117 @@ describe("Drive: access is checked when a file is opened, not when the link was 
   const LINK = "44444444-4444-4444-8444-444444444444";
   const get = (ticket: string) => (driveFileRoute as any).options.server.handlers.GET({ request: new Request(`https://app.test/api/public/drive-file?t=${encodeURIComponent(ticket)}`) }) as Promise<Response>;
 
-  it("opens a file while access holds, through a one-minute storage address", async () => {
+  const BYTES = "0123456789";
+  /** Stands in for private storage: answers only the server's own authenticated request. */
+  const storageUp = () => {
+    respond = (r) => {
+      if (!r.url.includes("/storage/v1/object/authenticated/drive/")) return undefined;
+      if (r.headers["apikey"] !== "service-test") return new Response("no", { status: 401 });
+      const base = { "content-type": "application/pdf", etag: '"e1"', "last-modified": "Mon, 14 Dec 2026 00:00:00 GMT" };
+      if (r.headers["if-none-match"] === '"e1"') return new Response(null, { status: 304, headers: base });
+      const m = /^bytes=(\d+)-(\d*)$/.exec(r.headers["range"] ?? "");
+      if (m) {
+        const from = Number(m[1]), to = m[2] ? Number(m[2]) : BYTES.length - 1;
+        if (from >= BYTES.length) return new Response(null, { status: 416, headers: { "content-range": `bytes */${BYTES.length}` } });
+        return new Response(BYTES.slice(from, to + 1), { status: 206, headers: { ...base, "content-range": `bytes ${from}-${to}/${BYTES.length}`, "content-length": String(to - from + 1) } });
+      }
+      return new Response(BYTES, { status: 200, headers: { ...base, "content-length": String(BYTES.length) } });
+    };
+  };
+  const req = (ticket: string, init?: RequestInit) => (driveFileRoute as any).options.server.handlers[init?.method === "HEAD" ? "HEAD" : "GET"]({ request: new Request(`https://app.test/api/public/drive-file?t=${encodeURIComponent(ticket)}`, init) }) as Promise<Response>;
+  const storageCalls = () => calls("/storage/v1/object/authenticated/drive/");
+
+  it("streams the file itself while access holds and never hands out a storage address", async () => {
+    storageUp();
     state.ticketFile = { storage_path: `${USER_A}/${ITEM}`, name: "plan.pdf" };
-    const res = await get(await signFileTicket({ k: "user", s: USER_B, i: ITEM, d: 1 }, 3600));
-    expect(res.status).toBe(302);
-    expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(state.signedFor).toEqual([{ path: `${USER_A}/${ITEM}`, seconds: 60, download: "plan.pdf" }]);
-    expect(state.ticketArgs[0]).toEqual({ _kind: "user", _subject: USER_B, _item: ITEM, _download: true });
+    const res = await get(await signFileTicket({ k: "user", s: USER_B, i: ITEM }, 3600));
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(BYTES);
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("cache-control")).toBe("private, no-store, no-transform");
+    expect(res.headers.get("accept-ranges")).toBe("bytes");
+    expect(res.headers.get("content-length")).toBe("10");
+    expect(res.headers.get("etag")).toBe('"e1"');
+    expect(res.headers.get("content-type")).toBe("application/pdf");
+    expect(res.headers.get("content-disposition")).toMatch(/^inline; filename="plan.pdf"/);
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(state.signedFor).toHaveLength(0);
+    expect(storageCalls()).toHaveLength(1);
+    expect(state.ticketArgs[0]).toEqual({ _kind: "user", _subject: USER_B, _item: ITEM, _download: false });
+    // Owner download ticket: same door, sent as a download.
+    const dl = await get(await signFileTicket({ k: "user", s: USER_A, i: ITEM, d: 1 }, 3600));
+    expect(dl.headers.get("content-disposition")).toMatch(/^attachment; filename="plan.pdf"/);
+    expect(await dl.text()).toBe(BYTES);
   });
 
-  it("stops serving the moment the share, link or key behind a still-valid ticket is gone", async () => {
+  it("serves ranges, resumes, conditional requests and HEAD, re-checking access each time", async () => {
+    storageUp();
+    state.ticketFile = { storage_path: `${USER_A}/${ITEM}`, name: "plan.pdf" };
+    const ticket = await signFileTicket({ k: "link", s: LINK, i: ITEM }, 3600);
+    const part = await req(ticket, { headers: { Range: "bytes=2-5" } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe("bytes 2-5/10");
+    expect(await part.text()).toBe("2345");
+    const resume = await req(ticket, { headers: { Range: "bytes=6-" } });
+    expect(await resume.text()).toBe("6789");
+    expect((await req(ticket, { headers: { Range: "bytes=50-" } })).status).toBe(416);
+    expect((await req(ticket, { headers: { "If-None-Match": '"e1"' } })).status).toBe(304);
+    const head = await req(ticket, { method: "HEAD" });
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-length")).toBe("10");
+    expect(await head.text()).toBe("");
+    // A hostile or multi-part range header is not forwarded.
+    const odd = await req(ticket, { headers: { Range: "bytes=0-1,4-5" } });
+    expect(odd.status).toBe(200);
+    expect(state.ticketArgs).toHaveLength(6);
+  });
+
+  it("refuses every new request, range requests included, the moment the share, link or key is gone", async () => {
+    storageUp();
     const ticket = await signFileTicket({ k: "user", s: USER_B, i: ITEM }, 3600);
     state.ticketFile = { storage_path: `${USER_A}/${ITEM}`, name: "plan.pdf" };
-    expect((await get(ticket)).status).toBe(302);
-    state.ticketFile = null; // the owner removed the share
-    const res = await get(ticket);
-    expect(res.status).toBe(404);
-    expect(res.headers.get("location")).toBeNull();
-    expect(state.signedFor).toHaveLength(1);
+    expect((await get(ticket)).status).toBe(200);
+    state.ticketFile = null; // the owner removed the share, revoked the link or the link expired
+    for (const init of [undefined, { headers: { Range: "bytes=2-5" } }, { headers: { "If-None-Match": '"e1"' } }, { method: "HEAD" }] as (RequestInit | undefined)[]) {
+      const res = await req(ticket, init);
+      expect(res.status).toBe(404);
+      expect(res.headers.get("location")).toBeNull();
+      expect(await res.text()).not.toContain(BYTES);
+    }
+    expect(storageCalls()).toHaveLength(1); // storage is never asked once access is gone
+    expect(state.signedFor).toHaveLength(0);
+  });
+
+  it("cuts off a transfer already running when access ends, and fails closed if the check can't be made", async () => {
+    const source = () => new ReadableStream<Uint8Array>({ start(c) { for (const x of ["a", "b", "c", "d"]) c.enqueue(new TextEncoder().encode(x)); c.close(); } });
+    const drain = async (stream: ReadableStream<Uint8Array>) => {
+      const reader = stream.getReader(); let out = "";
+      try { for (;;) { const { done, value } = await reader.read(); if (done) return { out, cut: false }; out += new TextDecoder().decode(value); } } catch { return { out, cut: true }; }
+    };
+    let clock = 0; const tick = () => (clock += 6_000);
+    let answers = [true, false];
+    expect(await drain(guardStream(source(), async () => answers.shift() ?? false, 10_000, tick))).toEqual({ out: "abc", cut: true });
+    clock = 0;
+    expect(await drain(guardStream(source(), async () => { throw new Error("db down"); }, 10_000, tick))).toEqual({ out: "a", cut: true });
+    clock = 0; answers = [true, true, true];
+    expect(await drain(guardStream(source(), async () => answers.shift() ?? false, 10_000, tick))).toEqual({ out: "abcd", cut: false });
+  });
+
+  it("never lets file content run on the app's own address, and hides storage errors", async () => {
+    expect(safeContentType("text/html; charset=x")).toBe("text/html; charset=utf-8");
+    expect(safeContentType("bogus")).toBe("application/octet-stream");
+    expect(safeRange("bytes=0-99")).toBe("bytes=0-99");
+    for (const bad of ["bytes=-", "items=0-1", "bytes=0-1,2-3", "bytes=1-2\r\nX: y", null]) expect(safeRange(bad)).toBeNull();
+    expect(contentDisposition("attachment", 'a"b\r\nX: y.txt')).not.toMatch(/[\r\n]|"b/);
+    state.ticketFile = { storage_path: `${USER_A}/${ITEM}`, name: "page.html" };
+    respond = (r) => (r.url.includes("/storage/v1/") ? new Response("<script>1</script>", { headers: { "content-type": "text/html" } }) : undefined);
+    const html = await get(await signFileTicket({ k: "user", s: USER_A, i: ITEM }, 3600));
+    expect(html.headers.get("content-disposition")).toMatch(/^attachment/);
+    expect(html.headers.get("content-security-policy")).toMatch(/default-src 'none'.*sandbox/);
+    respond = (r) => (r.url.includes("/storage/v1/") ? new Response('{"message":"secret detail"}', { status: 500 }) : undefined);
+    const failed = await get(await signFileTicket({ k: "user", s: USER_A, i: ITEM }, 3600));
+    expect(failed.status).toBe(404);
+    expect(await failed.text()).not.toMatch(/secret detail/);
   });
 
   it("rejects forged, altered, expired and foreign tickets", async () => {
@@ -676,6 +778,50 @@ describe("Drive: access is checked when a file is opened, not when the link was 
     const t = await readFileTicket(decodeURIComponent(out.url.split("t=")[1]!));
     expect(t).toMatchObject({ k: "key", s: KEY, i: ITEM, d: 1 });
     expect(t!.e - Math.floor(Date.now() / 1000)).toBeLessThanOrEqual(300);
+  });
+});
+
+describe("Admin status: answered only about the caller, from the verified session (follow-up 4)", () => {
+  it("tells a signed-in admin and a signed-in non-admin only about themselves", async () => {
+    state.admins.add(USER_A);
+    expect((await call(isAdmin, undefined, { session: "a.a.a" })).result).toEqual({ admin: true });
+    expect((await call(isAdmin, undefined, { session: "b.b.b" })).result).toEqual({ admin: false });
+  });
+
+  it("gives signed-out and forged-session callers the same refusal, with nothing about any account", async () => {
+    state.admins.add(USER_A);
+    const out = await call(isAdmin, undefined);
+    const forged = await call(isAdmin, undefined, { session: "x.y.z" });
+    expect(out.result).toBeUndefined();
+    expect(forged.result).toBeUndefined();
+    expect(String(out.error)).toMatch(/Unauthorized/);
+    expect(String(forged.error)).toMatch(/Unauthorized/);
+  });
+
+  it("ignores a user ID or email supplied by the caller: a non-admin can't ask about an admin, a non-admin or an unknown account", async () => {
+    state.admins.add(USER_A);
+    const UNKNOWN = "99999999-9999-4999-8999-999999999999";
+    const answers = [];
+    for (const data of [{ userId: USER_A }, { _user_id: USER_A, _role: "admin" }, { email: "admin@mine.test" }, { userId: USER_B }, { userId: UNKNOWN }]) {
+      answers.push(JSON.stringify((await call(isAdmin, data, { session: "b.b.b" })).result));
+    }
+    expect(new Set(answers)).toEqual(new Set(['{"admin":false}']));
+  });
+
+  it("keeps the user list, which shows who is an admin, for admins only", async () => {
+    state.admins.add(USER_A);
+    expect(String((await call(adminListUsers, undefined, { session: "b.b.b" })).error)).toMatch(/Forbidden/);
+    expect(String((await call(adminListUsers, undefined)).error)).toMatch(/Unauthorized/);
+  });
+
+  it("never mentions admin status in the public sign-in answer, whatever the account", async () => {
+    state.admins.add(USER_A);
+    state.tables["mailboxes"] = [{ id: "m1", owner_id: USER_A, address: "boss@mine.test" }, { id: "m2", owner_id: USER_B, address: "staff@mine.test" }];
+    const seen = [];
+    for (const [i, email] of ["boss@mine.test", "staff@mine.test", "nobody@mine.test"].entries()) {
+      seen.push(JSON.stringify((await call(signInWithAddress, { email, password: "wrong-password" }, { ip: `203.0.113.${i + 1}` })).result));
+    }
+    expect(new Set(seen)).toEqual(new Set(['{"ok":false}']));
   });
 });
 

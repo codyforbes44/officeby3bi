@@ -1466,6 +1466,7 @@ export type Database = {
         Returns: boolean
       }
       drive_object_can_delete: { Args: { _name: string }; Returns: boolean }
+      drive_object_can_read: { Args: { _name: string }; Returns: boolean }
       drive_subtree: {
         Args: { _root: string }
         Returns: {

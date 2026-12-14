@@ -312,25 +312,26 @@ export const emptySpam = createServerFn({ method: "POST" })
 
 /**
  * Unsubscribes from a mailing list using the best method the sender offers:
- * RFC 8058 one-click POST → an email back to the sender's own domain → a web address the user chooses to open.
+ * RFC 8058 one-click POST → a web address the user chooses to open. No email is ever sent: the header is
+ * written by the sender, so it must not pick a recipient, subject or body for mail from the user's mailbox.
  * Only received mail qualifies, the header is stored by the mail system alone, each sender is acted on once,
  * and requests are limited per user.
  */
 export const unsubscribe = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ emailId: z.string().uuid() }).strict().parse(d))
-  .handler(async ({ data, context }): Promise<{ method: "one_click" | "email" | "link"; url?: string }> => {
+  .handler(async ({ data, context }): Promise<{ method: "one_click" | "link"; url?: string }> => {
     const { supabase, userId } = context;
     const { data: e, error } = await supabase
       .from("emails")
-      .select("id,folder,from_address,list_id,list_unsubscribe,list_unsubscribe_post,mailbox_id,unsubscribed_at")
+      .select("id,folder,from_address,list_id,list_unsubscribe,list_unsubscribe_post,unsubscribed_at")
       .eq("id", data.emailId)
       .maybeSingle();
     if (error || !e) throw new Error("Email not found");
     if (!e.list_unsubscribe || e.folder === "sent" || e.folder === "drafts") throw new Error("This sender doesn't offer an unsubscribe option.");
     const { planUnsubscribe } = await import("./unsubscribe.server");
     const plan = planUnsubscribe(e);
-    if (!plan.oneClick && !plan.mailto && !plan.link) throw new Error("Couldn't unsubscribe automatically. Use the link inside the email.");
+    if (!plan.oneClick && !plan.link) throw new Error("Couldn't unsubscribe automatically. Use the link inside the email.");
     // A sender is acted on once: a repeat never sends a second request on the user's behalf.
     if (e.unsubscribed_at) {
       if (plan.link) return { method: "link", url: plan.link };
@@ -349,7 +350,7 @@ export const unsubscribe = createServerFn({ method: "POST" })
       await (e.list_id ? q.eq("list_id", e.list_id) : q.eq("from_address", e.from_address));
     };
 
-    let method: "one_click" | "email" | "link" | null = null;
+    let method: "one_click" | null = null;
     if (plan.oneClick) {
       try {
         const ctrl = new AbortController();
@@ -365,23 +366,6 @@ export const unsubscribe = createServerFn({ method: "POST" })
         if (r.status < 400) method = "one_click";
       } catch {
         console.error("One-click unsubscribe failed");
-      }
-    }
-    if (!method && plan.mailto && e.mailbox_id) {
-      const { data: mb } = await supabase.from("mailboxes").select("address,display_name,domain_id").eq("id", e.mailbox_id).eq("owner_id", userId).maybeSingle();
-      const { canSendFrom } = await import("./mail-domains.server");
-      if (mb && (await canSendFrom(mb.domain_id, mb.address))) {
-        await resendFetch("/emails", {
-          method: "POST",
-          headers: { "Idempotency-Key": `unsubscribe-${e.id}` },
-          body: JSON.stringify({
-            from: mb.display_name ? `${mb.display_name} <${mb.address}>` : mb.address,
-            to: [plan.mailto.to],
-            subject: plan.mailto.subject,
-            text: plan.mailto.body,
-          }),
-        });
-        method = "email";
       }
     }
     if (!method) {

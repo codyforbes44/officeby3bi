@@ -24,3 +24,4 @@
 - [x] Restyle every authenticated workspace and secure overlay with the Electric Cyan system; verified 11 signed-in routes at 390, 820 and 1440px with no overflow or runtime errors
 - [x] Full-app review: suite-wide wording fixed; 15 public pages at 390/820/1440 and 12 signed-in pages at 390/1440 checked with no overflow or errors
 - [x] Feature 3ʙɪ OS: header/phone menu link with New tag, footer link, homepage featured section, Integrations card
+- [x] Security follow-up (Dec 14): Drive files stream through the app with access re-checked on every request and during transfers, direct storage reads owner-only, unsubscribe never sends email, admin status caller-only (tests added); awaits publish. Left for a decision: public AI adviser, unsubscribe page opening and 15-minute meeting passes still appear in the scan.

@@ -1,4 +1,5 @@
 import { DrivePicker, type PickedFile } from "@/components/drive/DrivePicker";
+import { fetchFileBlob } from "@/lib/drive-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -57,8 +58,8 @@ export function ComposeDialog({ init, onClose }: { init: ComposeInit; onClose: (
     if (!u.user) return;
     for (const f of picked) {
       setUploading((n) => n + 1);
-      const { data: blob, error } = await supabase.storage.from("drive").download(f.storage_path);
-      if (error || !blob) { setUploading((n) => n - 1); toast.error(`Couldn't attach ${f.name}`); continue; }
+      const blob = await fetchFileBlob(f.id).catch(() => null);
+      if (!blob) { setUploading((n) => n - 1); toast.error(`Couldn't attach ${f.name}`); continue; }
       const file = new File([blob], f.name, { type: f.mime ?? "" });
       setUploading((n) => n - 1);
       await addFiles([file]);

@@ -14,6 +14,7 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
   const [info, setInfo] = useState<Info | null>(null);
   const [error, setError] = useState("");
   const [identity, setIdentity] = useState("");
+  const [ticket, setTicket] = useState("");
   const [host, setHost] = useState(false);
   const [call, setCall] = useState<{ url: string; token: string; name: string } | null>(null);
   const [joinError, setJoinError] = useState("");
@@ -29,9 +30,9 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
       .catch((e: any) => setError(e.message ?? "This link doesn't work."));
   }, [code, slug, getJoinInfo]);
 
-  const admit = useCallback(async (name: string, id: string) => {
+  const admit = useCallback(async (name: string, id: string, proof: string) => {
     try {
-      const t = await tokenFn({ data: { code, identity: id, slug: !!slug } });
+      const t = await tokenFn({ data: { code, identity: id, ticket: proof, slug: !!slug } });
       setCall({ url: t.url, token: t.token, name: t.name });
       setStage("call");
     } catch (e: any) { setJoinError(e.message ?? "Couldn't join."); setStage("check"); }
@@ -53,9 +54,16 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
       }
     } catch { /* session check failed — continue as guest */ }
     try {
-      const info = await requestJoinFn({ data: { code, name, slug: !!slug } });
+      // The seat belongs to this browser tab: its secret ticket is what lets a refresh resume it.
+      const seatKey = `meet-seat:${code}`;
+      let saved: { identity?: string; ticket?: string } = {};
+      try { saved = JSON.parse(sessionStorage.getItem(seatKey) ?? "{}"); } catch { /* start a new seat */ }
+      const resume = typeof saved.identity === "string" && typeof saved.ticket === "string" ? { identity: saved.identity, ticket: saved.ticket } : {};
+      const info = await requestJoinFn({ data: { code, name, slug: !!slug, ...resume } });
+      try { sessionStorage.setItem(seatKey, JSON.stringify({ identity: info.identity, ticket: info.ticket })); } catch { /* private mode */ }
       setIdentity(info.identity);
-      if (info.status === "admitted") await admit(name, info.identity);
+      setTicket(info.ticket);
+      if (info.status === "admitted") await admit(name, info.identity, info.ticket);
       else setStage("waiting");
     } catch (e: any) { setJoinError(e.message ?? "Couldn't join."); }
   }, [code, slug, requestJoinFn, admit, hostFn]);
@@ -64,13 +72,13 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
     if (stage !== "waiting") return;
     const t = setInterval(async () => {
       try {
-        const s = await statusFn({ data: { code, identity, slug: !!slug } });
-        if (s.status === "admitted") await admit("", identity);
+        const s = await statusFn({ data: { code, identity, ticket, slug: !!slug } });
+        if (s.status === "admitted") await admit("", identity, ticket);
         if (s.status === "denied") setStage("denied");
       } catch {}
     }, 3000);
     return () => clearInterval(t);
-  }, [stage, code, identity, slug, statusFn, admit, call]);
+  }, [stage, code, identity, ticket, slug, statusFn, admit, call]);
 
   if (error) return <div className="public-electric home-signal grid min-h-dvh place-items-center bg-background text-sm text-foreground">{error}</div>;
   if (!info) return <div className="public-electric home-signal grid min-h-dvh place-items-center bg-background text-sm text-foreground">Loading…</div>;

@@ -2,13 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import {
-  admin, deleteRoom, listRooms, livekitEnv, mutePublishedTrack, newCode, newIdentity, removeParticipant,
+  admin, deleteRoom, listRooms, livekitEnv, mutePublishedTrack, newCode, removeParticipant,
   signLivekitToken, startRoomRecording, stopEgress,
 } from "./meet.server";
 import { finalizeMeeting } from "./meet.finalize.server";
+import { joinSeatCore, joinStatusCore, requestJoinCore, requestJoinInput, ticketInput } from "./meet-join.server";
 
 export type JoinInfo = {
   identity: string;
+  /** Secret proof of this seat; kept by the guest's browser and never shown to others. */
+  ticket: string;
   name: string;
   status: "waiting" | "admitted" | "denied" | "left";
   role: "host" | "co_host" | "guest";
@@ -45,94 +48,36 @@ export const getMeetingInfo = createServerFn({ method: "GET" })
     return { code: meeting.code, title: meeting.title, waitingRoom: meeting.waiting_room, locked: meeting.locked, hostName: owner?.display_name ?? "Host", personal: false };
   });
 
-/** Public: a guest asks to join; creates/refreshes a ticket and returns current status. */
+/** Public: a guest asks to join; creates a ticket (or resumes the caller's own) and returns current status. */
 export const requestJoin = createServerFn({ method: "POST" })
-  .inputValidator((input: { code: string; name: string; slug?: boolean }) => input)
+  .inputValidator((input) => requestJoinInput.parse(input))
   .handler(async ({ data }): Promise<JoinInfo> => {
     const db = await admin();
-    const code = data.code; // slug = personal room
-    let meetingId: string, waitingRoom: boolean, locked: boolean, title: string;
-    if (data.slug) {
-      const { data: room, error } = await db.from("personal_rooms").select("id,title,waiting_room").eq("slug", code).maybeSingle();
-      if (error || !room) throw new Error("This personal room doesn't exist.");
-      meetingId = room.id; title = room.title; waitingRoom = room.waiting_room; locked = false;
-    } else {
-      const { data: meeting, error } = await db.from("meetings").select("id,title,waiting_room,locked").eq("code", code).maybeSingle();
-      if (error || !meeting) throw new Error("This meeting link doesn't exist.");
-      meetingId = meeting.id; title = meeting.title; waitingRoom = meeting.waiting_room; locked = meeting.locked;
-    }
-    const name = data.name.trim().slice(0, 60) || "Guest";
-    // Same name rejoins as the same ticket so a refresh keeps its seat.
-    const { data: existing } = await db
-      .from("meeting_participants").select("id,identity,status").eq("meeting_id", meetingId).eq("name", name).limit(1).maybeSingle();
-    let identity: string, status: string;
-    if (existing && existing.status !== "denied") {
-      identity = existing.identity; status = existing.status;
-      await db.from("meeting_participants").update({ status: existing.status === "left" ? (waitingRoom ? "waiting" : "admitted") : existing.status }).eq("id", existing.id);
-    } else {
-      identity = newIdentity();
-      status = waitingRoom ? "waiting" : "admitted";
-      await db.from("meeting_participants").insert({ meeting_id: meetingId, identity, name, status });
-    }
-    const { data: hosts } = await db.from("meeting_participants").select("user_id").eq("meeting_id", meetingId).eq("role", "host").limit(1);
+    const seat = await requestJoinCore(db, data);
+    const { data: hosts } = await db.from("meeting_participants").select("user_id").eq("meeting_id", seat.meetingId).eq("role", "host").limit(1);
     const hostJoined = (hosts ?? []).some((h) => h.user_id);
     const rooms = await listRooms().catch(() => null);
-    const liveHost = rooms?.rooms?.find((r) => r.name === code);
+    const liveHost = rooms?.rooms?.find((r) => r.name === data.code);
     return {
-      identity, name,
-      status: status as JoinInfo["status"],
+      identity: seat.identity, ticket: seat.ticket, name: seat.name,
+      status: seat.status,
       role: "guest",
-      title, code,
-      waitingRoom, locked,
+      title: seat.title, code: data.code,
+      waitingRoom: seat.waitingRoom, locked: seat.locked,
       hostJoined: hostJoined || (liveHost ? liveHost.num_participants > 0 : false),
     };
   });
 
-/** Public: guest polls its ticket while in the waiting room. */
+/** Public: guest polls its own ticket while in the waiting room. */
 export const joinStatus = createServerFn({ method: "POST" })
-  .inputValidator((input: { code: string; identity: string; slug?: boolean }) => input)
-  .handler(async ({ data }) => {
-    const db = await admin();
-    let meetingId: string;
-    if (data.slug) {
-      const { data: room } = await db.from("personal_rooms").select("id").eq("slug", data.code).maybeSingle();
-      if (!room) throw new Error("Room not found");
-      meetingId = room.id;
-    } else {
-      const { data: meeting } = await db.from("meetings").select("id,locked").eq("code", data.code).maybeSingle();
-      if (!meeting) throw new Error("Meeting not found");
-      meetingId = meeting.id;
-      if (meeting.locked) return { status: "waiting" as const, locked: true, message: "The host locked this meeting." };
-    }
-    const { data: p } = await db.from("meeting_participants").select("status,name")
-      .eq("meeting_id", meetingId).eq("identity", data.identity).maybeSingle();
-    if (!p) return { status: "waiting" as const, locked: false, message: "Rejoining…" };
-    return {
-      status: p.status as "waiting" | "admitted" | "denied" | "left",
-      locked: false,
-      message: p.status === "denied" ? "The host declined your request to join." : undefined,
-    };
-  });
+  .inputValidator((input) => ticketInput.parse(input))
+  .handler(async ({ data }) => joinStatusCore(await admin(), data));
 
-/** Public: issues a LiveKit join token after the ticket is admitted (or for personal-room/guest-auto-admit). */
+/** Public: issues a LiveKit join token to the holder of an admitted ticket. */
 export const getJoinToken = createServerFn({ method: "POST" })
-  .inputValidator((input: { code: string; identity: string; slug?: boolean }) => input)
+  .inputValidator((input) => ticketInput.parse(input))
   .handler(async ({ data }) => {
-    const db = await admin();
-    let meetingId: string;
-    if (data.slug) {
-      const { data: room } = await db.from("personal_rooms").select("id").eq("slug", data.code).maybeSingle();
-      if (!room) throw new Error("Room not found");
-      meetingId = room.id;
-    } else {
-      const { data: meeting } = await db.from("meetings").select("id,locked").eq("code", data.code).maybeSingle();
-      if (!meeting) throw new Error("Meeting not found");
-      meetingId = meeting.id;
-    }
-    const { data: p } = await db.from("meeting_participants").select("identity,name,status,role")
-      .eq("meeting_id", meetingId).eq("identity", data.identity).maybeSingle();
-    if (!p) throw new Error("Join request not found");
-    if (p.status !== "admitted") throw new Error(p.status === "denied" ? "The host declined your request to join." : "You're still waiting for the host.");
+    const p = await joinSeatCore(await admin(), data);
     const { url } = await livekitEnv();
     const token = await signLivekitToken({
       identity: p.identity,

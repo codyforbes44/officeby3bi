@@ -85,7 +85,8 @@ export const openPublicLink = createServerFn({ method: "POST" })
       return { status: "password" as const, wrong: !!data.password };
     }
     const { data: root } = await db.from("drive_items").select(COLS).eq("id", link.item_id).maybeSingle();
-    if (!root || root.trashed_at) return { status: "gone" as const };
+    // A link only opens an item its own creator owns, so a tampered link row can't reach someone else's files.
+    if (!root || root.trashed_at || root.owner_id !== link.owner_id) return { status: "gone" as const };
     let current = root;
     const trail: { id: string; name: string }[] = [{ id: root.id, name: root.name }];
     if (data.folderId && data.folderId !== root.id) {

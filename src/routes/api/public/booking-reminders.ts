@@ -13,6 +13,14 @@ export const Route = createFileRoute("/api/public/booking-reminders")({
         const h = (s: string) => createHash("sha256").update(s).digest();
         if (!tok || !given || !timingSafeEqual(h(given), h(tok.token))) return new Response("Unauthorized", { status: 401 });
 
+        // The same hourly run stops any meeting recording that has passed the time limit.
+        try {
+          const { stopOverlongRecordings } = await import("@/lib/meet-recording.server");
+          await stopOverlongRecordings(db);
+        } catch {
+          console.error("Recording time-limit sweep failed");
+        }
+
         const now = Date.now();
         const { data: due } = await db.from("bookings").select("*")
           .eq("status", "confirmed").is("reminder_sent_at", null)

@@ -16,16 +16,18 @@ export const submitInquiry = createServerFn({ method: "POST" })
       email: z.string().trim().email().max(254),
       company: z.string().trim().max(160).regex(/^[^\u0000-\u001f\u007f<>]*$/).optional(),
       message: z.string().trim().min(10).max(4000),
-      website: z.string().max(0).optional(), // honeypot
+      website: z.string().max(500).optional(), // honeypot: hidden from people, filled by bots
       source: z.enum(["integrations", "contact"]).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    // Counted in the database per visitor and overall before anything is stored or sent; refused if the count fails.
+    // A filled honeypot gets the normal answer and nothing else: no row, no inbox copy, no alert.
+    if (data.website) return { ok: true as const };
+    // Counted in the database per visitor, per typed address and overall before anything is stored or sent; refused if the count fails.
     const { guardPublic, PUBLIC_LIMITS, LimitError } = await import("./quota.server");
     let ip: string;
     try {
-      ({ ip } = await guardPublic("inquiry", PUBLIC_LIMITS.inquiry));
+      ({ ip } = await guardPublic("inquiry", PUBLIC_LIMITS.inquiry, [`from:${data.email.toLowerCase()}`]));
     } catch (e) {
       throw new Error(e instanceof LimitError && e.kind === "limited"
         ? "Too many requests — please try again later."
@@ -78,7 +80,9 @@ export const submitInquiry = createServerFn({ method: "POST" })
       console.error("Lead inbox archive failed", e);
     }
 
-    // 3. Email alert via Resend; outcome recorded on the lead.
+    // 3. Email alert via Resend to the fixed team addresses only; outcome recorded on the lead. The typed address
+    //    appears in the body and is never a recipient or reply address, so neither the app nor an auto-reply
+    //    on the receiving side can be made to email an address a visitor chose.
     const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
 <p style="color:#555;margin:0 0 12px">${esc(kind)} from the Ʒʙɪ website</p>
 <table style="border-collapse:collapse;margin-bottom:16px">
@@ -87,7 +91,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
 ${data.company ? `<tr><td style="padding:2px 12px 2px 0;color:#555">Company</td><td>${esc(data.company)}</td></tr>` : ""}
 </table>
 <div style="white-space:pre-wrap;border-left:3px solid #35D9E8;padding-left:12px">${esc(data.message)}</div>
-<p style="color:#888;font-size:12px;margin-top:16px">Reply to this email to answer ${esc(data.name)} directly.</p></div>`;
+<p style="color:#888;font-size:12px;margin-top:16px">Sent through the public website form. The name and address above were typed by the visitor and are not verified; use the address above to answer.</p></div>`;
     let emailError: string | null = null;
     try {
       const { resendFetch } = await import("@/lib/resend.server");
@@ -97,7 +101,6 @@ ${data.company ? `<tr><td style="padding:2px 12px 2px 0;color:#555">Company</td>
         body: JSON.stringify({
           from: `Ʒʙɪ Leads <${BRAND.systemEmail}>`,
           to: [BRAND.supportEmail, OWNER_ALERT_EMAIL],
-          reply_to: data.email,
           subject,
           text,
           html,

@@ -151,7 +151,8 @@ function MeetDashboard() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{new Date(r.started_at).toLocaleString("en-US")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {r.status === "copied" ? "Saved to Drive → Meet Recordings" : r.status === "active" ? "Recording now…" : "Processing…"}
+                  {r.status === "copied" ? "Saved to Drive → Meet Recordings" : r.status === "active" ? "Recording now…"
+                    : r.status === "rejected" ? "Not saved — over the recording limit" : r.status === "failed" ? "Couldn't be saved" : "Processing…"}
                 </p>
               </div>
               {r.drive_item_id && <Button size="sm" variant="outline" asChild><Link to="/drive">Open</Link></Button>}

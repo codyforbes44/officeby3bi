@@ -19,9 +19,19 @@ export const shareItem = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: item } = await context.supabase.from("drive_items").select("id,owner_id").eq("id", data.itemId).maybeSingle();
     if (!item || item.owner_id !== context.userId) throw new Error("Only the owner can share this item.");
+    // Looking up an address tells the caller whether an account uses it, so lookups are counted per user.
+    const { guardUser } = await import("./quota.server");
+    try {
+      await guardUser(context.userId, "drive_share", 10, 100);
+    } catch {
+      throw new Error("You're sharing very quickly. Please try again in a minute.");
+    }
     const { admin } = await import("./drive.server");
     const db = await admin();
-    const { data: prof } = await db.from("profiles").select("id").ilike("email", data.email.trim()).limit(1).maybeSingle();
+    // Matched as a literal address (pattern characters escaped). The profile address is the sign-in
+    // address and can't be set by its holder (profiles_email_guard), so nobody can claim someone else's.
+    const literal = data.email.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
+    const { data: prof } = await db.from("profiles").select("id").ilike("email", literal).limit(1).maybeSingle();
     if (!prof) throw new Error("No 3ʙɪ account uses that email yet.");
     if (prof.id === context.userId) throw new Error("That's you — you already own this.");
     const { error } = await context.supabase.from("drive_shares")

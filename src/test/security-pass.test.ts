@@ -53,6 +53,13 @@ const fake = vi.hoisted(() => {
     const chain: any = {
       select: () => chain, order: () => chain, limit: () => chain, range: () => chain,
       eq: (k: string, v: unknown) => { filters.push((r) => r[k] === v); return chain; },
+      lt: (k: string, v: any) => { filters.push((r) => r[k] < v); return chain; },
+      // Mirrors SQL ILIKE: % and _ are wildcards unless escaped with a backslash.
+      ilike: (k: string, pattern: string) => {
+        const re = new RegExp(`^${pattern.replace(/\\(.)|([%_])|([.*+?^${}()|[\]])/g, (_m, esc, wild, special) => esc ? esc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : wild === "%" ? ".*" : wild === "_" ? "." : `\\${special}`)}$`, "i");
+        filters.push((r) => re.test(String(r[k] ?? "")));
+        return chain;
+      },
       neq: (k: string, v: unknown) => { filters.push((r) => r[k] !== v); return chain; },
       in: (k: string, vs: unknown[]) => { filters.push((r) => vs.includes(r[k])); return chain; },
       is: (k: string, v: unknown) => { filters.push((r) => (v === null ? r[k] == null : r[k] === v)); return chain; },
@@ -90,6 +97,7 @@ const fake = vi.hoisted(() => {
   };
   const storage = {
     from: () => ({
+      remove: async () => ({ data: [], error: null }),
       createSignedUrl: async (path: string, seconds: number, opts?: { download?: string }) => {
         state.signedFor.push({ path, seconds, ...(opts?.download ? { download: opts.download } : {}) });
         return { data: { signedUrl: `https://storage.test/${path}?exp=${seconds}` }, error: null };
@@ -143,9 +151,10 @@ import { submitInquiry } from "@/lib/inquiry.functions";
 import { signInWithAddress } from "@/lib/auth.functions";
 import { addDomain, sendEmail, unsubscribe, verifyDomain } from "@/lib/mail.functions";
 import { createBooking } from "@/lib/booking.functions";
-import { getJoinToken, getMeetingInfo, hostAction, requestJoin } from "@/lib/meet.functions";
+import { appendCaptions, getJoinToken, getMeetingInfo, hostAction, requestJoin, startRecording, stopRecording } from "@/lib/meet.functions";
+import { RECORDING_LIMITS } from "@/lib/meet-recording.server";
 import { newRoomSuffix, roomWaits, strongRoomSlug } from "@/lib/meet-join.server";
-import { getFileUrl, openPublicLink } from "@/lib/drive.functions";
+import { getFileUrl, openPublicLink, shareItem } from "@/lib/drive.functions";
 import { sha256 } from "@/lib/drive.server";
 import { readFileTicket, signFileTicket } from "@/lib/drive-ticket.server";
 import { contentDisposition, guardStream, safeContentType, safeRange } from "@/lib/drive-stream.server";
@@ -185,6 +194,7 @@ const fetchMock = vi.fn(async (input: unknown, init?: RequestInit) => {
   const custom = respond(s);
   if (custom) return custom;
   if (s.url.includes("ai.gateway")) return sse("- Website help — a good fit.");
+  if (s.url.includes("StartRoomCompositeEgress")) return new Response(JSON.stringify({ egress_id: `EG_${sent.length}` }));
   if (s.url.includes("/twirp/")) return new Response(JSON.stringify({ rooms: [] }));
   return new Response(JSON.stringify({ id: "msg_1" }));
 });
@@ -365,6 +375,51 @@ describe("Support inbox: the public form can't pose as a person or flood the inb
     expect(calls("/resend/emails", "POST")[0]!.body.to).toEqual(["support@3bi.io", "codyforbes@gmail.com"]);
   });
 
+  it("never makes the typed address a recipient or reply address of anything the app sends (third pass 6)", async () => {
+    await call(submitInquiry, { ...form, email: "victim@elsewhere.test", company: "Acme" }, { ip: "203.0.113.9" });
+    const mails = calls("/resend/emails", "POST");
+    expect(mails).toHaveLength(1);
+    const m = mails[0]!.body;
+    expect(m.to).toEqual(["support@3bi.io", "codyforbes@gmail.com"]);
+    for (const k of ["reply_to", "replyTo", "cc", "bcc"]) expect(m[k]).toBeUndefined();
+    expect(m.from).toMatch(/<x@3bi\.io>$/);
+    expect(JSON.stringify(mails[0]!.headers)).not.toMatch(/victim@elsewhere/);
+    // The address is still shown to the team, marked as unverified, with markup escaped.
+    expect(m.text).toMatch(/victim@elsewhere\.test/);
+    expect(m.text).toMatch(/not verified/);
+    expect(m.html).toMatch(/not verified/);
+    const odd = await call(submitInquiry, { ...form, message: "<img src=x onerror=alert(1)> hello there" }, { ip: "203.0.113.10" });
+    expect(odd.result).toEqual({ ok: true });
+    expect(calls("/resend/emails", "POST")[1]!.body.html).not.toMatch(/<img/);
+  });
+
+  it("limits how often one typed address can be used, whatever device it comes from (third pass 6 and 7)", async () => {
+    for (let i = 0; i < 5; i++) expect((await call(submitInquiry, form, { ip: `198.51.100.${i + 1}` })).result).toEqual({ ok: true });
+    const blocked = await call(submitInquiry, { ...form, email: "CEO@bigbank.test" }, { ip: "198.51.100.77" });
+    expect(String(blocked.error)).toMatch(/Too many requests/);
+    expect(state.tables["leads"]).toHaveLength(5);
+    expect(calls("/resend/emails", "POST")).toHaveLength(5);
+    // Someone else, from the device that was just refused, is still served.
+    expect((await call(submitInquiry, { ...form, email: "other@shop.test" }, { ip: "198.51.100.77" })).result).toEqual({ ok: true });
+  });
+
+  it("answers a bot that fills the hidden field like anyone else, and stores and sends nothing (third pass 7)", async () => {
+    expect((await call(submitInquiry, { ...form, website: "http://spam.test" }, { ip: "203.0.113.9" })).result).toEqual({ ok: true });
+    expect(state.tables["leads"] ?? []).toHaveLength(0);
+    expect(state.tables["emails"] ?? []).toHaveLength(0);
+    expect(calls("/resend/emails")).toHaveLength(0);
+    expect(state.quota.size).toBe(0);
+  });
+
+  it("rejects malformed and oversized input before anything is counted, stored or sent", async () => {
+    for (const bad of [
+      { ...form, email: "not-an-address" }, { ...form, message: "short" }, { ...form, message: "x".repeat(4001) },
+      { ...form, name: "<b>Pat</b>" }, { ...form, name: "n".repeat(121) }, { ...form, source: "admin" }, { name: "Pat" },
+    ]) expect((await call(submitInquiry, bad, { ip: "203.0.113.9" })).error).toBeTruthy();
+    expect(state.tables["leads"] ?? []).toHaveLength(0);
+    expect(calls("/resend/emails")).toHaveLength(0);
+  });
+
   it("stops a visitor after 5 messages an hour before anything is stored or sent", async () => {
     for (let i = 0; i < 5; i++) await call(submitInquiry, form, { ip: "203.0.113.9", forwarded: `10.1.1.${i}` });
     const blocked = await call(submitInquiry, form, { ip: "203.0.113.9", forwarded: "10.2.2.2" });
@@ -378,7 +433,6 @@ describe("Support inbox: the public form can't pose as a person or flood the inb
     expect((await call(submitInquiry, form, { ip: "203.0.113.9" })).error).toBeTruthy();
     state.quotaError = false;
     expect((await call(submitInquiry, { ...form, name: "Pat\r\nBcc: all@x.test" }, { ip: "203.0.113.9" })).error).toBeTruthy();
-    expect((await call(submitInquiry, { ...form, website: "http://spam.test" }, { ip: "203.0.113.9" })).error).toBeTruthy();
     expect((await call(submitInquiry, { ...form, owner_id: USER_B }, { ip: "203.0.113.9" })).result).toEqual({ ok: true });
     expect(state.tables["emails"]![0]!["owner_id"]).toBe(USER_A);
     expect(state.tables["leads"]).toHaveLength(1);
@@ -848,5 +902,117 @@ describe("Sign-in and booking: public attempts are counted", () => {
     expect(String(out.error)).toMatch(/Too many booking attempts/);
     expect(sent).toHaveLength(0);
     expect(state.tables["bookings"] ?? []).toHaveLength(0);
+  });
+
+  it("also counts bookings per typed guest address, so many devices can't pile confirmations onto one inbox", async () => {
+    state.quota.set(`booking:${await quotaKey("guest:pat@example.test")}:3600`, PUBLIC_LIMITS.booking.perCaller[0].limit);
+    const out = await call(createBooking, { slug: "cody", type: "intro", start: new Date(Date.now() + 86400_000).toISOString(), name: "Pat", email: "Pat@Example.test", timeZone: "America/Chicago", answers: {} }, { ip: "203.0.113.60" });
+    expect(String(out.error)).toMatch(/Too many booking attempts/);
+    expect(sent).toHaveLength(0);
+    expect(state.tables["bookings"] ?? []).toHaveLength(0);
+  });
+});
+
+describe("Meeting recordings: only the host starts them, within limits (third pass 1)", () => {
+  const CODE = "abc-defg-hij";
+  beforeEach(() => {
+    state.tables["meetings"] = [{ id: "meet-1", owner_id: USER_A, code: CODE, title: "Sync" }];
+    state.tables["meeting_recordings"] = [];
+    state.tables["drive_items"] = [];
+  });
+  const egressStarts = () => calls("StartRoomCompositeEgress").length;
+
+  it("refuses signed-out callers, other accounts and malformed input before the recorder is reached", async () => {
+    expect(String((await call(startRecording, { code: CODE })).error)).toMatch(/Unauthorized/);
+    expect(String((await call(startRecording, { code: CODE }, { session: "forged.token.x" })).error)).toMatch(/Unauthorized/);
+    expect(String((await call(startRecording, { code: CODE }, { session: "b.b.b" })).error)).toMatch(/Only the meeting owner/);
+    expect((await call(startRecording, { code: "../x" }, { session: "a.a.a" })).error).toBeTruthy();
+    expect((await call(startRecording, { code: CODE, owner_id: USER_B }, { session: "a.a.a" })).error).toBeTruthy();
+    expect(String((await call(stopRecording, { code: CODE }, { session: "b.b.b" })).error)).toMatch(/Only the meeting owner/);
+    expect(egressStarts()).toBe(0);
+    expect(state.tables["meeting_recordings"]).toHaveLength(0);
+  });
+
+  it("lets the host record, one recording per meeting at a time", async () => {
+    expect((await call(startRecording, { code: CODE }, { session: "a.a.a" })).result).toEqual({ ok: true });
+    expect(state.tables["meeting_recordings"]![0]).toMatchObject({ owner_id: USER_A, meeting_id: "meet-1", status: "active" });
+    expect(String((await call(startRecording, { code: CODE }, { session: "a.a.a" })).error)).toMatch(/already being recorded/);
+    expect(egressStarts()).toBe(1);
+    expect((await call(stopRecording, { code: CODE }, { session: "a.a.a" })).result).toEqual({ ok: true });
+    expect(state.tables["meeting_recordings"]![0]!["status"]).toBe("stopped");
+  });
+
+  it("never re-opens a recording whose file already arrived when the host presses stop late", async () => {
+    await call(startRecording, { code: CODE }, { session: "a.a.a" });
+    respond = (s) => {
+      if (s.url.includes("StopEgress")) state.tables["meeting_recordings"]![0]!["status"] = "copied"; // the file landed while stopping
+      return undefined;
+    };
+    await call(stopRecording, { code: CODE }, { session: "a.a.a" });
+    expect(state.tables["meeting_recordings"]![0]!["status"]).toBe("copied");
+  });
+
+  it("counts starts per account and refuses past the limit or when the count can't be made", async () => {
+    for (let i = 0; i < RECORDING_LIMITS.startsPerMinute; i++) {
+      expect((await call(startRecording, { code: CODE }, { session: "a.a.a" })).result).toEqual({ ok: true });
+      state.tables["meeting_recordings"]!.forEach((r) => { r["status"] = "copied"; });
+    }
+    expect(String((await call(startRecording, { code: CODE }, { session: "a.a.a" })).error)).toMatch(/lot of recordings/);
+    state.userQuota.clear();
+    state.quotaError = true;
+    expect(String((await call(startRecording, { code: CODE }, { session: "a.a.a" })).error)).toMatch(/isn't available/);
+    expect(egressStarts()).toBe(RECORDING_LIMITS.startsPerMinute);
+  });
+
+  it("refuses a new recording once the account's recorded video reaches the storage limit", async () => {
+    state.tables["meeting_recordings"] = [{ id: "r1", owner_id: USER_A, meeting_id: "meet-0", status: "copied", drive_item_id: "d1" }];
+    state.tables["drive_items"] = [{ id: "d1", owner_id: USER_A, size: RECORDING_LIMITS.maxStoredBytes }];
+    expect(String((await call(startRecording, { code: CODE }, { session: "a.a.a" })).error)).toMatch(/storage limit/);
+    expect(egressStarts()).toBe(0);
+  });
+
+  it("stops a recording that has run past the time limit before starting another", async () => {
+    const old = new Date(Date.now() - (RECORDING_LIMITS.maxSeconds + 60) * 1000).toISOString();
+    state.tables["meeting_recordings"] = [{ id: "r-old", owner_id: USER_A, meeting_id: "meet-1", status: "active", egress_id: "EG_old", started_at: old }];
+    expect((await call(startRecording, { code: CODE }, { session: "a.a.a" })).result).toEqual({ ok: true });
+    expect(calls("StopEgress")[0]!.body).toEqual({ egress_id: "EG_old" });
+    expect(state.tables["meeting_recordings"]!.find((r) => r["id"] === "r-old")!["status"]).toBe("stopped");
+  });
+
+  it("bounds what a host can add to a transcript in one call", async () => {
+    const seg = { speaker: "Pat", text: "hello" };
+    expect((await call(appendCaptions, { code: CODE, segments: [seg] }, { session: "a.a.a" })).result).toEqual({ ok: true });
+    expect((await call(appendCaptions, { code: CODE, segments: [{ speaker: "Pat", text: "x".repeat(2001) }] }, { session: "a.a.a" })).error).toBeTruthy();
+    expect((await call(appendCaptions, { code: CODE, segments: Array(201).fill(seg) }, { session: "a.a.a" })).error).toBeTruthy();
+    expect(String((await call(appendCaptions, { code: CODE, segments: [seg] }, { session: "b.b.b" })).error)).toMatch(/Not allowed/);
+    expect(state.tables["meeting_transcripts"]![0]!["segments"]).toHaveLength(1);
+  });
+});
+
+describe("Drive sharing: the recipient is found by a literal sign-in address, and lookups are counted (third pass extras)", () => {
+  const ITEM = "33333333-3333-4333-8333-333333333333";
+  beforeEach(() => {
+    state.tables["drive_items"] = [{ id: ITEM, owner_id: USER_A, kind: "file", name: "plan.pdf" }];
+    state.tables["profiles"] = [{ id: USER_B, email: "pat_smith@shop.test" }, { id: "44444444-4444-4444-8444-444444444444", email: "patXsmith@shop.test" }];
+    state.tables["drive_shares"] = [];
+  });
+
+  it("shares with the exact address only: pattern characters in an address match nothing else", async () => {
+    state.tables["profiles"]!.reverse(); // the look-alike comes first
+    expect((await call(shareItem, { itemId: ITEM, email: "Pat_Smith@shop.test", role: "viewer" }, { session: "a.a.a" })).result).toEqual({ ok: true });
+    expect(state.tables["drive_shares"]![0]).toMatchObject({ user_id: USER_B, owner_id: USER_A, role: "viewer" });
+  });
+
+  it("only the owner can share, and a view-only person can't share onward", async () => {
+    state.tables["drive_items"]![0]!["shared_with"] = [USER_B];
+    expect(String((await call(shareItem, { itemId: ITEM, email: "pat_smith@shop.test", role: "editor" }, { session: "b.b.b" })).error)).toMatch(/Only the owner/);
+    expect(String((await call(shareItem, { itemId: ITEM, email: "pat_smith@shop.test", role: "editor" })).error)).toMatch(/Unauthorized/);
+    expect(state.tables["drive_shares"]).toHaveLength(0);
+  });
+
+  it("stops bulk address checking by one account", async () => {
+    for (let i = 0; i < 10; i++) expect(String((await call(shareItem, { itemId: ITEM, email: `guess${i}@shop.test`, role: "viewer" }, { session: "a.a.a" })).error)).toMatch(/No 3ʙɪ account/);
+    expect(String((await call(shareItem, { itemId: ITEM, email: "pat_smith@shop.test", role: "viewer" }, { session: "a.a.a" })).error)).toMatch(/sharing very quickly/);
+    expect(state.tables["drive_shares"]).toHaveLength(0);
   });
 });

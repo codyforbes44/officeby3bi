@@ -72,10 +72,11 @@ function friendly(e: unknown): never {
 export const createBooking = createServerFn({ method: "POST" })
   .inputValidator((d) => bookingInput.parse(d))
   .handler(async ({ data }) => {
-    // A booking emails the address the guest typed, so requests are counted per caller before anything is sent.
+    // A booking emails the address the guest typed, so requests are counted per caller and per
+    // typed address before anything is sent: many callers can't pile confirmations onto one inbox.
     try {
       const { guardPublic, PUBLIC_LIMITS } = await import("./quota.server");
-      await guardPublic("booking", PUBLIC_LIMITS.booking);
+      await guardPublic("booking", PUBLIC_LIMITS.booking, [`guest:${data.email.trim().toLowerCase()}`]);
     } catch {
       throw new Error("Too many booking attempts. Please try again later.");
     }

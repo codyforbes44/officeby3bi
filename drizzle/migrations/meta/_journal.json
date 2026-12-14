@@ -169,6 +169,13 @@
       "when": 1797241026287,
       "tag": "0023_security_drive_owner_only_storage_read",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797242956430,
+      "tag": "0024_security_recordings_server_only_drive_path_profile_email",
+      "breakpoints": true
     }
   ]
 }

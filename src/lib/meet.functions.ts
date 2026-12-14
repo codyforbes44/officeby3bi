@@ -275,23 +275,30 @@ export const setCoHost = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Authenticated: start a room recording (LiveKit composite egress). */
+/** Authenticated: start a room recording (LiveKit composite egress). Limits live in meet-recording.server.ts. */
 export const startRecording = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { code: string }) => input)
+  .inputValidator((input) => z.object({ code: linkPart }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const { data: meeting } = await db.from("meetings").select("id").eq("code", data.code).eq("owner_id", context.userId).maybeSingle();
     if (!meeting) throw new Error("Only the meeting owner can record.");
+    const { assertCanRecord } = await import("./meet-recording.server");
+    await assertCanRecord(db, context.userId, meeting.id);
     const egress = await startRoomRecording(data.code);
-    await db.from("meeting_recordings").insert({ meeting_id: meeting.id, owner_id: context.userId, egress_id: egress.egress_id, status: "active" });
+    const { error } = await db.from("meeting_recordings").insert({ meeting_id: meeting.id, owner_id: context.userId, egress_id: egress.egress_id, status: "active" });
+    if (error) {
+      // Never leave a recording running that nothing tracks.
+      await stopEgress(egress.egress_id).catch(() => {});
+      throw new Error("Couldn't start the recording. Please try again.");
+    }
     return { ok: true };
   });
 
 /** Authenticated: stop the active recording; the file arrives via the LiveKit webhook. */
 export const stopRecording = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { code: string }) => input)
+  .inputValidator((input) => z.object({ code: linkPart }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const { data: meeting } = await db.from("meetings").select("id").eq("code", data.code).eq("owner_id", context.userId).maybeSingle();
@@ -299,14 +306,17 @@ export const stopRecording = createServerFn({ method: "POST" })
     const { data: rec } = await db.from("meeting_recordings").select("id,egress_id").eq("meeting_id", meeting.id).eq("status", "active").maybeSingle();
     if (!rec?.egress_id) return { ok: true };
     await stopEgress(rec.egress_id);
-    await db.from("meeting_recordings").update({ status: "stopped", ended_at: new Date().toISOString() }).eq("id", rec.id);
+    // Only an entry that is still active moves to stopped, so a file that already arrived is never re-opened.
+    await db.from("meeting_recordings").update({ status: "stopped", ended_at: new Date().toISOString() }).eq("id", rec.id).eq("status", "active");
     return { ok: true };
   });
 
-/** Authenticated: append live caption segments to the meeting transcript. */
+const captionSegment = z.object({ speaker: z.string().max(120), text: z.string().max(2000), at: z.union([z.string().max(40), z.number().finite()]).optional() });
+
+/** Authenticated: append live caption segments to the meeting transcript (bounded per call and in total). */
 export const appendCaptions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { code: string; segments: { speaker: string; text: string; at: string }[] }) => input)
+  .inputValidator((input) => z.object({ code: linkPart, segments: z.array(captionSegment).max(200) }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const { data: meeting } = await db.from("meetings").select("id").eq("code", data.code).eq("owner_id", context.userId).maybeSingle();

@@ -1,5 +1,6 @@
 // tus-js-client and fflate are loaded on demand in the browser: tus's Node build pulls in fs and crashes the server.
 import { supabase } from "@/integrations/supabase/client";
+import { getFileUrl } from "./drive.functions";
 
 export type DriveItem = {
   id: string; owner_id: string; parent_id: string | null; kind: "file" | "folder"; name: string; mime: string | null;
@@ -28,12 +29,13 @@ export function previewKind(name: string, mime: string | null): PreviewKind {
   if (m.startsWith("text/") || TEXT_EXT.test(name)) return "text";
   return "none";
 }
-export const officeViewer = (url: string) => `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+const absolute = (url: string) => (typeof window === "undefined" ? url : new URL(url, window.location.origin).href);
+export const officeViewer = (url: string) => `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(absolute(url))}`;
 
-export async function signedUrl(path: string, opts?: { download?: string; seconds?: number }) {
-  const { data, error } = await supabase.storage.from("drive").createSignedUrl(path, opts?.seconds ?? 3600, opts?.download ? { download: opts.download } : undefined);
-  if (error || !data) throw new Error(error?.message ?? "Couldn't open file");
-  return data.signedUrl;
+/** Address for opening a file by its item ID. Access is re-checked by the server each time it is used. */
+export async function signedUrl(itemId: string, opts?: { download?: boolean }) {
+  const { path } = await getFileUrl({ data: { itemId, download: !!opts?.download } });
+  return absolute(path);
 }
 
 /** Creates the item row, then uploads bytes resumably (TUS) with progress. */
@@ -112,7 +114,7 @@ function saveBlob(blob: Blob, name: string) {
 
 export async function downloadItems(items: DriveItem[]) {
   if (items.length === 1 && items[0]!.kind === "file") {
-    window.location.href = await signedUrl(items[0]!.storage_path!, { download: items[0]!.name, seconds: 120 });
+    window.location.href = await signedUrl(items[0]!.id, { download: true });
     return;
   }
   const files: Record<string, Uint8Array> = {};

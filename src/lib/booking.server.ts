@@ -2,7 +2,7 @@ import { addDays, addMinutes, format } from "date-fns";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { createHash, randomBytes } from "crypto";
 import { resendFetch } from "./resend.server";
-import { SENDABLE } from "./send.server";
+import { canSendFrom } from "./mail-domains.server";
 import { occurrences } from "./recurrence";
 
 /** Links in booking emails. calendar.3bi.io serves the same app once its domain is connected. */
@@ -136,9 +136,9 @@ export function buildIcs(o: { uid: string; start: Date; end: Date; title: string
 export async function sendFromPage(page: Page, to: string, subject: string, text: string, ics?: { content: string; cancel?: boolean }) {
   if (!page.mailbox_id) return { sent: false, reason: "no_mailbox" as const };
   const db = await admin();
-  const { data: mb } = await db.from("mailboxes").select("id,address,display_name,owner_id,domains(status)")
+  const { data: mb } = await db.from("mailboxes").select("id,address,display_name,owner_id,domain_id")
     .eq("id", page.mailbox_id).eq("owner_id", page.owner_id).maybeSingle();
-  if (!mb || !SENDABLE.has((mb as any).domains?.status)) return { sent: false, reason: "domain_not_ready" as const };
+  if (!mb || !(await canSendFrom(mb.domain_id, mb.address))) return { sent: false, reason: "domain_not_ready" as const };
   const from = `${mb.display_name || page.name} <${mb.address}>`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const html = `<div style="font-family:sans-serif;white-space:pre-wrap;line-height:1.5">${esc(text)}</div>`;

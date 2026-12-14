@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Security pass (Dec 14 scan: 1 critical, 14 warnings): durable public limits, server-only mail domain registry, file tickets re-checked on every open, owner-only permanent delete, hardened unsubscribe, inbound file checks, Meets room and removed-guest rules; awaits publish.
 - [x] Improve Inbox LCP: list payload reduced from 2,739,782 to 80,566 bytes (97%); full selected-message reading, desktop/phone and both themes verified; draft body loading/error safety covered by tests; 106 tests pass. Publish and collect fresh traffic to confirm real-visitor p75 improvement.
 - [ ] Restore hello@companimates.com sending/receiving: existing mailbox and enabled Resend webhook checked; blocked on user adding five missing GoDaddy DNS records, then domain verification and approved send/reply test.
 - [x] Full access keys: `full` permission, Mail/Calendar/Drive actions incl. delete, plain web API at /api/public/v1, settings + public page copy; 91 tests pass; live round trip in preview verified for Drive, Calendar, mail folders, limited-key refusal and revoke (permanent mail delete covered by tests only); awaits publish

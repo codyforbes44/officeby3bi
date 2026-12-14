@@ -26,10 +26,19 @@ export async function ticketHash(t: string) {
 
 type Status = "waiting" | "admitted" | "denied" | "left";
 
+/** A personal-room link is only as private as its random part; new rooms get 128 bits. */
+export const newRoomSuffix = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+export const strongRoomSlug = (slug: string) => /-[a-f0-9]{32}$/.test(slug);
+/**
+ * Guests may walk straight in only through a link nobody could guess. Older personal rooms have a
+ * short, guessable ending, so their guests always wait for the host, whatever the room's setting says.
+ */
+export const roomWaits = (room: { slug: string; waiting_room: boolean }) => room.waiting_room || !strongRoomSlug(room.slug);
+
 async function resolveMeeting(db: Db, c: string, slug: boolean | undefined) {
   if (slug) {
-    const { data: room } = await db.from("personal_rooms").select("id,title,waiting_room").eq("slug", c).maybeSingle();
-    return room ? { meetingId: room.id, title: room.title, waitingRoom: room.waiting_room, locked: false } : null;
+    const { data: room } = await db.from("personal_rooms").select("id,slug,title,waiting_room").eq("slug", c).maybeSingle();
+    return room ? { meetingId: room.id, title: room.title, waitingRoom: roomWaits(room), locked: false } : null;
   }
   const { data: meeting } = await db.from("meetings").select("id,title,waiting_room,locked").eq("code", c).maybeSingle();
   return meeting ? { meetingId: meeting.id, title: meeting.title, waitingRoom: meeting.waiting_room, locked: meeting.locked } : null;
@@ -48,7 +57,11 @@ export async function requestJoinCore(db: Db, input: z.infer<typeof requestJoinI
   const name = input.name.trim().slice(0, 60) || "Guest";
   // A seat is resumed only with its own ticket; a matching name is never enough.
   const existing = input.identity && input.ticket ? await ownSeat(db, m.meetingId, input.identity, input.ticket) : null;
-  if (existing && existing.status !== "denied" && input.ticket) {
+  // Someone the host declined or removed stays out: their seat is never quietly replaced by a fresh one.
+  if (existing && existing.status === "denied" && input.ticket) {
+    return { ...m, identity: existing.identity, ticket: input.ticket, name: existing.name, status: "denied" as Status };
+  }
+  if (existing && input.ticket) {
     const status = (existing.status === "left" ? (m.waitingRoom ? "waiting" : "admitted") : existing.status) as Status;
     await db.from("meeting_participants").update({ status }).eq("id", existing.id);
     return { ...m, identity: existing.identity, ticket: input.ticket, name: existing.name, status: existing.status as Status };

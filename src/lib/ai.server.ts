@@ -1,7 +1,10 @@
 export type AiProvider = "lovable" | "muse";
 
-export async function runAi(provider: AiProvider, prompt: string): Promise<string> {
-  return provider === "muse" ? runMuse(prompt) : runLovable(prompt);
+/** `maxOutputTokens` caps what one call can cost; used where the caller is not a signed-in user. */
+export type AiOptions = { maxOutputTokens?: number };
+
+export async function runAi(provider: AiProvider, prompt: string, opts: AiOptions = {}): Promise<string> {
+  return provider === "muse" ? runMuse(prompt) : runLovable(prompt, opts);
 }
 
 async function runMuse(prompt: string): Promise<string> {
@@ -37,7 +40,7 @@ async function runMuse(prompt: string): Promise<string> {
   return text.trim();
 }
 
-async function runLovable(prompt: string): Promise<string> {
+async function runLovable(prompt: string, opts: AiOptions = {}): Promise<string> {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("AI is not configured");
   const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
@@ -54,6 +57,7 @@ async function runLovable(prompt: string): Promise<string> {
       reasoning: { effort: "low" },
       store: false,
       stream: true,
+      ...(opts.maxOutputTokens ? { max_output_tokens: opts.maxOutputTokens } : {}),
     }),
   });
   if (res.status === 429) throw new Error("AI is busy right now. Try again in a moment.");

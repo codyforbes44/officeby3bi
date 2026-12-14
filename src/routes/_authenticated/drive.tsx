@@ -459,7 +459,7 @@ function DrivePage() {
 function GridCard({ it, selected, onToggle, onOpen, menu }: { it: Row; selected: boolean; onToggle: () => void; onOpen: () => void; menu: React.ReactNode }) {
   const I = iconFor(it);
   const isImg = it.kind === "file" && previewKind(it.name, it.mime) === "image" && it.size < 15 * 1024 * 1024;
-  const { data: thumb } = useQuery({ queryKey: ["drive-thumb", it.id], enabled: isImg, staleTime: 50 * 60_000, queryFn: () => signedUrl(it.storage_path!) });
+  const { data: thumb } = useQuery({ queryKey: ["drive-thumb", it.id], enabled: isImg, staleTime: 50 * 60_000, queryFn: () => signedUrl(it.id) });
   return (
     <li className={`app-card group relative overflow-hidden rounded-lg border bg-card ${selected ? "border-primary" : "border-border"}`}>
       <button type="button" onClick={onOpen} className="flex aspect-[4/3] w-full items-center justify-center bg-muted" aria-label={`Open ${it.name}`}>
@@ -642,7 +642,7 @@ function LinkDialog({ it, onClose }: { it: Row; onClose: () => void }) {
 }
 
 function PreviewDialog({ it, onClose, onDownload }: { it: Row; onClose: () => void; onDownload: () => void }) {
-  const { data: url = null } = useQuery({ queryKey: ["drive-url", it.id], staleTime: 50 * 60_000, queryFn: () => signedUrl(it.storage_path!) });
+  const { data: url = null } = useQuery({ queryKey: ["drive-url", it.id], staleTime: 50 * 60_000, queryFn: () => signedUrl(it.id) });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="secure-electric secure-overlay max-w-4xl">

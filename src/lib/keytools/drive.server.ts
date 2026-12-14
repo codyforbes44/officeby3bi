@@ -47,9 +47,10 @@ export const DRIVE_TOOLS: Tool[] = [
     run: async (db, c, a) => {
       const item = await ownItem(db, c.ownerId, a.id, "file");
       if (!item.storage_path) throw new Error("File not found");
-      const { data, error } = await db.storage.from("drive").createSignedUrl(item.storage_path, 300, { download: item.name });
-      if (error || !data) throw new Error(error?.message ?? "Couldn't open file");
-      return { name: item.name, url: data.signedUrl, expires_in_seconds: 300 };
+      // The link is a ticket tied to this key and re-checked on every use, so revoking the key ends it at once.
+      const { signFileTicket, fileTicketPath, requestOrigin } = await import("../drive-ticket.server");
+      const ticket = await signFileTicket(c.keyId ? { k: "key", s: c.keyId, i: item.id, d: 1 } : { k: "user", s: c.ownerId, i: item.id, d: 1 }, 300);
+      return { name: item.name, url: `${await requestOrigin("https://3bi.io")}${fileTicketPath(ticket)}`, expires_in_seconds: 300 };
     },
   },
   {

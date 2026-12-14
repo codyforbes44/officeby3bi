@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { BRAND } from "./brand";
 
-const hits = new Map<string, number[]>();
 /** Owner's personal inbox that gets a copy of every lead alert. */
 const OWNER_ALERT_EMAIL = "codyforbes@gmail.com";
 
@@ -14,20 +12,25 @@ const esc = (s: string) =>
 export const submitInquiry = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
-      name: z.string().trim().min(1).max(120),
+      name: z.string().trim().min(1).max(120).regex(/^[^\u0000-\u001f\u007f<>]*$/),
       email: z.string().trim().email().max(254),
-      company: z.string().trim().max(160).optional(),
+      company: z.string().trim().max(160).regex(/^[^\u0000-\u001f\u007f<>]*$/).optional(),
       message: z.string().trim().min(10).max(4000),
       website: z.string().max(0).optional(), // honeypot
       source: z.enum(["integrations", "contact"]).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for") ?? "anon";
-    const now = Date.now();
-    const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3600_000);
-    if (recent.length >= 5) throw new Error("Too many requests — please try again later.");
-    hits.set(ip, [...recent, now]);
+    // Counted in the database per visitor and overall before anything is stored or sent; refused if the count fails.
+    const { guardPublic, PUBLIC_LIMITS, LimitError } = await import("./quota.server");
+    let ip: string;
+    try {
+      ({ ip } = await guardPublic("inquiry", PUBLIC_LIMITS.inquiry));
+    } catch (e) {
+      throw new Error(e instanceof LimitError && e.kind === "limited"
+        ? "Too many requests — please try again later."
+        : `Couldn't send your message right now. Please email ${BRAND.supportEmail}.`);
+    }
 
     const source = data.source ?? "contact";
     const kind = source === "contact" ? "Contact message" : "Integration request";
@@ -47,6 +50,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
 
     const text = [
       source === "contact" ? "New message from the Ʒʙɪ Contact page" : "New integration request from the Ʒʙɪ integrations page",
+      "Sent through the public website form. The name and address below were typed by the visitor and are not verified.",
       "",
       `Name: ${data.name}`,
       `Email: ${data.email}`,
@@ -55,7 +59,8 @@ export const submitInquiry = createServerFn({ method: "POST" })
       data.message,
     ].filter((l) => l !== null).join("\n");
 
-    // 2. Archive into the support inbox (best effort).
+    // 2. Archive into the support inbox (best effort). The copy is filed as coming from the website form itself,
+    //    never under the address a visitor typed, so a form post can't pose as mail from a real person or join a thread.
     try {
       let mb = (await supabaseAdmin.from("mailboxes").select("id, owner_id").eq("address", BRAND.supportEmail).maybeSingle()).data;
       if (!mb) {
@@ -65,8 +70,8 @@ export const submitInquiry = createServerFn({ method: "POST" })
       if (mb) {
         await supabaseAdmin.from("emails").insert({
           owner_id: mb.owner_id, mailbox_id: mb.id, folder: "inbox",
-          from_address: data.email, from_name: data.name, to_addresses: [BRAND.supportEmail],
-          subject, text_body: text, snippet: data.message.slice(0, 160), read: false,
+          from_address: BRAND.systemEmail, from_name: "Ʒʙɪ website form", to_addresses: [BRAND.supportEmail],
+          subject: `[Website form] ${subject}`, text_body: text, snippet: `${data.name}: ${data.message}`.slice(0, 160), read: false,
         });
       }
     } catch (e) {
@@ -99,8 +104,8 @@ ${data.company ? `<tr><td style="padding:2px 12px 2px 0;color:#555">Company</td>
         }),
       });
     } catch (e) {
-      emailError = e instanceof Error ? e.message.slice(0, 500) : "send failed";
-      console.error("Lead email alert failed", e);
+      emailError = "send failed";
+      console.error("Lead email alert failed", e instanceof Error ? e.message.slice(0, 200) : "unknown");
     }
     await supabaseAdmin.from("leads").update({ email_sent: !emailError, email_error: emailError }).eq("id", lead.id);
 

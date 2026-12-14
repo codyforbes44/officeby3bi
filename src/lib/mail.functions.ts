@@ -1,20 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { resendFetch, type ResendDomain } from "./resend.server";
+import { resendFetch } from "./resend.server";
 import { mailFolderDestination, systemFolderIds, folderPath } from "./mail-folders";
 
-// "partially_verified" = sending records OK, only the incoming-mail record is missing.
-const SENDABLE = new Set(["verified", "partially_verified"]);
 const domainRe = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
-async function syncDomain(supabase: any, row: { id: string; name: string }, d: ResendDomain) {
-  const records = [...(d.records ?? [])];
-  const { error } = await supabase
-    .from("domains")
-    .update({ status: d.status, records, provider_id: d.id })
-    .eq("id", row.id);
-  if (error) throw new Error(error.message);
+async function callerIsAdmin(supabase: any, userId: string) {
+  const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  return data === true;
 }
 
 export const addDomain = createServerFn({ method: "POST" })
@@ -29,16 +23,11 @@ export const addDomain = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.code === "23505" ? "That domain is already added." : error.message);
     try {
-      // Reuse the domain if it already exists in the connected Resend account.
-      const list = await resendFetch<{ data: ResendDomain[] }>("/domains");
-      const existing = list.data?.find((x) => x.name === data.name);
-      const created = existing
-        ? await resendFetch<ResendDomain>(`/domains/${existing.id}`)
-        : await resendFetch<ResendDomain>("/domains", {
-            method: "POST",
-            body: JSON.stringify({ name: data.name, capabilities: { sending: "enabled", receiving: "enabled" } }),
-          });
-      await syncDomain(supabase, row, created);
+      // The provider link and status are recorded server-side; a name the provider already knows
+      // is connected only for its recorded owner or an admin.
+      const { linkDomain, saveDomainState } = await import("./mail-domains.server");
+      const linked = await linkDomain({ ownerId: userId, isAdmin: await callerIsAdmin(supabase, userId), row });
+      await saveDomainState(row.id, linked);
     } catch (e) {
       await supabase.from("domains").delete().eq("id", row.id);
       throw e;
@@ -50,16 +39,12 @@ export const verifyDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { data: row } = await supabase.from("domains").select("id,name,provider_id").eq("id", data.id).single();
-    if (!row?.provider_id) throw new Error("Domain not found");
-    // Only ask Resend to re-check when not already verified; a re-check briefly flips status to "pending" and pauses sending.
-    let d = await resendFetch<ResendDomain>(`/domains/${row.provider_id}`);
-    if (d.status !== "verified") {
-      await resendFetch(`/domains/${row.provider_id}/verify`, { method: "POST" }).catch(() => null);
-      d = await resendFetch<ResendDomain>(`/domains/${row.provider_id}`);
-    }
-    await syncDomain(supabase, row, d);
+    const { supabase, userId } = context;
+    const { data: row } = await supabase.from("domains").select("id,name,owner_id").eq("id", data.id).maybeSingle();
+    // Mailbox holders can read a domain they don't own; only its owner may re-check it.
+    if (!row || row.owner_id !== userId) throw new Error("Domain not found");
+    const { recheckDomain } = await import("./mail-domains.server");
+    const d = await recheckDomain({ userId, isAdmin: false, row });
     return { status: d.status };
   });
 
@@ -67,10 +52,15 @@ export const deleteDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    // Only unlink from the app; the domain stays in the Resend account so other uses aren't broken.
+    const { supabase, userId } = context;
+    const { data: row } = await supabase.from("domains").select("id,owner_id").eq("id", data.id).maybeSingle();
+    if (!row || row.owner_id !== userId) throw new Error("Domain not found");
+    // Only unlink from the app; the domain stays in the Resend account so other uses aren't broken,
+    // and the ownership record stays so nobody else can pick up its verification.
     const { error } = await supabase.from("domains").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
+    const { unlinkDomain } = await import("./mail-domains.server");
+    await unlinkDomain(data.id);
     return { ok: true };
   });
 
@@ -320,43 +310,38 @@ export const emptySpam = createServerFn({ method: "POST" })
     return { count: ids.length };
   });
 
-function parseListUnsubscribe(h: string) {
-  const items = [...h.matchAll(/<([^>]+)>/g)].map((m) => (m[1] ?? "").trim());
-  return {
-    https: items.find((u) => /^https:\/\//i.test(u)) ?? null,
-    http: items.find((u) => /^http:\/\//i.test(u)) ?? null,
-    mailto: items.find((u) => /^mailto:/i.test(u)) ?? null,
-  };
-}
-
-function isPublicHost(host: string) {
-  const h = host.toLowerCase();
-  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return false;
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
-    const [a, b] = h.split(".").map(Number) as [number, number];
-    if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return false;
-  }
-  if (h.startsWith("[") || h.includes(":")) return false;
-  return true;
-}
-
 /**
  * Unsubscribes from a mailing list using the best method the sender offers:
- * RFC 8058 one-click POST → mailto via Resend → return a URL for the user to open.
+ * RFC 8058 one-click POST → an email back to the sender's own domain → a web address the user chooses to open.
+ * Only received mail qualifies, the header is stored by the mail system alone, each sender is acted on once,
+ * and requests are limited per user.
  */
 export const unsubscribe = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ emailId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ emailId: z.string().uuid() }).strict().parse(d))
   .handler(async ({ data, context }): Promise<{ method: "one_click" | "email" | "link"; url?: string }> => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     const { data: e, error } = await supabase
       .from("emails")
-      .select("id,from_address,list_id,list_unsubscribe,list_unsubscribe_post,mailbox_id,to_addresses")
+      .select("id,folder,from_address,list_id,list_unsubscribe,list_unsubscribe_post,mailbox_id,unsubscribed_at")
       .eq("id", data.emailId)
-      .single();
+      .maybeSingle();
     if (error || !e) throw new Error("Email not found");
-    if (!e.list_unsubscribe) throw new Error("This sender doesn't offer an unsubscribe option.");
-    const opts = parseListUnsubscribe(e.list_unsubscribe);
+    if (!e.list_unsubscribe || e.folder === "sent" || e.folder === "drafts") throw new Error("This sender doesn't offer an unsubscribe option.");
+    const { planUnsubscribe } = await import("./unsubscribe.server");
+    const plan = planUnsubscribe(e);
+    if (!plan.oneClick && !plan.mailto && !plan.link) throw new Error("Couldn't unsubscribe automatically. Use the link inside the email.");
+    // A sender is acted on once: a repeat never sends a second request on the user's behalf.
+    if (e.unsubscribed_at) {
+      if (plan.link) return { method: "link", url: plan.link };
+      throw new Error("You've already unsubscribed from this sender.");
+    }
+    const { guardUser, LimitError } = await import("./quota.server");
+    try {
+      await guardUser(userId, "mail_unsubscribe", 10, 100);
+    } catch (err) {
+      throw new Error(err instanceof LimitError && err.kind === "limited" ? "You're unsubscribing very quickly. Try again in a minute." : "Couldn't unsubscribe right now. Please try again.");
+    }
 
     const markDone = async () => {
       const now = new Date().toISOString();
@@ -365,11 +350,11 @@ export const unsubscribe = createServerFn({ method: "POST" })
     };
 
     let method: "one_click" | "email" | "link" | null = null;
-    if (opts.https && e.list_unsubscribe_post && isPublicHost(new URL(opts.https).hostname)) {
+    if (plan.oneClick) {
       try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 10_000);
-        const r = await fetch(opts.https, {
+        const r = await fetch(plan.oneClick, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: "List-Unsubscribe=One-Click",
@@ -378,35 +363,31 @@ export const unsubscribe = createServerFn({ method: "POST" })
         });
         clearTimeout(t);
         if (r.status < 400) method = "one_click";
-      } catch (err) {
-        console.error("One-click unsubscribe failed", err);
+      } catch {
+        console.error("One-click unsubscribe failed");
       }
     }
-    if (!method && opts.mailto && e.mailbox_id) {
-      const { data: mb } = await supabase.from("mailboxes").select("address,display_name,domains(status)").eq("id", e.mailbox_id).single();
-      const st = (mb as any)?.domains?.status;
-      if (mb && SENDABLE.has(st)) {
-        const u = new URL(opts.mailto);
-        const to = decodeURIComponent(u.pathname);
-        if (/^[^\s@]+@[^\s@]+$/.test(to)) {
-          await resendFetch("/emails", {
-            method: "POST",
-            body: JSON.stringify({
-              from: mb.display_name ? `${mb.display_name} <${mb.address}>` : mb.address,
-              to: [to],
-              subject: u.searchParams.get("subject") || "unsubscribe",
-              text: u.searchParams.get("body") || "Please unsubscribe me from this list.",
-            }),
-          });
-          method = "email";
-        }
+    if (!method && plan.mailto && e.mailbox_id) {
+      const { data: mb } = await supabase.from("mailboxes").select("address,display_name,domain_id").eq("id", e.mailbox_id).eq("owner_id", userId).maybeSingle();
+      const { canSendFrom } = await import("./mail-domains.server");
+      if (mb && (await canSendFrom(mb.domain_id, mb.address))) {
+        await resendFetch("/emails", {
+          method: "POST",
+          headers: { "Idempotency-Key": `unsubscribe-${e.id}` },
+          body: JSON.stringify({
+            from: mb.display_name ? `${mb.display_name} <${mb.address}>` : mb.address,
+            to: [plan.mailto.to],
+            subject: plan.mailto.subject,
+            text: plan.mailto.body,
+          }),
+        });
+        method = "email";
       }
     }
     if (!method) {
-      const url = opts.https ?? opts.http;
-      if (!url) throw new Error("Couldn't unsubscribe automatically. Use the link inside the email.");
+      if (!plan.link) throw new Error("Couldn't unsubscribe automatically. Use the link inside the email.");
       await markDone();
-      return { method: "link", url };
+      return { method: "link", url: plan.link };
     }
     await markDone();
     return { method };

@@ -64,6 +64,7 @@ export function MeetingPage({ code, slug }: { code: string; slug?: boolean }) {
       setIdentity(info.identity);
       setTicket(info.ticket);
       if (info.status === "admitted") await admit(name, info.identity, info.ticket);
+      else if (info.status === "denied") setStage("denied");
       else setStage("waiting");
     } catch (e: any) { setJoinError(e.message ?? "Couldn't join."); }
   }, [code, slug, requestJoinFn, admit, hostFn]);

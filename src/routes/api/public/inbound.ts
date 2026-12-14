@@ -14,11 +14,6 @@ function verifySvix(secret: string, id: string, ts: string, body: string, sigHea
   });
 }
 
-function parseAddr(s: string) {
-  const m = s.match(/^\s*"?([^"<]*)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: (m[1] ?? "").trim() || null, address: (m[2] ?? "").trim().toLowerCase() } : { name: null, address: s.trim().toLowerCase() };
-}
-
 export const Route = createFileRoute("/api/public/inbound")({
   staticData: { sitemap: false },
   server: {
@@ -36,7 +31,9 @@ export const Route = createFileRoute("/api/public/inbound")({
         );
         if (!ok) return new Response("Invalid signature", { status: 401 });
 
-        const event = JSON.parse(body);
+        let event: any;
+        try { event = JSON.parse(body); } catch { return new Response("Bad request", { status: 400 }); }
+        const { INBOUND_LIMITS, parseAddr, vetAttachment } = await import("@/lib/inbound.server");
         const STATUS: Record<string, string> = {
           "email.delivered": "delivered",
           "email.bounced": "bounced",
@@ -83,8 +80,9 @@ export const Route = createFileRoute("/api/public/inbound")({
         const listUnsubPost = /one-click/i.test(hdr("list-unsubscribe-post"));
         const listId = hdr("list-id").slice(0, 500) || null;
 
-        const toList: string[] = (Array.isArray(d.to) ? d.to : [d.to]).filter(Boolean).map((t: string) => parseAddr(t).address);
-        const ccList: string[] = (Array.isArray(d.cc) ? d.cc : []).map((t: string) => parseAddr(t).address);
+        // Address fields are sender-written: bounded in count and parsed in linear time.
+        const toList: string[] = (Array.isArray(d.to) ? d.to : [d.to]).filter(Boolean).slice(0, INBOUND_LIMITS.maxRecipients).map((t: unknown) => parseAddr(t).address);
+        const ccList: string[] = (Array.isArray(d.cc) ? d.cc : []).slice(0, INBOUND_LIMITS.maxRecipients).map((t: unknown) => parseAddr(t).address);
         const from = parseAddr(String(d.from ?? ""));
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -125,7 +123,9 @@ export const Route = createFileRoute("/api/public/inbound")({
         }
 
         // Download attachments once; stored per owner below.
-        type Att = { filename: string; content_type: string | null; bytes: Uint8Array };
+        // Each file is checked by its content: programs are refused, anything that could carry active
+        // content is kept only as an opaque download, and the sender's name and type are never trusted.
+        type Att = { filename: string; content_type: string; bytes: Uint8Array };
         const atts: Att[] = [];
         if (boxes.length && d.email_id && (Array.isArray(d.attachments) ? d.attachments.length : true)) {
           try {
@@ -133,13 +133,18 @@ export const Route = createFileRoute("/api/public/inbound")({
             const list = await resendFetch<{ data?: { filename?: string; content_type?: string; download_url?: string }[] }>(
               `/emails/receiving/${d.email_id}/attachments`,
             );
-            for (const a of list.data ?? []) {
+            let total = 0;
+            for (const a of (list.data ?? []).slice(0, INBOUND_LIMITS.maxFiles)) {
               if (!a.download_url) continue;
               const r = await fetch(a.download_url);
               if (!r.ok) continue;
+              if (Number(r.headers.get("content-length") ?? 0) > INBOUND_LIMITS.maxFileBytes) { console.error("Inbound attachment refused: too_large"); continue; }
               const bytes = new Uint8Array(await r.arrayBuffer());
-              if (bytes.byteLength > 10 * 1024 * 1024) continue;
-              atts.push({ filename: (a.filename || "attachment").replace(/[\\/]/g, "_").slice(0, 200), content_type: a.content_type ?? null, bytes });
+              const vetted = vetAttachment({ filename: a.filename, declaredType: a.content_type, bytes });
+              if (!vetted.ok) { console.error(`Inbound attachment refused: ${vetted.reason}`); continue; }
+              if (total + bytes.byteLength > INBOUND_LIMITS.maxTotalBytes) { console.error("Inbound attachment refused: total_too_large"); break; }
+              total += bytes.byteLength;
+              atts.push({ filename: vetted.filename, content_type: vetted.contentType, bytes });
             }
           } catch (e) {
             console.error("Failed to fetch inbound attachments", e);
@@ -174,12 +179,13 @@ export const Route = createFileRoute("/api/public/inbound")({
           if (!row) continue;
           if (spamReason === "virus") continue; // never store files from infected mail
           for (const a of atts) {
-            const path = `${mb.owner_id}/inbound/${row.id}/${crypto.randomUUID()}-${a.filename}`;
+            // Stored under a generated name in the private bucket; the sender's filename is only a label.
+            const path = `${mb.owner_id}/inbound/${row.id}/${crypto.randomUUID()}`;
             const { error } = await supabaseAdmin.storage
               .from("attachments")
-              .upload(path, a.bytes, { contentType: a.content_type ?? "application/octet-stream" });
+              .upload(path, a.bytes, { contentType: a.content_type });
             if (error) {
-              console.error("Attachment upload failed", error.message);
+              console.error("Attachment upload failed");
               continue;
             }
             await supabaseAdmin.from("email_attachments").insert({

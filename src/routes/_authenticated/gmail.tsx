@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { EMAIL_FRAME_CSP } from "@/lib/email-html";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Inbox as InboxIcon, Loader2, LogOut, Mail, RefreshCw, Reply, Search, Sparkles, Trash2 } from "lucide-react";
@@ -535,7 +536,7 @@ function GmailReader({ id, onBack, onReconnect }: { id: string; onBack: () => vo
                 <iframe
                   title="Email body"
                   sandbox="allow-popups allow-popups-to-escape-sandbox"
-                  srcDoc={`<base target="_blank"><style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px}</style>${msg.html}`}
+                  srcDoc={`<base target="_blank"><meta http-equiv="Content-Security-Policy" content="${EMAIL_FRAME_CSP}"><style>body{margin:0;font-family:sans-serif;background:#fff;color:#111;padding:16px}</style>${msg.html}`}
                   loading="lazy"
                   className="h-[65dvh] w-full rounded-lg border border-border bg-card md:h-[70vh]"
                 />

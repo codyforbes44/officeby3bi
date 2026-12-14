@@ -56,6 +56,7 @@ import { Route as AuthenticatedMeetIndexRouteImport } from './routes/_authentica
 import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/_authenticated/settings.integrations'
 import { Route as AuthenticatedSettingsSendersRouteImport } from './routes/_authenticated/settings.senders'
 import { Route as ApiPublicBookingRemindersRouteImport } from './routes/api/public/booking-reminders'
+import { Route as ApiPublicDriveFileRouteImport } from './routes/api/public/drive-file'
 import { Route as ApiPublicDrivePurgeRouteImport } from './routes/api/public/drive-purge'
 import { Route as ApiPublicInboundRouteImport } from './routes/api/public/inbound'
 import { Route as ApiPublicLivekitWebhookRouteImport } from './routes/api/public/livekit-webhook'
@@ -310,6 +311,11 @@ const ApiPublicBookingRemindersRoute =
     path: '/api/public/booking-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicDriveFileRoute = ApiPublicDriveFileRouteImport.update({
+  id: '/api/public/drive-file',
+  path: '/api/public/drive-file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDrivePurgeRoute = ApiPublicDrivePurgeRouteImport.update({
   id: '/api/public/drive-purge',
   path: '/api/public/drive-purge',
@@ -417,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-file': typeof ApiPublicDriveFileRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-file': typeof ApiPublicDriveFileRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
@@ -539,6 +547,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/integrations': typeof AuthenticatedSettingsIntegrationsRoute
   '/_authenticated/settings/senders': typeof AuthenticatedSettingsSendersRoute
   '/api/public/booking-reminders': typeof ApiPublicBookingRemindersRoute
+  '/api/public/drive-file': typeof ApiPublicDriveFileRoute
   '/api/public/drive-purge': typeof ApiPublicDrivePurgeRoute
   '/api/public/inbound': typeof ApiPublicInboundRoute
   '/api/public/livekit-webhook': typeof ApiPublicLivekitWebhookRoute
@@ -601,6 +610,7 @@ export interface FileRouteTypes {
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-file'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/livekit-webhook'
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/settings/integrations'
     | '/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-file'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/livekit-webhook'
@@ -722,6 +733,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/integrations'
     | '/_authenticated/settings/senders'
     | '/api/public/booking-reminders'
+    | '/api/public/drive-file'
     | '/api/public/drive-purge'
     | '/api/public/inbound'
     | '/api/public/livekit-webhook'
@@ -774,6 +786,7 @@ export interface RootRouteChildren {
   ServicesIndexRoute: typeof ServicesIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicBookingRemindersRoute: typeof ApiPublicBookingRemindersRoute
+  ApiPublicDriveFileRoute: typeof ApiPublicDriveFileRoute
   ApiPublicDrivePurgeRoute: typeof ApiPublicDrivePurgeRoute
   ApiPublicInboundRoute: typeof ApiPublicInboundRoute
   ApiPublicLivekitWebhookRoute: typeof ApiPublicLivekitWebhookRoute
@@ -1119,6 +1132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBookingRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/drive-file': {
+      id: '/api/public/drive-file'
+      path: '/api/public/drive-file'
+      fullPath: '/api/public/drive-file'
+      preLoaderRoute: typeof ApiPublicDriveFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/drive-purge': {
       id: '/api/public/drive-purge'
       path: '/api/public/drive-purge'
@@ -1277,6 +1297,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesIndexRoute: ServicesIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicBookingRemindersRoute: ApiPublicBookingRemindersRoute,
+  ApiPublicDriveFileRoute: ApiPublicDriveFileRoute,
   ApiPublicDrivePurgeRoute: ApiPublicDrivePurgeRoute,
   ApiPublicInboundRoute: ApiPublicInboundRoute,
   ApiPublicLivekitWebhookRoute: ApiPublicLivekitWebhookRoute,

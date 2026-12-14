@@ -10,6 +10,14 @@ export const signInWithAddress = createServerFn({ method: "POST" })
     z.object({ email: z.string().trim().toLowerCase().email().max(320), password: z.string().min(1).max(200) }).parse(d),
   )
   .handler(async ({ data }) => {
+    // Password attempts are counted per caller and per target address, so neither one device nor
+    // many devices can keep guessing at one account. Every refusal looks the same as a wrong password.
+    try {
+      const { guardPublic, PUBLIC_LIMITS } = await import("./quota.server");
+      await guardPublic("signin", PUBLIC_LIMITS.signin, [`address:${data.email}`]);
+    } catch {
+      return { ok: false as const };
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: box } = await supabaseAdmin.from("mailboxes").select("owner_id").eq("address", data.email).maybeSingle();
     if (!box) return { ok: false as const };

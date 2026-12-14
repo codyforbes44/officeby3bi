@@ -5,7 +5,7 @@
  */
 import { runAi, type AiProvider } from "./ai.server";
 import { resendFetch } from "./resend.server";
-import { SENDABLE } from "./send.server";
+import { canSendFrom } from "./mail-domains.server";
 import { admin } from "./meet.server";
 
 export async function finalizeMeeting(meetingId: string): Promise<{ summarized: boolean }> {
@@ -37,9 +37,12 @@ export async function finalizeMeeting(meetingId: string): Promise<{ summarized: 
 
   // Email notes to the owner's addresses from their own verified domain.
   const { data: mailboxes } = await db
-    .from("mailboxes").select("id,address,display_name,owner_id,domains(status)")
+    .from("mailboxes").select("id,address,display_name,owner_id,domain_id")
     .eq("owner_id", meeting.owner_id).limit(20);
-  const from = (mailboxes ?? []).find((m: any) => SENDABLE.has(m.domains?.status));
+  let from: NonNullable<typeof mailboxes>[number] | undefined;
+  for (const m of mailboxes ?? []) {
+    if (await canSendFrom(m.domain_id, m.address)) { from = m; break; }
+  }
   if (!from) return { summarized: Boolean(summary) };
   const lines = [
     `Notes for "${meeting.title}" — ${new Date().toLocaleString("en-US")}`,

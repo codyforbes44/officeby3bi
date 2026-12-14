@@ -1,7 +1,5 @@
 import { resendFetch } from "./resend.server";
-
-// "partially_verified" = sending records OK, only the incoming-mail record is missing.
-export const SENDABLE = new Set(["verified", "partially_verified"]);
+import { canSendFrom } from "./mail-domains.server";
 
 export type SendInput = {
   mailboxId: string;
@@ -18,26 +16,28 @@ export type SendInput = {
 /**
  * Shared send path for the app (user-session client) and the MCP server (service client).
  * Every query filters by owner_id so it stays owner-scoped even when RLS is bypassed.
+ * Whether an address may send is decided by the server-only domain registry, never by the
+ * `domains` row, which its owner can edit.
  */
 export async function sendAsOwner(supabase: any, userId: string, data: SendInput) {
   const { data: mb } = await supabase
     .from("mailboxes")
-    .select("id,address,display_name,domains(status)")
+    .select("id,address,display_name,domain_id")
     .eq("id", data.mailboxId)
     .eq("owner_id", userId)
     .maybeSingle();
   if (!mb) throw new Error("Choose an address to send from.");
-  if (!SENDABLE.has((mb as any).domains?.status)) throw new Error("This domain isn't verified yet.");
+  if (!(await canSendFrom(mb.domain_id, mb.address))) throw new Error("This domain isn't verified yet.");
   let fromAddress = mb.address as string;
   if (data.aliasId) {
     const { data: al } = await supabase
       .from("mailbox_aliases")
-      .select("address,mailbox_id,domains(status)")
+      .select("address,mailbox_id,domain_id")
       .eq("id", data.aliasId)
       .eq("owner_id", userId)
       .maybeSingle();
     if (!al || al.mailbox_id !== mb.id) throw new Error("That alias doesn't belong to this address.");
-    if (!SENDABLE.has((al as any).domains?.status)) throw new Error("The alias's domain isn't verified yet.");
+    if (!(await canSendFrom(al.domain_id, al.address))) throw new Error("The alias's domain isn't verified yet.");
     fromAddress = al.address;
   }
   const from = mb.display_name ? `${mb.display_name} <${fromAddress}>` : fromAddress;

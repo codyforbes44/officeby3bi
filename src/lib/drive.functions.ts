@@ -73,6 +73,22 @@ export const createLink = createServerFn({ method: "POST" })
     return { token };
   });
 
+/**
+ * Address for opening one file the caller can read. The address is a signed ticket, not a storage
+ * link: access is checked again on every request, so a removed share stops working straight away.
+ */
+export const getFileUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ itemId: uuid, download: z.boolean().default(false) }).strict().parse(d))
+  .handler(async ({ data, context }) => {
+    // Read through the caller's own session, so only items they may see resolve.
+    const { data: item } = await context.supabase.from("drive_items").select("id,kind,storage_path").eq("id", data.itemId).maybeSingle();
+    if (!item || item.kind !== "file" || !item.storage_path) throw new Error("File not found");
+    const { signFileTicket, fileTicketPath } = await import("./drive-ticket.server");
+    const ticket = await signFileTicket({ k: "user", s: context.userId, i: item.id, ...(data.download ? { d: 1 as const } : {}) }, 3600);
+    return { path: fileTicketPath(ticket) };
+  });
+
 /** Public: resolves a share link. Returns only the linked item and items beneath it. */
 export const openPublicLink = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ token: z.string().regex(/^[a-f0-9]{48}$/), password: z.string().max(128).optional(), folderId: uuid.optional() }).parse(d))
@@ -100,11 +116,14 @@ export const openPublicLink = createServerFn({ method: "POST" })
       const { data: cur } = await db.from("drive_items").select(COLS).eq("id", f.id).single();
       current = cur!;
     }
-    const sign = async (it: { storage_path: string | null; name: string }) => {
+    // Files open through tickets tied to this link, re-checked on every request: revoking the link,
+    // letting it expire, turning off downloads or trashing the file takes effect at once.
+    const { signFileTicket, fileTicketPath } = await import("./drive-ticket.server");
+    const sign = async (it: { id: string; storage_path: string | null }) => {
       if (!it.storage_path) return { view: null, download: null };
-      const v = await db.storage.from("drive").createSignedUrl(it.storage_path, 3600);
-      const dl = link.allow_download ? await db.storage.from("drive").createSignedUrl(it.storage_path, 3600, { download: it.name }) : null;
-      return { view: v.data?.signedUrl ?? null, download: dl?.data?.signedUrl ?? null };
+      const view = fileTicketPath(await signFileTicket({ k: "link", s: link.id, i: it.id }, 3600));
+      const download = link.allow_download ? fileTicketPath(await signFileTicket({ k: "link", s: link.id, i: it.id, d: 1 }, 3600)) : null;
+      return { view, download };
     };
     const pub = (it: any) => ({ id: it.id, kind: it.kind, name: it.name, mime: it.mime, size: it.size, updated_at: it.updated_at });
     if (current.kind === "file") return { status: "ok" as const, trail, item: { ...pub(current), ...(await sign(current)) }, children: [] };

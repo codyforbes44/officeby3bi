@@ -903,6 +903,37 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_domain_registry: {
+        Row: {
+          checked_at: string
+          created_at: string
+          domain_id: string | null
+          name: string
+          owner_id: string
+          provider_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          created_at?: string
+          domain_id?: string | null
+          name: string
+          owner_id: string
+          provider_id: string
+          status?: string
+        }
+        Update: {
+          checked_at?: string
+          created_at?: string
+          domain_id?: string | null
+          name?: string
+          owner_id?: string
+          provider_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       mail_folders: {
         Row: {
           created_at: string
@@ -1256,6 +1287,25 @@ export type Database = {
         }
         Relationships: []
       }
+      public_quota: {
+        Row: {
+          bucket: string
+          calls: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          calls?: number
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          calls?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       saved_places: {
         Row: {
           created_at: string
@@ -1362,6 +1412,10 @@ export type Database = {
         Args: { _categories: Json; _moves: Json }
         Returns: Json
       }
+      consume_public_quota: {
+        Args: { _bucket: string; _limit: number; _window_seconds: number }
+        Returns: boolean
+      }
       consume_service_quota: {
         Args: {
           _per_day: number
@@ -1395,10 +1449,23 @@ export type Database = {
         Args: { _item: string; _min: string }
         Returns: boolean
       }
+      drive_file_for_ticket: {
+        Args: {
+          _download: boolean
+          _item: string
+          _kind: string
+          _subject: string
+        }
+        Returns: {
+          name: string
+          storage_path: string
+        }[]
+      }
       drive_object_access: {
         Args: { _min: string; _name: string }
         Returns: boolean
       }
+      drive_object_can_delete: { Args: { _name: string }; Returns: boolean }
       drive_subtree: {
         Args: { _root: string }
         Returns: {

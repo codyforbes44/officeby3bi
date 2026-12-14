@@ -37,6 +37,7 @@ vi.mock("@tanstack/react-start", async (original) => {
 });
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => new Request("http://localhost/_serverFn/x", { headers: state.headers }),
+  getRequestHeader: (name: string) => state.headers[name.toLowerCase()],
 }));
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
@@ -71,6 +72,7 @@ vi.mock("@/integrations/supabase/client.server", () => {
   // Mirrors public.consume_service_quota: one counter per user and service.
   const used = new Map<string, number>();
   const rpc = async (_fn: string, args: Record<string, unknown>) => {
+    if (_fn === "consume_public_quota") return { data: true, error: null }; // public join limits are covered in security-pass.test.ts
     state.quotaCalls.push(args);
     if (state.quotaError) return { data: null, error: { message: "down" } };
     const key = `${args["_user_id"]}:${args["_service"]}`;

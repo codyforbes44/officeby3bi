@@ -116,6 +116,7 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
     await db.from("mailbox_aliases").delete().eq("owner_id", id);
     await db.from("mailboxes").delete().eq("owner_id", id);
     await db.from("domains").delete().eq("owner_id", id);
+    await db.from("mail_domain_registry").update({ domain_id: null }).eq("owner_id", id);
     await db.from("app_user_connections").delete().eq("user_id", id);
     await db.from("user_roles").delete().eq("user_id", id);
     await db.from("profiles").delete().eq("id", id);
@@ -149,12 +150,11 @@ export const adminRecheckDomain = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const db = await adminClient(context as Ctx);
-    const { resendFetch } = await import("./resend.server");
-    const { data: dom } = await db.from("domains").select("provider_id,status").eq("id", data.id).single();
-    if (!dom?.provider_id) throw new Error("Domain isn't linked to Resend");
-    if (dom.status !== "verified") await resendFetch(`/domains/${dom.provider_id}/verify`, { method: "POST" });
-    const r = await resendFetch<{ status: string; records: unknown[] }>(`/domains/${dom.provider_id}`);
-    await db.from("domains").update({ status: r.status, records: r.records as any }).eq("id", data.id);
+    // The provider record comes from the server-only registry, not from the editable domain row.
+    const { data: dom } = await db.from("domains").select("id,name,owner_id").eq("id", data.id).maybeSingle();
+    if (!dom) throw new Error("Domain isn't linked to Resend");
+    const { recheckDomain } = await import("./mail-domains.server");
+    const r = await recheckDomain({ userId: context.userId, isAdmin: true, row: dom });
     return { status: r.status };
   });
 

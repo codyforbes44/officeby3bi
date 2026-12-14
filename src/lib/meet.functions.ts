@@ -6,7 +6,19 @@ import {
   signLivekitToken, startRoomRecording, stopEgress,
 } from "./meet.server";
 import { finalizeMeeting } from "./meet.finalize.server";
-import { joinSeatCore, joinStatusCore, requestJoinCore, requestJoinInput, ticketInput } from "./meet-join.server";
+import { joinSeatCore, joinStatusCore, newRoomSuffix, requestJoinCore, requestJoinInput, roomWaits, ticketInput } from "./meet-join.server";
+
+const linkPart = z.string().min(1).max(80).regex(/^[A-Za-z0-9-]+$/);
+
+/** Public Meets calls are counted per caller so links can't be guessed in bulk; refused if the count fails. */
+async function limitPublic(service: "meetJoin" | "meetInfo") {
+  const { guardPublic, PUBLIC_LIMITS, LimitError } = await import("./quota.server");
+  try {
+    await guardPublic(service === "meetJoin" ? "meet_join" : "meet_info", PUBLIC_LIMITS[service]);
+  } catch (e) {
+    throw new Error(e instanceof LimitError && e.kind === "limited" ? "Too many attempts. Please wait a few minutes and try again." : "Meets isn't available right now. Please try again.");
+  }
+}
 
 export type JoinInfo = {
   identity: string;
@@ -33,14 +45,15 @@ function makeCode() {
 
 /** Public: lobby info for a short link (abc-defg-hij) or personal room (r/<slug>). */
 export const getMeetingInfo = createServerFn({ method: "GET" })
-  .inputValidator((input: { code?: string; slug?: string }) => input)
+  .inputValidator((input) => z.object({ code: linkPart.optional(), slug: linkPart.optional() }).strict().refine((v) => !!v.code !== !!v.slug).parse(input))
   .handler(async ({ data }) => {
+    await limitPublic("meetInfo");
     const db = await admin();
     if (data.slug) {
       const { data: room } = await db.from("personal_rooms").select("slug,title,waiting_room,owner_id").eq("slug", data.slug).maybeSingle();
       if (!room) throw new Error("This personal room doesn't exist.");
       const { data: owner } = await db.from("profiles").select("display_name").eq("id", room.owner_id).maybeSingle();
-      return { code: `r/${room.slug}`, title: room.title, waitingRoom: room.waiting_room, locked: false, hostName: owner?.display_name ?? "Host", personal: true };
+      return { code: `r/${room.slug}`, title: room.title, waitingRoom: roomWaits(room), locked: false, hostName: owner?.display_name ?? "Host", personal: true };
     }
     const { data: meeting } = await db.from("meetings").select("code,title,waiting_room,locked,owner_id").eq("code", data.code!).maybeSingle();
     if (!meeting) throw new Error("This meeting link doesn't exist.");
@@ -52,6 +65,7 @@ export const getMeetingInfo = createServerFn({ method: "GET" })
 export const requestJoin = createServerFn({ method: "POST" })
   .inputValidator((input) => requestJoinInput.parse(input))
   .handler(async ({ data }): Promise<JoinInfo> => {
+    await limitPublic("meetJoin");
     const db = await admin();
     const seat = await requestJoinCore(db, data);
     const { data: hosts } = await db.from("meeting_participants").select("user_id").eq("meeting_id", seat.meetingId).eq("role", "host").limit(1);
@@ -84,6 +98,8 @@ export const getJoinToken = createServerFn({ method: "POST" })
       name: p.name,
       room: data.code,
       metadata: p.role,
+      // Short-lived: a guest the host removes can't come back on an old pass; a new one needs a seat that is still admitted.
+      ttlSec: 900,
       grant: {
         roomJoin: true, room: data.code,
         canPublish: true, canSubscribe: true, canPublishData: true,
@@ -189,7 +205,7 @@ export const ensurePersonalRoom = createServerFn({ method: "GET" })
     const { data: room } = await db.from("personal_rooms").select("id,slug,title,waiting_room,created_at").eq("owner_id", context.userId).maybeSingle();
     if (room) return room;
     const { data: profile } = await db.from("profiles").select("display_name").eq("id", context.userId).maybeSingle();
-    const slug = `${(profile?.display_name ?? "room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "room"}-${Math.random().toString(36).slice(2, 6)}`;
+    const slug = `${(profile?.display_name ?? "room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "room"}-${newRoomSuffix()}`;
     const { data: created, error } = await db
       .from("personal_rooms").insert({ owner_id: context.userId, slug }).select("id,slug,title,waiting_room,created_at").single();
     if (error) throw new Error("Could not create your personal room.");
@@ -226,13 +242,19 @@ export const decideParticipant = createServerFn({ method: "POST" })
 /** Authenticated: host controls that go straight to the LiveKit server. */
 export const hostAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { code: string; action: "mute" | "remove" | "end"; identity?: string }) => input)
+  .inputValidator((input) => z.object({ code: linkPart, action: z.enum(["mute", "remove", "end"]), identity: z.string().min(1).max(100).optional() }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const db = await admin();
     const { data: meeting } = await db.from("meetings").select("id").eq("code", data.code).eq("owner_id", context.userId).maybeSingle();
     if (!meeting) throw new Error("Only the meeting owner can do that.");
     if (data.action === "mute" && data.identity) await mutePublishedTrack(data.code, data.identity);
-    if (data.action === "remove" && data.identity) await removeParticipant(data.code, data.identity);
+    if (data.action === "remove" && data.identity) {
+      // Close the seat first so the removed guest can't be issued another pass, then drop them from the live room.
+      const { error } = await db.from("meeting_participants").update({ status: "denied" })
+        .eq("meeting_id", meeting.id).eq("identity", data.identity).in("role", ["guest", "co_host"]);
+      if (error) throw new Error("Could not remove the participant.");
+      await removeParticipant(data.code, data.identity);
+    }
     if (data.action === "end") {
       await deleteRoom(data.code);
       const { data: rec } = await db.from("meeting_recordings").select("id,egress_id").eq("meeting_id", meeting.id).eq("status", "active").maybeSingle();

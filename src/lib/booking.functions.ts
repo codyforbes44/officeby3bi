@@ -72,6 +72,13 @@ function friendly(e: unknown): never {
 export const createBooking = createServerFn({ method: "POST" })
   .inputValidator((d) => bookingInput.parse(d))
   .handler(async ({ data }) => {
+    // A booking emails the address the guest typed, so requests are counted per caller before anything is sent.
+    try {
+      const { guardPublic, PUBLIC_LIMITS } = await import("./quota.server");
+      await guardPublic("booking", PUBLIC_LIMITS.booking);
+    } catch {
+      throw new Error("Too many booking attempts. Please try again later.");
+    }
     const bs = await import("./booking.server");
     const r = await bs.loadPageAndType(data.slug, data.type);
     if (!r?.type) throw new Error("This meeting type isn't available.");

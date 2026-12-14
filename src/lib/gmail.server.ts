@@ -1,3 +1,4 @@
+import { sanitizeEmailHtml } from "./email-html";
 import { appUserReconnectRequired, callAsAppUser } from "@/integrations/lovable/appUserConnector";
 import { getConnectionKeyForUser } from "./appUserConnections.server";
 
@@ -108,7 +109,8 @@ export function extractBody(payload: any): { html: string | null; text: string |
     (p.parts ?? []).forEach(walk);
   };
   walk(payload);
-  return { html, text };
+  // Sender-written HTML: active elements are removed here, before it ever reaches the reader frame.
+  return { html: html === null ? null : sanitizeEmailHtml(html), text };
 }
 
 export function headerOf(m: any, n: string) {

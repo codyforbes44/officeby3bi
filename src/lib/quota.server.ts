@@ -15,6 +15,10 @@ export const PUBLIC_LIMITS = {
   signin: { perCaller: [{ limit: 10, windowSec: 600 }, { limit: 50, windowSec: DAY }] },
   meetJoin: { perCaller: [{ limit: 30, windowSec: 600 }, { limit: 300, windowSec: DAY }] },
   booking: { perCaller: [{ limit: 10, windowSec: HOUR }, { limit: 40, windowSec: DAY }] },
+  /** Confirmations one typed guest address may receive; past it the booking still goes through, without the email. */
+  bookingGuestMail: { perCaller: [{ limit: 3, windowSec: HOUR }, { limit: 10, windowSec: DAY }] },
+  /** Times one account may start a fresh claim on the same unproven domain name. */
+  domainClaim: { perCaller: [{ limit: 3, windowSec: 30 * DAY }] },
   meetInfo: { perCaller: [{ limit: 120, windowSec: 600 }] },
 } as const satisfies Record<string, PublicLimits>;
 
@@ -71,7 +75,11 @@ export async function consumeUserQuota(call: UserQuotaCall, userId: string | nul
   if (data !== true) throw new LimitError("limited");
 }
 
-/** Guard for a public server function: limits by caller address (plus any extra keys, such as the target account). */
+/**
+ * Guard for a public server function: limits by caller address. `extraKeys` also refuse the request;
+ * a key the visitor can type for someone else (an email address) lets them use up that person's
+ * allowance, so where that matters count it with `withinNamedQuota` instead.
+ */
 export async function guardPublic(service: string, limits: PublicLimits, extraKeys: readonly string[] = []) {
   const { getRequestHeader } = await import("@tanstack/react-start/server");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -79,6 +87,22 @@ export async function guardPublic(service: string, limits: PublicLimits, extraKe
   const keys = await Promise.all([`ip:${ip}`, ...extraKeys].map(quotaKey));
   await consumePublicQuota((args) => supabaseAdmin.rpc("consume_public_quota", args), service, keys, limits);
   return { ip };
+}
+
+/**
+ * Counts against a key that a visitor names (such as a typed email address) without refusing the
+ * request. Such a key must never block anyone: whoever typed it first could lock its real holder out.
+ * It only answers whether the extra action tied to that key (an email to it) may still happen;
+ * false once the limit is passed or when the count can't be made.
+ */
+export async function withinNamedQuota(service: string, name: string, limits: PublicLimits): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  try {
+    await consumePublicQuota((args) => supabaseAdmin.rpc("consume_public_quota", args), service, [await quotaKey(name)], limits);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Guard for a signed-in server function whose caller was already verified. */

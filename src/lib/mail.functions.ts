@@ -16,6 +16,16 @@ export const addDomain = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ name: z.string().trim().toLowerCase().regex(domainRe).max(253) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { guardUser } = await import("./quota.server");
+    try {
+      await guardUser(userId, "mail_domain_add", 5, 20);
+    } catch {
+      throw new Error("You're adding domains very quickly. Please try again later.");
+    }
+    // Adding a name doesn't prove control of it, so a name another account added but never proved
+    // is released here once its hold period has passed; a proven domain is never released.
+    const { releaseUnprovenClaim } = await import("./mail-domains.server");
+    await releaseUnprovenClaim(data.name, userId);
     const { data: row, error } = await supabase
       .from("domains")
       .insert({ owner_id: userId, name: data.name })
@@ -55,12 +65,14 @@ export const deleteDomain = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: row } = await supabase.from("domains").select("id,owner_id").eq("id", data.id).maybeSingle();
     if (!row || row.owner_id !== userId) throw new Error("Domain not found");
-    // Only unlink from the app; the domain stays in the Resend account so other uses aren't broken,
-    // and the ownership record stays so nobody else can pick up its verification.
+    // A proven domain is only unlinked from the app: it stays in the Resend account so other uses aren't
+    // broken, and its ownership record stays so nobody else can pick up its verification. A domain
+    // that was never proven is released completely, so the name is free again.
+    const { unlinkDomain, registryFor } = await import("./mail-domains.server");
+    const record = await registryFor(data.id);
     const { error } = await supabase.from("domains").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
-    const { unlinkDomain } = await import("./mail-domains.server");
-    await unlinkDomain(data.id);
+    await unlinkDomain(record);
     return { ok: true };
   });
 
@@ -328,7 +340,8 @@ export const unsubscribe = createServerFn({ method: "POST" })
       .eq("id", data.emailId)
       .maybeSingle();
     if (error || !e) throw new Error("Email not found");
-    if (!e.list_unsubscribe || e.folder === "sent" || e.folder === "drafts") throw new Error("This sender doesn't offer an unsubscribe option.");
+    // Spam is never acted on: its sender details are the least trustworthy, and answering confirms the address is read.
+    if (!e.list_unsubscribe || e.folder === "sent" || e.folder === "drafts" || e.folder === "spam") throw new Error("This sender doesn't offer an unsubscribe option.");
     const { planUnsubscribe } = await import("./unsubscribe.server");
     const plan = planUnsubscribe(e);
     if (!plan.oneClick && !plan.link) throw new Error("Couldn't unsubscribe automatically. Use the link inside the email.");

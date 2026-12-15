@@ -10,11 +10,12 @@ export const signInWithAddress = createServerFn({ method: "POST" })
     z.object({ email: z.string().trim().toLowerCase().email().max(320), password: z.string().min(1).max(200) }).parse(d),
   )
   .handler(async ({ data }) => {
-    // Password attempts are counted per caller and per target address, so neither one device nor
-    // many devices can keep guessing at one account. Every refusal looks the same as a wrong password.
+    // Password attempts are counted per caller only. A counter keyed by the typed address would let
+    // anyone use up another person's allowance and lock them out; the sign-in service applies its own
+    // per-account limits to the password check below. Every refusal looks the same as a wrong password.
     try {
       const { guardPublic, PUBLIC_LIMITS } = await import("./quota.server");
-      await guardPublic("signin", PUBLIC_LIMITS.signin, [`address:${data.email}`]);
+      await guardPublic("signin", PUBLIC_LIMITS.signin);
     } catch {
       return { ok: false as const };
     }

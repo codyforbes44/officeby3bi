@@ -146,8 +146,15 @@ function Subscriptions() {
     try {
       const r = await unsubFn({ data: { emailId: g.latest.id } });
       if (r.method === "link" && r.url) {
-        window.open(r.url, "_blank", "noopener,noreferrer");
-        toast.success("Opened the sender's unsubscribe page. Finish there.");
+        // The address comes from the sender, so it is shown first and only opened when the user chooses to.
+        const target = r.url;
+        let host = "the sender's website";
+        try { host = new URL(target).hostname; } catch { /* keep the generic label */ }
+        toast("This sender finishes unsubscribing on their own page.", {
+          description: `It opens ${host} in a new tab.`,
+          duration: 20000,
+          action: { label: "Open page", onClick: () => window.open(target, "_blank", "noopener,noreferrer") },
+        });
       } else toast.success(r.method === "one_click" ? `Unsubscribed from ${g.name}` : `Unsubscribe request sent to ${g.name}`);
       qc.invalidateQueries({ queryKey: ["subscriptions"] });
       qc.invalidateQueries({ queryKey: ["emails"] });

@@ -73,11 +73,13 @@ function friendly(e: unknown): never {
 export const createBooking = createServerFn({ method: "POST" })
   .inputValidator((d) => bookingInput.parse(d))
   .handler(async ({ data }) => {
-    // A booking emails the address the guest typed, so requests are counted per caller and per
-    // typed address before anything is sent: many callers can't pile confirmations onto one inbox.
+    // Requests are refused per caller only. The typed guest address is counted too, but that count
+    // never refuses a booking (anyone could type someone else's address and use up their allowance):
+    // past it, the booking goes through and only the confirmation email to that address is skipped,
+    // so many callers still can't pile confirmations onto one inbox.
+    const { guardPublic, withinNamedQuota, PUBLIC_LIMITS } = await import("./quota.server");
     try {
-      const { guardPublic, PUBLIC_LIMITS } = await import("./quota.server");
-      await guardPublic("booking", PUBLIC_LIMITS.booking, [`guest:${data.email.trim().toLowerCase()}`]);
+      await guardPublic("booking", PUBLIC_LIMITS.booking);
     } catch {
       throw new Error("Too many booking attempts. Please try again later.");
     }
@@ -112,7 +114,8 @@ export const createBooking = createServerFn({ method: "POST" })
       }).select("code").single();
       if (meet) meetLink = `${bs.BOOKING_BASE_URL}/m/${meet.code}`;
     }
-    const mail = await bs.sendFromPage(page, data.email, `Confirmed: ${type.name} — ${guestWhen}`,
+    const mayEmailGuest = await withinNamedQuota("booking_guest_mail", `guest:${data.email.trim().toLowerCase()}`, PUBLIC_LIMITS.bookingGuestMail);
+    const mail = !mayEmailGuest ? { sent: false as const } : await bs.sendFromPage(page, data.email, `Confirmed: ${type.name} — ${guestWhen}`,
       `Hi ${data.name},\n\nYou're booked with ${page.name}.\n\n${type.name} (${type.duration_min} min)\n${guestWhen}${location ? `\n${location}` : ""}${type.location_kind === "in_person" && type.location_detail ? `\nDirections: ${bs.BOOKING_BASE_URL}/maps?to=${encodeURIComponent(type.location_detail)}` : ""}${meetLink ? `\nJoin the video meeting: ${meetLink}` : ""}\n\nNeed to change it? Cancel or reschedule here:\n${manage}\n\n— ${page.name}`,
       { content: bs.buildIcs({ uid: String(id), start, end, title: `${type.name} — ${page.name}`, description: `Manage: ${manage}${meetLink ? ` — Join video meeting: ${meetLink}` : ""}`, location: location || meetLink, organizer: "bookings@3bi.io", attendee: data.email }) },
     ).catch((e) => { console.error("Booking confirmation failed", e); return { sent: false as const }; });

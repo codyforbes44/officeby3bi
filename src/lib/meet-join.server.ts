@@ -96,3 +96,19 @@ export async function joinSeatCore(db: Db, input: z.infer<typeof ticketInput>) {
   if (p.status !== "admitted") throw new Error(p.status === "denied" ? "The host declined your request to join." : "You're still waiting for the host.");
   return { identity: p.identity, name: p.name, role: p.role };
 }
+
+/**
+ * True when the host closed this identity's seat in the room. A room pass stays valid at the video
+ * service until it expires and can't be recalled, so the webhook asks this each time someone joins
+ * and drops them again: a removed guest is out within moments, whatever pass they still hold.
+ */
+export async function seatClosed(db: Db, room: string, identity: string): Promise<boolean> {
+  const [{ data: meeting }, { data: personal }] = await Promise.all([
+    db.from("meetings").select("id").eq("code", room).maybeSingle(),
+    db.from("personal_rooms").select("id").eq("slug", room).maybeSingle(),
+  ]);
+  const ids = [meeting?.id, personal?.id].filter((x): x is string => !!x);
+  if (!ids.length) return false;
+  const { data } = await db.from("meeting_participants").select("id").in("meeting_id", ids).eq("identity", identity).eq("status", "denied").limit(1);
+  return !!data?.length;
+}

@@ -3,8 +3,8 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { finalizeMeeting } from "@/lib/meet.finalize.server";
 
 /**
- * LiveKit webhook: room_finished, participant_left and egress_ended (recording
- * finished). Auth = LiveKit's Authorization header "<api_key>:<hmac(body)>"; a
+ * LiveKit webhook: room_finished, participant_joined (a guest the host removed is
+ * dropped again), participant_left and egress_ended (recording finished). Auth = LiveKit's Authorization header "<api_key>:<hmac(body)>"; a
  * mismatch returns 401 before any processing. Oversized bodies are refused unread.
  */
 
@@ -39,10 +39,21 @@ export const Route = createFileRoute("/api/public/livekit-webhook")({
             return new Response("ok");
           }
 
+          if (ev.event === "participant_joined" && room && ev.participant?.identity) {
+            // A pass can't be recalled once issued, so a removed guest who comes back on an old one is dropped here.
+            const { seatClosed } = await import("@/lib/meet-join.server");
+            if (await seatClosed(db, room, ev.participant.identity)) {
+              const { removeParticipant } = await import("@/lib/meet.server");
+              await removeParticipant(room, ev.participant.identity);
+              return new Response("ok");
+            }
+          }
+
           if (ev.event === "participant_left" && room && ev.participant?.identity) {
             const { data: meeting } = await db.from("meetings").select("id").eq("code", room).maybeSingle();
             if (meeting) {
-              await db.from("meeting_participants").update({ status: "left" }).eq("meeting_id", meeting.id).eq("identity", ev.participant.identity);
+              // A seat the host closed stays closed: leaving (or being dropped) must not reopen it.
+              await db.from("meeting_participants").update({ status: "left" }).eq("meeting_id", meeting.id).eq("identity", ev.participant.identity).neq("status", "denied");
             }
             return new Response("ok");
           }

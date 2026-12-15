@@ -912,6 +912,7 @@ export type Database = {
           owner_id: string
           provider_id: string
           status: string
+          verified_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -922,6 +923,7 @@ export type Database = {
           owner_id: string
           provider_id: string
           status?: string
+          verified_at?: string | null
         }
         Update: {
           checked_at?: string
@@ -931,6 +933,7 @@ export type Database = {
           owner_id?: string
           provider_id?: string
           status?: string
+          verified_at?: string | null
         }
         Relationships: []
       }

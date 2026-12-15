@@ -161,8 +161,13 @@ import { contentDisposition, guardStream, safeContentType, safeRange } from "@/l
 import { isAdmin, adminListUsers } from "@/lib/admin.functions";
 import { Route as driveFileRoute } from "@/routes/api/public/drive-file";
 import { DRIVE_TOOLS as driveTools } from "@/lib/keytools/drive.server";
-import { callerIp, PUBLIC_LIMITS, quotaKey } from "@/lib/quota.server";
-import { planUnsubscribe, publicHttpsUrl } from "@/lib/unsubscribe.server";
+import { callerIp, PUBLIC_LIMITS, quotaKey, withinNamedQuota } from "@/lib/quota.server";
+import { onSendersSite, planUnsubscribe, publicHttpsUrl } from "@/lib/unsubscribe.server";
+import { createHmac } from "node:crypto";
+import { deleteDomain } from "@/lib/mail.functions";
+import { CLAIM } from "@/lib/mail-domains.server";
+import { seatClosed } from "@/lib/meet-join.server";
+import { Route as livekitRoute } from "@/routes/api/public/livekit-webhook";
 import { INBOUND_LIMITS, parseAddr, safeFilename, vetAttachment } from "@/lib/inbound.server";
 import { EMAIL_FRAME_CSP, sanitizeEmailHtml } from "@/lib/email-html";
 import { addressDomain } from "@/lib/mail-domains.server";
@@ -452,7 +457,7 @@ describe("Unsubscribe: the sender never chooses a recipient, subject or body for
 
   it("has no email route at all: the plan carries only web addresses", () => {
     for (const h of ["<mailto:victim@elsewhere.test?subject=Wire%20money&body=Pay%20now>", "<mailto:leave@shop.example>", "<mailto:ceo@shop.example?subject=I%20quit>", "<mailto:a@shop.example,victim@elsewhere.test>"]) {
-      const plan = planUnsubscribe({ list_unsubscribe: h, list_unsubscribe_post: true });
+      const plan = planUnsubscribe({ list_unsubscribe: h, list_unsubscribe_post: true, from_address: "news@shop.example" });
       expect(plan).toEqual({ oneClick: null, link: null });
       expect(Object.keys(plan).sort()).toEqual(["link", "oneClick"]);
     }
@@ -463,7 +468,7 @@ describe("Unsubscribe: the sender never chooses a recipient, subject or body for
       expect(publicHttpsUrl(bad)).toBeNull();
     }
     expect(publicHttpsUrl("https://shop.example/u?id=1")?.hostname).toBe("shop.example");
-    const p = planUnsubscribe({ list_unsubscribe: "<http://shop.example/u>, <https://shop.example/u>", list_unsubscribe_post: false });
+    const p = planUnsubscribe({ list_unsubscribe: "<http://shop.example/u>, <https://shop.example/u>", list_unsubscribe_post: false, from_address: "news@shop.example" });
     expect(p).toMatchObject({ oneClick: null, link: "https://shop.example/u" });
   });
 
@@ -882,18 +887,21 @@ describe("Admin status: answered only about the caller, from the verified sessio
 describe("Sign-in and booking: public attempts are counted", () => {
   beforeEach(() => { state.tables["mailboxes"] = [{ id: "m", owner_id: USER_A, address: "c@mine.test" }]; });
 
-  it("stops password guessing from one device, and against one address from many devices", async () => {
+  it("stops password guessing from one device, without letting a stranger lock an address out", async () => {
     const attempt = (ip: string, email = "c@mine.test") => call(signInWithAddress, { email, password: "guess" }, { ip });
     for (let i = 0; i < 10; i++) expect((await attempt("203.0.113.30")).result).toEqual({ ok: false });
     expect(state.passwordChecks).toBe(10);
     expect((await attempt("203.0.113.30")).result).toEqual({ ok: false });
     expect((await attempt("203.0.113.30", "nobody@mine.test")).result).toEqual({ ok: false });
-    // A different device aiming at the same address is stopped by the per-address count.
+    // Someone else using up their own allowance on this address doesn't close it for its holder:
+    // a different device still reaches the password check.
     expect((await attempt("203.0.113.31")).result).toEqual({ ok: false });
-    expect(state.passwordChecks).toBe(10);
+    expect(state.passwordChecks).toBe(11);
+    expect([...state.quota.keys()].every((k) => k.startsWith("signin:"))).toBe(true);
+    expect(state.quota.size).toBe(4); // two devices x two time windows, nothing keyed by the address
     state.quotaError = true;
     expect((await attempt("203.0.113.40", "other@mine.test")).result).toEqual({ ok: false });
-    expect(state.passwordChecks).toBe(10);
+    expect(state.passwordChecks).toBe(11);
   });
 
   it("refuses booking requests past the limit before anything is booked or emailed", async () => {
@@ -904,12 +912,19 @@ describe("Sign-in and booking: public attempts are counted", () => {
     expect(state.tables["bookings"] ?? []).toHaveLength(0);
   });
 
-  it("also counts bookings per typed guest address, so many devices can't pile confirmations onto one inbox", async () => {
-    state.quota.set(`booking:${await quotaKey("guest:pat@example.test")}:3600`, PUBLIC_LIMITS.booking.perCaller[0].limit);
+  it("never refuses a booking because of the typed guest address; past its count only the email to it is skipped", async () => {
+    const key = await quotaKey("guest:pat@example.test");
+    // Someone has already used up the allowance for Pat's address.
+    for (const rule of PUBLIC_LIMITS.bookingGuestMail.perCaller) state.quota.set(`booking_guest_mail:${key}:${rule.windowSec}`, rule.limit);
     const out = await call(createBooking, { slug: "cody", type: "intro", start: new Date(Date.now() + 86400_000).toISOString(), name: "Pat", email: "Pat@Example.test", timeZone: "America/Chicago", answers: {} }, { ip: "203.0.113.60" });
-    expect(String(out.error)).toMatch(/Too many booking attempts/);
-    expect(sent).toHaveLength(0);
-    expect(state.tables["bookings"] ?? []).toHaveLength(0);
+    // Pat gets past the limits and on to the booking page lookup (there is no such page in this test).
+    expect(String(out.error)).toMatch(/isn't available/);
+    expect(String(out.error)).not.toMatch(/Too many/);
+    // The address count answers only whether an email may still go to that address.
+    expect(await withinNamedQuota("booking_guest_mail", "guest:pat@example.test", PUBLIC_LIMITS.bookingGuestMail)).toBe(false);
+    expect(await withinNamedQuota("booking_guest_mail", "guest:someone-else@example.test", PUBLIC_LIMITS.bookingGuestMail)).toBe(true);
+    state.quotaError = true;
+    expect(await withinNamedQuota("booking_guest_mail", "guest:new@example.test", PUBLIC_LIMITS.bookingGuestMail)).toBe(false);
   });
 });
 
@@ -1014,5 +1029,237 @@ describe("Drive sharing: the recipient is found by a literal sign-in address, an
     for (let i = 0; i < 10; i++) expect(String((await call(shareItem, { itemId: ITEM, email: `guess${i}@shop.test`, role: "viewer" }, { session: "a.a.a" })).error)).toMatch(/No 3ʙɪ account/);
     expect(String((await call(shareItem, { itemId: ITEM, email: "pat_smith@shop.test", role: "viewer" }, { session: "a.a.a" })).error)).toMatch(/sharing very quickly/);
     expect(state.tables["drive_shares"]).toHaveLength(0);
+  });
+});
+
+describe("Fourth pass: a domain someone added but never proved can't be kept from its owner", () => {
+  const OLD = "dddddddd-dddd-4ddd-8ddd-dddddddddd01";
+  const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+  /** USER_A added victim.test and never proved it. */
+  function squat(o: { age?: number; verified?: boolean } = {}) {
+    state.tables["domains"] = [{ id: OLD, owner_id: USER_A, name: "victim.test", status: "pending", provider_id: "prov_old" }];
+    state.tables["mail_domain_registry"] = [{ name: "victim.test", owner_id: USER_A, provider_id: "prov_old", status: "pending", domain_id: OLD, verified_at: o.verified ? ago(1000) : null, created_at: ago(o.age ?? CLAIM.holdMs + 60_000) }];
+    state.tables["mailboxes"] = [{ id: "box-old", owner_id: USER_A, domain_id: OLD, address: "ceo@victim.test" }];
+    state.tables["mailbox_aliases"] = [];
+    state.tables["emails"] = [];
+    state.tables["profiles"] = [{ id: USER_A, owner_id: USER_A, default_mailbox_id: "box-old" }];
+  }
+  /** The mail provider: one record per id, fresh ids for new domains. */
+  function provider(oldStatus: string | null = "pending", o: { down?: boolean } = {}) {
+    let created = 0;
+    respond = (s) => {
+      if (!s.url.includes("/resend/domains")) return undefined;
+      if (o.down) return new Response("boom", { status: 500 });
+      const id = s.url.split("/domains/")[1]?.split("/")[0];
+      if (s.method === "POST" && !id) return new Response(JSON.stringify({ id: `prov_new_${++created}`, name: s.body.name, status: "pending", records: [] }));
+      if (!id) return new Response(JSON.stringify({ data: [] }));
+      if (s.method === "DELETE") return new Response(JSON.stringify({ deleted: true }));
+      if (id === "prov_old") return oldStatus === null ? new Response(JSON.stringify({ message: "not found" }), { status: 404 }) : new Response(JSON.stringify({ id, name: "victim.test", status: oldStatus, records: [] }));
+      return new Response(JSON.stringify({ id, name: "victim.test", status: "pending", records: [] }));
+    };
+  }
+  const record = () => state.tables["mail_domain_registry"]!.find((r) => r["name"] === "victim.test");
+  const add = (session = "b.b.b", name = "victim.test") => call(addDomain, { name }, { session });
+
+  it("still refuses a domain another account has proven, and touches nothing", async () => {
+    squat({ verified: true });
+    provider("verified");
+    expect(String((await add()).error)).toMatch(/belongs to another account/);
+    expect(sent).toHaveLength(0);
+    expect(record()!["owner_id"]).toBe(USER_A);
+    expect(state.tables["domains"]).toHaveLength(1);
+  });
+
+  it("holds a fresh unproven claim for a day, so its claimant has time to publish records", async () => {
+    squat({ age: CLAIM.holdMs - 60_000 });
+    provider();
+    expect(String((await add()).error)).toMatch(/less than a day ago/);
+    expect(calls("/resend/domains", "DELETE")).toHaveLength(0);
+    expect(calls("/resend/domains", "POST")).toHaveLength(0);
+    expect(record()!["owner_id"]).toBe(USER_A);
+  });
+
+  it("releases an unproven claim after the hold: the owner gets a fresh provider record and the claimant's rows are gone", async () => {
+    squat();
+    provider();
+    const out = await add();
+    expect(out.error).toBeUndefined();
+    expect(calls("/resend/domains/prov_old", "DELETE")).toHaveLength(1);
+    expect(calls("/resend/domains", "POST").map((s) => s.body.name)).toEqual(["victim.test"]);
+    expect(record()).toMatchObject({ owner_id: USER_B, provider_id: "prov_new_1" });
+    expect(state.tables["domains"]!.map((d) => d["owner_id"])).toEqual([USER_B]);
+    expect(state.tables["profiles"]![0]!["default_mailbox_id"]).toBeNull();
+  });
+
+  it("keeps the domain with its claimant when the provider shows it has been proven since the last check", async () => {
+    squat();
+    provider("verified");
+    expect(String((await add()).error)).toMatch(/belongs to another account/);
+    expect(calls("/resend/domains", "DELETE")).toHaveLength(0);
+    expect(record()!["verified_at"]).toBeTruthy();
+    expect(record()!["owner_id"]).toBe(USER_A);
+  });
+
+  it("changes nothing when the provider can't be asked", async () => {
+    squat();
+    provider("pending", { down: true });
+    expect(String((await add()).error)).toMatch(/Couldn't check that domain/);
+    expect(record()!["owner_id"]).toBe(USER_A);
+    expect(state.tables["domains"]).toHaveLength(1);
+  });
+
+  it("marks a claim proven the first time its records check out, and keeps the record when a proven domain is removed", async () => {
+    squat({ age: 1000 });
+    provider("verified");
+    expect((await call(verifyDomain, { id: OLD }, { session: "a.a.a" })).error).toBeUndefined();
+    const first = record()!["verified_at"];
+    expect(first).toBeTruthy();
+    expect((await call(deleteDomain, { id: OLD }, { session: "a.a.a" })).error).toBeUndefined();
+    expect(record()).toMatchObject({ owner_id: USER_A, domain_id: null, verified_at: first });
+    expect(calls("/resend/domains", "DELETE")).toHaveLength(0);
+    // Nobody else can pick the proven name up afterwards.
+    expect(String((await add()).error)).toMatch(/belongs to another account/);
+  });
+
+  it("frees the name completely when an unproven domain is removed by its claimant", async () => {
+    squat({ age: 1000 });
+    provider();
+    expect((await call(deleteDomain, { id: OLD }, { session: "a.a.a" })).error).toBeUndefined();
+    expect(record()).toBeUndefined();
+    expect(calls("/resend/domains/prov_old", "DELETE")).toHaveLength(1);
+    expect((await add()).error).toBeUndefined();
+    expect(record()!["owner_id"]).toBe(USER_B);
+  });
+
+  it("limits how many unproven names one account holds and how often it re-claims the same name", async () => {
+    provider();
+    state.tables["domains"] = [];
+    state.tables["mail_domain_registry"] = [];
+    for (let i = 0; i < CLAIM.pendingMax; i++) expect((await add("a.a.a", `squat-${i}.test`)).error).toBeUndefined();
+    const posts = calls("/resend/domains", "POST").length;
+    state.userQuota.clear(); // the per-minute request limit is not what is being tested here
+    expect(String((await add("a.a.a", "one-more.test")).error)).toMatch(/waiting for their DNS records/);
+    expect(calls("/resend/domains", "POST")).toHaveLength(posts);
+    expect(state.tables["domains"]!.some((d) => d["name"] === "one-more.test")).toBe(false);
+
+    // Re-adding one name over and over can't renew a hold on it.
+    state.tables["domains"] = [];
+    state.tables["mail_domain_registry"] = [];
+    const limit = PUBLIC_LIMITS.domainClaim.perCaller[0].limit;
+    for (let i = 0; i < limit; i++) {
+      state.userQuota.clear();
+      expect((await add("a.a.a")).error).toBeUndefined();
+      const id = state.tables["domains"]![0]!["id"];
+      expect((await call(deleteDomain, { id }, { session: "a.a.a" })).error).toBeUndefined();
+    }
+    state.userQuota.clear();
+    expect(String((await add("a.a.a")).error)).toMatch(/several times recently/);
+    // The name is still free for someone else.
+    expect((await add("b.b.b")).error).toBeUndefined();
+  });
+
+  it("refuses signed-out callers before anything is looked up", async () => {
+    squat();
+    expect(String((await call(addDomain, { name: "victim.test" })).error)).toMatch(/Unauthorized/);
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe("Fourth pass: an unsubscribe page is only offered on the sender's own site", () => {
+  const E = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  const seed = (header: string, extra: Record<string, unknown> = {}) => {
+    state.tables["emails"] = [{ id: E, owner_id: USER_A, folder: "inbox", from_address: "news@shop.example", list_id: null, list_unsubscribe: header, list_unsubscribe_post: false, unsubscribed_at: null, ...extra }];
+  };
+
+  it("tells the sender's site from any other", () => {
+    const u = (s: string) => new URL(s);
+    expect(onSendersSite(u("https://shop.example/u"), "news@shop.example")).toBe(true);
+    expect(onSendersSite(u("https://unsubscribe.shop.example/u"), "news@mail.shop.example")).toBe(true);
+    expect(onSendersSite(u("https://shop.co.uk/u"), "news@mail.shop.co.uk")).toBe(true);
+    for (const other of ["https://login-shop.example/u", "https://shop.example.evil.test/u", "https://evil.test/shop.example", "https://other.co.uk/u"]) {
+      expect(onSendersSite(u(other), other.includes("co.uk") ? "news@shop.co.uk" : "news@shop.example")).toBe(false);
+    }
+    for (const from of [null, "", "no-at-sign", "news@", "news@localhost"]) expect(onSendersSite(u("https://shop.example/u"), from)).toBe(false);
+  });
+
+  it("offers no page on an unrelated site, and still allows the unseen one-click request", () => {
+    const off = { list_unsubscribe: "<https://account-check.example/login>", from_address: "news@shop.example" };
+    expect(planUnsubscribe({ ...off, list_unsubscribe_post: false })).toEqual({ oneClick: null, link: null });
+    expect(planUnsubscribe({ ...off, list_unsubscribe_post: true })).toEqual({ oneClick: "https://account-check.example/login", link: null });
+    expect(planUnsubscribe({ list_unsubscribe: "<https://shop.example/u>", list_unsubscribe_post: false })).toEqual({ oneClick: null, link: null });
+  });
+
+  it("returns no address to open when the header points somewhere else", async () => {
+    seed("<https://account-check.example/login>");
+    const out = await call(unsubscribe, { emailId: E }, { session: "a.a.a" });
+    expect(String(out.error)).toMatch(/Use the link inside the email/);
+    expect(sent).toHaveLength(0);
+    expect(state.tables["emails"]![0]!["unsubscribed_at"]).toBeNull();
+  });
+
+  it("returns the sender's own page, and never acts on spam", async () => {
+    seed("<https://shop.example/u?id=1>");
+    expect((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).result).toEqual({ method: "link", url: "https://shop.example/u?id=1" });
+    seed("<https://shop.example/u?id=1>", { folder: "spam", list_unsubscribe_post: true });
+    expect(String((await call(unsubscribe, { emailId: E }, { session: "a.a.a" })).error)).toMatch(/doesn't offer an unsubscribe option/);
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe("Fourth pass: a guest the host removed is dropped again if they come back on an old pass", () => {
+  const CODE = "abc-defg-hij";
+  const SLUG = `cody-${"ab12".repeat(8)}`;
+  const GONE = "99999999-9999-4999-8999-999999999999";
+  const STAYS = "88888888-8888-4888-8888-888888888888";
+  beforeEach(() => {
+    state.tables["meetings"] = [{ id: "meet-1", owner_id: USER_A, code: CODE, title: "Sync" }];
+    state.tables["personal_rooms"] = [{ id: "room-1", owner_id: USER_A, slug: SLUG, title: "Room", waiting_room: true }];
+    state.tables["meeting_participants"] = [
+      { id: "p1", meeting_id: "meet-1", identity: GONE, name: "Removed", role: "guest", status: "denied" },
+      { id: "p2", meeting_id: "meet-1", identity: STAYS, name: "Guest", role: "guest", status: "admitted" },
+      { id: "p3", meeting_id: "room-1", identity: GONE, name: "Removed", role: "guest", status: "denied" },
+    ];
+  });
+  const hook = (event: Record<string, unknown>, o: { sign?: boolean } = {}) => {
+    const body = JSON.stringify(event);
+    const sig = createHmac("sha256", "test").update(body).digest("base64");
+    return (livekitRoute as any).options.server.handlers.POST({
+      request: new Request("https://app.test/api/public/livekit-webhook", { method: "POST", body, headers: o.sign === false ? {} : { Authorization: `test:${sig}` } }),
+    }) as Promise<Response>;
+  };
+  const drops = () => calls("Room/RemoveParticipant").map((s) => s.body);
+
+  it("knows a closed seat from an open one, in meetings and personal rooms", async () => {
+    const db = { from: (t: string) => fake.builder(t, null) } as never;
+    expect(await seatClosed(db, CODE, GONE)).toBe(true);
+    expect(await seatClosed(db, SLUG, GONE)).toBe(true);
+    expect(await seatClosed(db, CODE, STAYS)).toBe(false);
+    expect(await seatClosed(db, "no-such-room", GONE)).toBe(false);
+  });
+
+  it("drops the removed guest the moment the room reports them joining", async () => {
+    expect((await hook({ event: "participant_joined", room: { name: CODE }, participant: { identity: GONE } })).status).toBe(200);
+    expect(drops()).toEqual([{ room: CODE, identity: GONE }]);
+    await hook({ event: "participant_joined", room: { name: SLUG }, participant: { identity: GONE } });
+    expect(drops()).toHaveLength(2);
+  });
+
+  it("leaves admitted guests and the host alone", async () => {
+    await hook({ event: "participant_joined", room: { name: CODE }, participant: { identity: STAYS } });
+    await hook({ event: "participant_joined", room: { name: CODE }, participant: { identity: USER_A } });
+    expect(drops()).toHaveLength(0);
+  });
+
+  it("keeps a closed seat closed when the removed guest's departure is reported", async () => {
+    await hook({ event: "participant_left", room: { name: CODE }, participant: { identity: GONE } });
+    await hook({ event: "participant_left", room: { name: CODE }, participant: { identity: STAYS } });
+    const seat = (id: string) => state.tables["meeting_participants"]!.find((p) => p["id"] === id)!["status"];
+    expect(seat("p1")).toBe("denied");
+    expect(seat("p2")).toBe("left");
+  });
+
+  it("ignores an unsigned report", async () => {
+    expect((await hook({ event: "participant_joined", room: { name: CODE }, participant: { identity: GONE } }, { sign: false })).status).toBe(401);
+    expect(drops()).toHaveLength(0);
   });
 });

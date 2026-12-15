@@ -1,17 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Navigation } from "lucide-react";
 import { useEffect, useState } from "react";
-import { searchPlaces, type Place } from "@/lib/maps-client";
+import { bookingPlaceFn } from "@/lib/booking.functions";
 import { nativeMapsName, nativeMapsUrl } from "@/lib/maps-format";
 import { MapView } from "./MapView";
 
-/** Small map for an address (booking pages). Renders nothing if the address can't be found. */
-export function MiniMap({ address }: { address: string }) {
-  const [p, setP] = useState<Place | null>(null);
+/** Small map for an address (booking pages). Keeps an external directions link if the lookup fails. */
+export function MiniMap({ address, page, type }: { address: string; page: string; type: string }) {
+  const [p, setP] = useState<{ lat: number; lng: number } | null>(null);
   const [native, setNative] = useState({ url: "", name: "Google Maps" });
-  useEffect(() => { searchPlaces({ data: { q: address } }).then((r) => setP(r[0] ?? null)).catch(() => setP(null)); }, [address]);
+  useEffect(() => {
+    let active = true; setP(null);
+    bookingPlaceFn({ data: { page, type } }).then((r) => { if (active) setP(r); }).catch(() => { if (active) setP(null); });
+    return () => { active = false; };
+  }, [page, type, address]);
   useEffect(() => { if (p) setNative({ url: nativeMapsUrl(p.lat, p.lng, address), name: nativeMapsName() }); }, [p, address]);
-  if (!p) return null;
+  if (!p) return <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary">Open in Google Maps <ExternalLink className="h-3.5 w-3.5" aria-hidden /></a>;
   return (
     <div className="mt-4 overflow-hidden rounded-xl border border-border">
       <Link to="/maps" search={{ to: address }} aria-label={`Open directions to ${address}`} className="block">

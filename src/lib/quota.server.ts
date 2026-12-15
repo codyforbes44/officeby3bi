@@ -10,6 +10,9 @@ const HOUR = 3600;
 const DAY = 86400;
 /** Fixed here so no request can raise them. `global` is a hard ceiling across all callers. */
 export const PUBLIC_LIMITS = {
+  mapsSearch: { perCaller: [{ limit: 30, windowSec: HOUR }, { limit: 100, windowSec: DAY }], global: [{ limit: 2000, windowSec: DAY }] },
+  mapsRoute: { perCaller: [{ limit: 10, windowSec: HOUR }, { limit: 30, windowSec: DAY }], global: [{ limit: 500, windowSec: DAY }] },
+  bookingMap: { perCaller: [{ limit: 60, windowSec: HOUR }], global: [{ limit: 2000, windowSec: DAY }] },
   advisor: { perCaller: [{ limit: 5, windowSec: HOUR }, { limit: 15, windowSec: DAY }], global: [{ limit: 60, windowSec: HOUR }, { limit: 300, windowSec: DAY }] },
   inquiry: { perCaller: [{ limit: 5, windowSec: HOUR }, { limit: 20, windowSec: DAY }], global: [{ limit: 60, windowSec: HOUR }, { limit: 300, windowSec: DAY }] },
   signin: { perCaller: [{ limit: 10, windowSec: 600 }, { limit: 50, windowSec: DAY }] },

@@ -1,5 +1,6 @@
 import { Clock, Loader2, MapPin, Search, Star, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Input } from "@/components/ui/input";
 import { searchPlaces, type Place } from "@/lib/maps-client";
 
@@ -31,7 +32,7 @@ export function SearchBox({
     const t = setTimeout(async () => {
       setBusy(true); setErr(""); setEmpty(false);
       try { const r = await searchPlaces({ data: { q, lat: near?.lat, lng: near?.lng } }); setRes(r); setEmpty(r.length === 0); }
-      catch { setErr(navigator.onLine ? "Search isn't responding right now." : "You're offline."); }
+      catch (e) { setRes([]); setErr(e instanceof Error && e.message === "Sign in to keep searching" ? e.message : navigator.onLine ? "Search isn't responding right now." : "You're offline."); }
       finally { setBusy(false); }
     }, 250);
     return () => clearTimeout(t);
@@ -70,7 +71,7 @@ export function SearchBox({
           {err && (
             <li className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-destructive">
               {err}
-              <button type="button" className="min-h-9 rounded-md px-2 font-medium text-primary" onMouseDown={(e) => e.preventDefault()} onClick={() => setNonce((n) => n + 1)}>Try again</button>
+              {err === "Sign in to keep searching" ? <Link to="/auth" className="min-h-9 rounded-md px-2 font-medium text-primary" onMouseDown={(e) => e.preventDefault()}>Sign in</Link> : <button type="button" className="min-h-9 rounded-md px-2 font-medium text-primary" onMouseDown={(e) => e.preventDefault()} onClick={() => setNonce((n) => n + 1)}>Try again</button>}
             </li>
           )}
           {empty && !err && <li className="px-3 py-3 text-sm text-muted-foreground">No places match “{q.trim()}”. Try a street, city or business name.</li>}

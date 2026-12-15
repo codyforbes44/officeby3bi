@@ -27,6 +27,22 @@ export const getBookingPage = createServerFn({ method: "GET" })
     };
   });
 
+/** Only geocode a published in-person meeting type, never a caller-supplied address. */
+export const bookingPlaceFn = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ page: slug, type: slug }).strict().parse(d))
+  .handler(async ({ data }): Promise<{ lat: number; lng: number } | null> => {
+    const { guardPublic, PUBLIC_LIMITS } = await import("./quota.server");
+    await guardPublic("bookingMap", PUBLIC_LIMITS.bookingMap);
+    const { loadPageAndType } = await import("./booking.server");
+    const r = await loadPageAndType(data.page, data.type);
+    if (!r?.type || r.type.location_kind !== "in_person" || !r.type.location_detail.trim()) return null;
+    const { mapboxServer } = await import("./maps.server");
+    const result = await mapboxServer("/search/searchbox/v1/forward", { q: r.type.location_detail, limit: "1", types: "poi,address,place,street,neighborhood,postcode" });
+    const coords = result.features?.[0]?.geometry?.coordinates;
+    if (!Array.isArray(coords) || !Number.isFinite(coords[0]) || !Number.isFinite(coords[1])) return null;
+    return { lng: coords[0], lat: coords[1] };
+  });
+
 /** Public: open start times only — never event details. */
 export const getOpenSlots = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ slug, type: slug, from: day, to: day, token: token.optional() }).parse(d))

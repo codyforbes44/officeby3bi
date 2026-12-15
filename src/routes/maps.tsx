@@ -101,7 +101,7 @@ function MapsPage() {
           const [p] = await searchPlaces({ data: { q: sp.q } });
           if (p) { setPlace(p); setCenter([p.lng, p.lat]); setZoomed(true); setSnap("half"); }
         }
-      } catch { /* search errors show in the box */ }
+      } catch (e) { toast.error(e instanceof Error && e.message === "Sign in to keep searching" ? e.message : "Search isn't responding right now."); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -120,7 +120,7 @@ function MapsPage() {
     setBusy(true); setRouteErr("");
     getRoute({ data: { mode, from: [from.lng, from.lat], to: [to.lng, to.lat] } })
       .then((r) => { setRes(r); setAnnounce(`Route found: ${Math.round(r.duration / 60)} minutes, ${fmtDist(r.distance)}.`); })
-      .catch(() => { setRes(null); setRouteErr(navigator.onLine ? "No route found between those places." : "You're offline."); })
+      .catch((e) => { setRes(null); setRouteErr(e instanceof Error && e.message === "Sign in to keep searching" ? e.message : navigator.onLine ? "No route found between those places." : "You're offline."); })
       .finally(() => setBusy(false));
   }, [from, to, mode, retry]);
 
@@ -251,6 +251,7 @@ function MapsPage() {
           error={routeErr} onRetry={() => setRetry((n) => n + 1)} onMyLocation={() => myLocation()} onStart={startNav}
           onShare={() => share(to ? `Directions to ${to.name}` : "Directions")} suggestions={suggestions} onFocusInput={() => !desktop && setSnap("full")} />
       )}
+      {routeErr === "Sign in to keep searching" && <Link to="/auth" className="block px-3 pb-3 text-sm font-medium text-primary">Sign in to keep searching</Link>}
     </div>
   );
 

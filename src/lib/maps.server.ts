@@ -53,3 +53,30 @@ export async function guardMaps(userId: string | null | undefined, service: Maps
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   await consumeMapsQuota((args) => supabaseAdmin.rpc("consume_service_quota", args), userId, service);
 }
+
+/** Optional authentication only for these public Maps reads; never trust a supplied user ID. */
+export async function guardMapsRequest(service: MapsService) {
+  const { getRequestHeader } = await import("@tanstack/react-start/server");
+  const header = getRequestHeader("authorization");
+  if (header != null) {
+    if (!/^Bearer \S+$/.test(header)) throw new Error("Unauthorized");
+    const token = header.slice(7);
+    if (token.split(".").length !== 3) throw new Error("Unauthorized");
+    const url = process.env["SUPABASE_URL"], key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) throw new Error("Maps is unavailable right now.");
+    const { createClient } = await import("@supabase/supabase-js");
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await client.auth.getClaims(token);
+    if (error || !data?.claims?.sub) throw new Error("Unauthorized");
+    await guardMaps(data.claims.sub, service);
+    return;
+  }
+  const { guardPublic, PUBLIC_LIMITS, LimitError } = await import("./quota.server");
+  try {
+    const name = service === "search" ? "mapsSearch" : "mapsRoute";
+    await guardPublic(name, PUBLIC_LIMITS[name]);
+  } catch (error) {
+    if (error instanceof LimitError && error.kind === "limited") throw new Error("Sign in to keep searching");
+    throw error;
+  }
+}

@@ -1,6 +1,6 @@
 /**
  * Regression tests for three access-control findings:
- *  - Maps search/directions spend a metered provider: signed-in only, per-user limits.
+ *  - Maps search/directions spend a metered provider: visitor/global and per-user limits.
  *  - Meets guest seats: a name or a visible participant identity is never proof of a seat.
  *  - Drive public links: a link opens only an item its creator owns.
  * Server functions run through their real middleware chain (including the generated
@@ -20,6 +20,9 @@ const state = vi.hoisted(() => ({
   tables: {} as Record<string, Record<string, unknown>[]>,
   quotaCalls: [] as Record<string, unknown>[],
   quotaError: false,
+  publicQuotaCalls: [] as Record<string, unknown>[],
+  publicCounts: {} as Record<string, number>,
+  publicQuotaError: false,
 }));
 
 // The build step normally hands each handler to the server runtime; without it, do the same here
@@ -72,7 +75,14 @@ vi.mock("@/integrations/supabase/client.server", () => {
   // Mirrors public.consume_service_quota: one counter per user and service.
   const used = new Map<string, number>();
   const rpc = async (_fn: string, args: Record<string, unknown>) => {
-    if (_fn === "consume_public_quota") return { data: true, error: null }; // public join limits are covered in security-pass.test.ts
+    if (_fn === "consume_public_quota") {
+      state.publicQuotaCalls.push(args);
+      if (state.publicQuotaError) return { data: null, error: new Error("down") };
+      const bucket = String(args["_bucket"]);
+      const n = (state.publicCounts[bucket] ?? 0) + 1;
+      state.publicCounts[bucket] = n;
+      return { data: n <= Number(args["_limit"]), error: null };
+    }
     state.quotaCalls.push(args);
     if (state.quotaError) return { data: null, error: { message: "down" } };
     const key = `${args["_user_id"]}:${args["_service"]}`;
@@ -86,6 +96,7 @@ vi.mock("@/integrations/supabase/client.server", () => {
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getRouteFn, searchPlacesFn } from "@/lib/maps.functions";
+import { bookingPlaceFn } from "@/lib/booking.functions";
 import { consumeMapsQuota, MAPS_LIMITS } from "@/lib/maps.server";
 import { getJoinToken, joinStatus, requestJoin } from "@/lib/meet.functions";
 import { ticketHash } from "@/lib/meet-join.server";
@@ -124,21 +135,40 @@ beforeEach(() => {
   state.tables = {};
   state.quotaCalls = [];
   state.quotaError = false;
+  state.publicQuotaCalls = []; state.publicCounts = {}; state.publicQuotaError = false;
   (supabaseAdmin as any).resetQuota();
   fetchMock.mockClear();
   vi.stubGlobal("fetch", fetchMock);
 });
 
-describe("Maps search and directions are signed-in only and limited per user", () => {
+describe("Maps public access is capped and signed-in limits remain per user", () => {
   const route = (n: number) => ({ mode: "car" as const, from: [-96.4 + n / 1000, 33.9] as [number, number], to: [-96.3, 34] as [number, number] });
 
-  it("refuses a signed-out caller before any counter or provider call", async () => {
-    for (const [fn, data] of [[searchPlacesFn, { q: "signed out search" }], [getRouteFn, route(900)]] as const) {
-      const out = await call(fn, data);
-      expect(String(out.error)).toMatch(/Unauthorized/);
-      expect(out.result).toBeUndefined();
-    }
+  it("serves signed-out search and routes only after visitor and global counters", async () => {
+    expect((await call(searchPlacesFn, { q: "signed out search" })).result).toHaveLength(1);
+    expect((await call(getRouteFn, route(900))).result).toMatchObject({ distance: 10 });
     expect(state.quotaCalls).toHaveLength(0);
+    expect(state.publicQuotaCalls.map((a) => a["_limit"])).toEqual([30, 100, 2000, 10, 30, 500]);
+    expect(mapboxCalls()).toBe(2);
+  });
+
+  it("blocks visitor hourly and global ceilings before the provider", async () => {
+    for (let i = 0; i < 10; i++) expect((await call(getRouteFn, route(5000 + i))).error).toBeUndefined();
+    fetchMock.mockClear();
+    expect(String((await call(getRouteFn, route(5011))).error)).toContain("Sign in to keep searching");
+    expect(mapboxCalls()).toBe(0);
+    state.publicCounts = { "mapsSearch:all:86400": 2000 };
+    expect(String((await call(searchPlacesFn, { q: "global blocked" })).error)).toContain("Sign in to keep searching");
+    expect(mapboxCalls()).toBe(0);
+    const dailyBucket = String(state.publicQuotaCalls.find((a) => String(a["_bucket"]).startsWith("mapsSearch:") && a["_limit"] === 100)?.["_bucket"]);
+    state.publicCounts = { [dailyBucket]: 100 };
+    expect(String((await call(searchPlacesFn, { q: "daily blocked" })).error)).toContain("Sign in to keep searching");
+    expect(mapboxCalls()).toBe(0);
+  });
+
+  it("fails closed for visitors if durable counters are unavailable", async () => {
+    state.publicQuotaError = true;
+    expect((await call(searchPlacesFn, { q: "counter unavailable" })).error).toBeDefined();
     expect(mapboxCalls()).toBe(0);
   });
 
@@ -315,5 +345,38 @@ describe("Drive public links open only items their creator owns", () => {
     state.tables = { drive_links: [link], drive_items: [item(USER_A)] };
     const { result } = await call(openPublicLink, { token });
     expect(result).toEqual({ status: "gone" });
+  });
+});
+
+
+describe("Booking maps use only a published host location", () => {
+  function page(active = true, kind = "in_person") {
+    state.tables["booking_pages"] = [{ id: "page-id", slug: "public-page", active }];
+    state.tables["booking_event_types"] = [{ page_id: "page-id", slug: "visit", active: true, location_kind: kind, location_detail: "Host public address" }];
+  }
+  it("allows guests and queries the host address, not visitor text", async () => {
+    page();
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "visit" })).result).toEqual({ lat: 33.99, lng: -96.37 });
+    const url = String(fetchMock.mock.calls[0]?.[0]);
+    expect(new URL(url).searchParams.get("q")).toBe("Host public address");
+    expect(state.publicQuotaCalls.map((a) => a["_limit"])).toEqual([60, 2000]);
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "visit", address: "Arbitrary address" })).error).toBeDefined();
+    expect(mapboxCalls()).toBe(1);
+  });
+  it("does not look up inactive pages, missing types or remote meetings", async () => {
+    page(false);
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "visit" })).result).toBeNull();
+    page();
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "missing" })).result).toBeNull();
+    page(true, "video");
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "visit" })).result).toBeNull();
+    expect(mapboxCalls()).toBe(0);
+  });
+  it("fails closed at the global ceiling and on counter failure", async () => {
+    page(); state.publicCounts["bookingMap:all:86400"] = 2000;
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "visit" })).error).toBeDefined();
+    state.publicQuotaError = true;
+    expect((await call(bookingPlaceFn, { page: "public-page", type: "visit" })).error).toBeDefined();
+    expect(mapboxCalls()).toBe(0);
   });
 });

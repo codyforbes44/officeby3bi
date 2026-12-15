@@ -4,6 +4,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { ArrowRight, CalendarDays, Check, HardDrive, Mail, MapPin, Plug, ShieldCheck, Smartphone, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
+import ogPreview from "@/assets/og-preview.mp4.asset.json";
 import { DomainStart } from "@/components/landing/DomainStart";
 import { Faq } from "@/components/landing/ProductPage";
 import { HomeSuite } from "@/components/landing/HomeSuite";
@@ -18,6 +19,7 @@ import { entryDestination } from "@/lib/entry-routing";
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
 const TITLE = "Ʒʙɪ — Your local AI team in Durant, OK";
 const DESC = "Curious about AI? Ʒʙɪ helps businesses around Durant and beyond set it up, learn it, and get time back. Friendly help, real tools, no hype.";
+const ogVideoUrl = `${BRAND.website}${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -31,10 +33,15 @@ export const Route = createFileRoute("/")({
     { property: "og:description", content: DESC }, { property: "og:type", content: "website" },
     { property: "og:image", content: "https://3bi.io/og.jpg?v=13" }, { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "Ʒʙɪ — Your local AI team in Durant, OK. Mail, Calendar, Drive, Meets and Maps on your own domain." },
+    { property: "og:video", content: ogVideoUrl },
+    { property: "og:video:secure_url", content: ogVideoUrl },
+    { property: "og:video:type", content: "video/mp4" },
+    { property: "og:video:width", content: "1200" },
+    { property: "og:video:height", content: "630" },
     { name: "twitter:image", content: "https://3bi.io/og.jpg?v=13" },
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:url", content: `${BRAND.appWebsite}/` },
-  ], links: [{ rel: "canonical", href: `${BRAND.appWebsite}/` }] }),
+    { property: "og:url", content: `${BRAND.website}/` },
+  ], links: [{ rel: "canonical", href: `${BRAND.website}/` }] }),
   component: Home,
 });
 

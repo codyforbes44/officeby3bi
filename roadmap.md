@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Animated homepage share: inspected five-second 1200×630 cyan loop (459,310 bytes), added public MP4 metadata with existing still fallback and primary-domain canonical; served HTML, public media access, homepage and 210 tests verified; preview only, awaits publish for sharing clients.
 - [x] Security pass (Dec 14 scan: 1 critical, 14 warnings): durable public limits, server-only mail domain registry, file tickets re-checked on every open, owner-only permanent delete, hardened unsubscribe, inbound file checks, Meets room and removed-guest rules; awaits publish.
 - [x] Improve Inbox LCP: list payload reduced from 2,739,782 to 80,566 bytes (97%); full selected-message reading, desktop/phone and both themes verified; draft body loading/error safety covered by tests; 106 tests pass. Publish and collect fresh traffic to confirm real-visitor p75 improvement.
 - [ ] Restore hello@companimates.com sending/receiving: existing mailbox and enabled Resend webhook checked; blocked on user adding five missing GoDaddy DNS records, then domain verification and approved send/reply test.

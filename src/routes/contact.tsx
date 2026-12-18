@@ -6,8 +6,8 @@ import { InquiryForm } from "@/components/landing/InquiryForm";
 import { CtaBand, Faq } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
 
-const TITLE = "Contact Ʒʙɪ — Durant, OK";
-const DESC = "Call or text 580-217-8444, email support@3bi.io, or send us a message. Local AI resources and 3ʙɪ support in Durant, Bryan County and Texoma.";
+const TITLE = "Contact Ʒʙɪ — Support and setup help";
+const DESC = "Email support@3bi.io, call +1 580-217-8444, or send a message. Support and setup help for Ʒʙɪ customers in the US and around the world.";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
@@ -18,10 +18,10 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: `${BRAND.appWebsite}/contact` },
+      { property: "og:url", content: `${BRAND.website}/contact` },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/contact` }],
+    links: [{ rel: "canonical", href: `${BRAND.website}/contact` }],
   }),
   component: ContactPage,
 });
@@ -36,8 +36,8 @@ const WAYS = [
     href: `mailto:${BRAND.supportEmail}`,
     cta: "Open your mail app",
   },
-  { icon: Phone, t: "Give us a call", d: BRAND.phone, href: BRAND.callHref, cta: "Call us" },
-  { icon: MessageCircle, t: "Send a text", d: BRAND.phone, href: BRAND.smsHref, cta: "Text us" },
+  { icon: Phone, t: "Give us a call", d: BRAND.phoneIntl, href: BRAND.callHref, cta: "Call us" },
+  { icon: MessageCircle, t: "Send a text", d: BRAND.phoneIntl, href: BRAND.smsHref, cta: "Text us" },
   {
     icon: MessagesSquare,
     t: "Send a request",
@@ -64,12 +64,13 @@ function ContactPage() {
           <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Contact</p>
             <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Talk to a <span className="text-primary">human</span>.</h1>
-            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Need help with Ʒʙɪ or local AI resources? We're {BRAND.name}, based in {BRAND.location}, serving Bryan County and the Texoma region. Call, text or send us a message.</p>
+            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Need help with Ʒʙɪ or getting your business set up? Email us from anywhere, or call, text or send a message.</p>
           </div>
         </section>
 
         <section aria-labelledby="ways-h" className="border-t border-border/60">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <p className="mb-4 text-sm text-muted-foreground">{BRAND.headquarters}. Support is in English. Email us worldwide; phone and text support is coordinated in US Central time.</p>
             <h2 id="ways-h" className={H2}>Ways to reach us</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Pick whichever is easiest — they all end up in the same place.</p>
             <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:gap-4">

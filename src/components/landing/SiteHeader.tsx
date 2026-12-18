@@ -71,6 +71,7 @@ export function SiteHeader() {
               </ul>
             </div>
           </div>
+          <Button asChild variant="ghost"><Link to="/business" hash="pricing">Pricing</Link></Button>
           <Button asChild variant="ghost" className="hidden xl:inline-flex"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
           <Button asChild variant="ghost" className="hidden xl:inline-flex"><Link to="/resources" activeProps={{ className: "text-primary" }}>Resources</Link></Button>
           <Button asChild variant="ghost"><a href={OS_URL} target="_blank" rel="noopener" className="gap-1.5">3ʙɪ OS<span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-primary-foreground">New</span></a></Button>
@@ -82,7 +83,7 @@ export function SiteHeader() {
           ) : (
             <>
               <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to="/auth">Sign in</Link></Button>
-              <Button asChild className="h-11 px-3 sm:px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Get started</Link></Button>
+              <Button asChild className="h-11 px-3 sm:px-4 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Start free</Link></Button>
             </>
           )}
           <Sheet open={open} onOpenChange={setOpen}>
@@ -116,6 +117,7 @@ export function SiteHeader() {
                 {PARENT_LINKS.map((l) => <li key={l.to}><Link to={l.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl border border-border px-3 text-sm font-medium active:bg-accent">{l.label}</Link></li>)}
               </ul>
               <div className="mt-4 grid gap-2">
+                <Link to="/business" hash="pricing" onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 font-medium active:bg-accent">Pricing</Link>
                 <Link to="/contact" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent"><LifeBuoy className="h-5 w-5 text-primary" aria-hidden /> Contact support</Link>
                 <a href={BRAND.website} className="flex min-h-12 items-center px-3 text-sm text-muted-foreground">Part of {BRAND.name}</a>
                 <Link to="/install" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">

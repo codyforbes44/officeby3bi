@@ -57,7 +57,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
 }
 
 export function legalHead(path: string, title: string, description: string) {
-  const url = `${BRAND.appWebsite}${path}`;
+  const url = `${BRAND.website}${path}`;
   return {
     meta: [
       { title: `${title} — Ʒʙɪ` },

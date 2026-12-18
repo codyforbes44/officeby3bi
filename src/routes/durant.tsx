@@ -9,17 +9,17 @@ const ld = {
   "@type": "ProfessionalService",
   "@id": `${BRAND.website}/#durant`,
   name: BRAND.name,
-  url: `${BRAND.appWebsite}/durant`,
+  url: `${BRAND.website}/durant`,
   telephone: BRAND.telephone,
   email: BRAND.supportEmail,
-  description: BRAND.description,
+  description: "Local AI resources for small businesses and everyday operators, based in Durant, OK, serving Bryan County and the Texoma region.",
   address: { "@type": "PostalAddress", addressLocality: "Durant", addressRegion: "OK", addressCountry: "US" },
   areaServed: ["Durant, OK", "Bryan County, OK", "Texoma region"],
   parentOrganization: { "@id": `${BRAND.website}/#organization` },
 };
 
 export const Route = createFileRoute("/durant")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => ({ ...pageHead("/durant", "Local AI help in Durant, OK — Ʒʙɪ", "Ʒʙɪ is your local AI team in Durant, OK, helping businesses across Bryan County and the Texoma region set up AI, websites and apps."), scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }] }),
   component: Durant,
 });

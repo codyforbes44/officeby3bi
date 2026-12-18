@@ -3,13 +3,13 @@ import { ArrowRight, AtSign, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
-import { HeroBackdrop, Faq } from "@/components/landing/ProductPage";
+import { HeroBackdrop, Faq, CtaBand } from "@/components/landing/ProductPage";
 import mailShowcase from "@/assets/mail-showcase.jpg";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "How to set up email with your own domain — 3ʙɪ Mail";
 const DESCRIPTION = "Connect business email to a domain you already own. Learn what DNS records do, how to keep existing email working, and how to set up addresses, aliases and AI summaries in 3ʙɪ Mail.";
-const URL = `${BRAND.appWebsite}/how-to-set-up-email-with-own-domain`;
+const URL = `${BRAND.website}/how-to-set-up-email-with-own-domain`;
 
 export const Route = createFileRoute("/how-to-set-up-email-with-own-domain")({
   staticData: { sitemap: true },
@@ -50,7 +50,7 @@ function DomainEmailGuide() {
           <h1 className="mt-4 max-w-3xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl">How to set up email<br className="hidden sm:block" /> with your own domain.</h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Use an address that belongs to your business. Keep your domain where it is, connect its mail records and test delivery before making the move.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild className="min-h-11"><Link to="/auth">Set up your email <ArrowRight className="size-4" aria-hidden /></Link></Button>
+            <Button asChild className="min-h-11"><Link to="/auth" search={{ mode: "up" }}>Start free <ArrowRight className="size-4" aria-hidden /></Link></Button>
             <Button asChild variant="outline" className="min-h-11"><Link to="/products/mail">Explore 3ʙɪ Mail</Link></Button>
           </div>
         </div>
@@ -84,6 +84,7 @@ function DomainEmailGuide() {
         { q: "Why can I send but not receive?", a: "Sending authentication and incoming routing use different records. Check the receiving MX record for the exact domain or subdomain, then send a fresh test from another provider." },
         { q: "Is an alias a separate mailbox?", a: "No. An alias delivers into the existing mailbox you select. A separate mailbox is a different address setup." },
       ]} />
+      <CtaBand />
     </main>
     <SiteFooter />
   </div>;

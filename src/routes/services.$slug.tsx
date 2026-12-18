@@ -16,7 +16,7 @@ export const Route = createFileRoute("/services/$slug")({
   head: ({ params, loaderData }) => {
     const s = SERVICES.find((x) => x.slug === (loaderData?.slug ?? params.slug));
     if (!s) return { meta: [{ title: "Service not found — Ʒʙɪ" }, { name: "robots", content: "noindex" }] };
-    return pageHead(`/services/${s.slug}`, `${s.name} in Durant, OK — Ʒʙɪ`, `${s.tag} ${s.intro}`.slice(0, 158));
+    return pageHead(`/services/${s.slug}`, `${s.name} — Ʒʙɪ`, `${s.tag} ${s.intro}`.slice(0, 158));
   },
   component: ServicePage,
 });
@@ -25,7 +25,7 @@ function ServicePage() {
   const { slug } = Route.useLoaderData();
   const s = SERVICES.find((x) => x.slug === slug)!;
   return (
-    <ParentShell eyebrow={`Durant, OK · ${s.name}`} title={s.name} intro={`${s.tag} ${s.intro}`}>
+    <ParentShell eyebrow={`${s.name}`} title={s.name} intro={`${s.tag} ${s.intro}`}>
       <section aria-labelledby="inc-h" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="inc-h" className={H2}>What's included</h2>

@@ -9,7 +9,7 @@ const ld = {
   "@type": "ProfessionalService",
   "@id": `${BRAND.website}/#texoma`,
   name: BRAND.name,
-  url: `${BRAND.appWebsite}/texoma`,
+  url: `${BRAND.website}/texoma`,
   telephone: BRAND.telephone,
   email: BRAND.supportEmail,
   description: "Turnover and guest services, hospitality staffing marketing, AI guest communications and local marketing for businesses around the Hard Rock Hotel at Lake Texoma and the Pointe Vista corridor.",
@@ -19,7 +19,7 @@ const ld = {
 };
 
 export const Route = createFileRoute("/texoma")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => ({
     ...pageHead(
       "/texoma",

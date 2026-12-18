@@ -24,10 +24,10 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Sign in — Ʒʙɪ" },
       { property: "og:description", content: "Sign in or create your 3ʙɪ account for Mail, Calendar, Drive, Meets and Maps." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: `${BRAND.appWebsite}/auth` },
+      { property: "og:url", content: `${BRAND.website}/auth` },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/auth` }],
+    links: [{ rel: "canonical", href: `${BRAND.website}/auth` }],
   }),
   component: AuthPage,
 });
@@ -129,7 +129,7 @@ function AuthPage() {
             ))}
           </ul>
         </div>
-        <a href={BRAND.website} className="text-xs text-muted-foreground">Part of {BRAND.name} · {BRAND.location}</a>
+        <a href={BRAND.website} className="text-xs text-muted-foreground">Part of {BRAND.name}</a>
       </div>
       <div className="relative flex flex-col items-center justify-center bg-[image:var(--gradient-hero)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
         <a href="/" className="mb-8 flex items-center gap-2 font-display text-2xl font-bold lg:hidden">
@@ -140,7 +140,7 @@ function AuthPage() {
           <div>
             <h2 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
             <p className="text-sm text-muted-foreground">
-              {mode === "in" ? "Sign in to Mail, Calendar, Drive, Meets and Maps." : "Free to start. No domain transfer."}
+              {mode === "in" ? "Sign in to Mail, Calendar, Drive, Meets and Maps." : "Free during early access. No card required."}
             </p>
             {search.domain && (
               <p className="mt-3 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
@@ -186,7 +186,7 @@ function AuthPage() {
         </form>
         <div className="mt-5 flex max-w-sm flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
-          <a href={BRAND.callHref}>{BRAND.phone}</a>
+          <a href={BRAND.callHref}>{BRAND.phoneIntl}</a>
           <a href={BRAND.smsHref}>Text us</a>
           <Link to="/how-to-set-up-email-with-own-domain" className="w-full text-center hover:text-primary">How to set up email with your own domain</Link>
         </div>

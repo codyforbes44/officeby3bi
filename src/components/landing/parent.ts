@@ -18,7 +18,7 @@ export type Service = { slug: string; name: string; tag: string; intro: string; 
 
 export const SERVICES: Service[] = [
   { slug: "ai-setup", name: "AI Setup & Training", tag: "Brand new to AI? We'll get you set up and comfortable.", icon: Sparkles,
-    intro: "We sit down with you — in Durant or online — pick the AI tools that fit your work, set them up on your accounts, and show you how to use them day to day.",
+    intro: "We meet with you by video or phone, pick the AI tools that fit your work, set them up on your accounts, and show you how to use them day to day.",
     includes: ["A walkthrough of what AI can and can't do for you", "Accounts set up in your name", "Hands-on training for you and your team", "Simple cheat sheets to keep"],
     faq: [{ q: "I know nothing about AI. Is that okay?", a: "That's exactly who this is for. We start from zero and go at your pace." }, { q: "Can my staff join?", a: "Yes. We can train one person or the whole team." }] },
   { slug: "websites", name: "Websites", tag: "Fast, good-looking sites that bring in customers.", icon: MonitorSmartphone,
@@ -84,7 +84,7 @@ export const TEAM: TeamMember[] = [
     role: "Founder, Ʒʙɪ",
     monogram: "C",
     ai: false,
-    bio: "Cody Forbes started Ʒʙɪ in Durant, OK. He works directly with customers on plans and builds, and is a Google Certified Developer.",
+    bio: "Cody Forbes founded Ʒʙɪ. He works directly with customers on plans and builds, and is a Google Certified Developer.",
   },
 ];
 

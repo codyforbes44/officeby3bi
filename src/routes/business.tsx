@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "3ʙɪ for Business — Pricing, support and about us";
-const DESC = "Ʒʙɪ brings mail, bookings, files, meetings and maps together. Local AI resources and friendly support from Durant, OK, for Bryan County and Texoma.";
+const DESC = "Mail, bookings, files, meetings and maps on your own domain. Free during early access, with setup help for businesses in the US and worldwide.";
 
 export const Route = createFileRoute("/business")({
   staticData: { sitemap: true },
@@ -19,9 +19,9 @@ export const Route = createFileRoute("/business")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { property: "og:url", content: `${BRAND.appWebsite}/business` },
+      { property: "og:url", content: `${BRAND.website}/business` },
     ],
-    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/business` }],
+    links: [{ rel: "canonical", href: `${BRAND.website}/business` }],
   }),
   component: BusinessPage,
 });
@@ -83,7 +83,7 @@ function BusinessPage() {
                   <li key={i} className="flex gap-2 text-sm"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />{i}</li>
                 ))}
               </ul>
-              <Button asChild size="lg" className="mt-6 h-12 w-full sm:w-auto"><Link to="/auth">Start free</Link></Button>
+              <Button asChild size="lg" className="mt-6 h-12 w-full sm:w-auto"><Link to="/auth" search={{ mode: "up" }}>Start free</Link></Button>
             </div>
           </div>
         </section>
@@ -107,7 +107,7 @@ function BusinessPage() {
         <section id="about" aria-labelledby="about-h" className="scroll-mt-20 border-t border-border/60">
           <div className={SEC}>
             <h2 id="about-h" className={H2}>About {BRAND.name}</h2>
-            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">{BRAND.name} is your local AI resources provider in {BRAND.location}. We help small businesses and everyday operators across Bryan County and the Texoma region make work simpler. Ʒʙɪ brings mail, bookings, files, meetings and maps together on your own domain.</p>
+            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">{BRAND.name} is a US-based team helping independent professionals and small businesses around the world make work simpler. Ʒʙɪ brings mail, bookings, files, meetings and maps together on your own domain.</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-3">
               {VALUES.map((v) => (
                 <li key={v.t} className="rounded-2xl border border-border bg-card p-5">
@@ -117,8 +117,8 @@ function BusinessPage() {
                 </li>
               ))}
             </ul>
-            <dl className="mt-8 grid grid-cols-3 gap-3 text-center sm:max-w-xl">
-              {[["Based in", BRAND.location], ["Serving", "Bryan County"], ["Region", "Texoma"]].map(([k, v]) => (
+            <dl className="mt-8 grid gap-3 text-center sm:grid-cols-3 sm:max-w-xl">
+              {[["Based in", "United States"], ["Serving", "Customers worldwide"], ["Support", "Email, phone and video"]].map(([k, v]) => (
                 <div key={k} className="rounded-xl border border-border p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 text-sm font-semibold">{v}</dd></div>
               ))}
             </dl>

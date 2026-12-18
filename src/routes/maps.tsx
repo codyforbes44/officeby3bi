@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { getRoute, searchPlaces, type Place, type RouteResult } from "@/lib/maps-client";
 import { clearRecent, fmtDist, haversine, pushRecent, readRecent } from "@/lib/maps-format";
+import { BRAND } from "@/lib/brand";
 
 const search = z.object({
   q: z.string().max(200).optional(),
@@ -35,7 +36,9 @@ export const Route = createFileRoute("/maps")({
         { title }, { name: "description", content: desc },
         { property: "og:title", content: title }, { property: "og:description", content: desc },
         { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: `${BRAND.website}/maps` },
       ],
+      links: [{ rel: "canonical", href: `${BRAND.website}/maps` }],
     };
   },
   component: MapsPage,

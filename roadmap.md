@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Reposition public pages for US/international customers with direct free sign-ups, worldwide company metadata and primary-domain canonicals; local pages reachable but unlinked and excluded from sitemap; 30 pages checked on desktop/phone, sign-up and Pricing navigation verified, 235 tests and production build pass; preview only.
 - [x] Restore signed-out Maps and booking maps with durable visitor/global limits, booking-only geocoding and fallback directions; 234 tests and production build pass, real signed-out search/routes verified; preview only.
 - [x] Animated homepage share: inspected five-second 1200×630 cyan loop (459,310 bytes), added public MP4 metadata with existing still fallback and primary-domain canonical; served HTML, public media access, homepage and 210 tests verified; preview only, awaits publish for sharing clients.
 - [x] Security pass (Dec 14 scan: 1 critical, 14 warnings): durable public limits, server-only mail domain registry, file tickets re-checked on every open, owner-only permanent delete, hardened unsubscribe, inbound file checks, Meets room and removed-guest rules; awaits publish.

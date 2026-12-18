@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { MapPin, Phone } from "lucide-react";
+import { Globe2, Phone } from "lucide-react";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { CtaBand } from "./ProductPage";
@@ -10,7 +10,7 @@ import { BRAND } from "@/lib/brand";
 export const H2 = "font-display text-2xl font-semibold sm:text-4xl";
 
 export function pageHead(path: string, title: string, desc: string) {
-  const url = `${BRAND.appWebsite}${path}`;
+  const url = `${BRAND.website}${path}`;
   return {
     meta: [
       { title }, { name: "description", content: desc },
@@ -30,10 +30,10 @@ export function ParentShell({ eyebrow, title, intro, children }: { eyebrow: stri
         <section className="relative">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
           <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16">
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><MapPin className="size-3.5" aria-hidden /> {eyebrow}</p>
+            <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Globe2 className="size-3.5" aria-hidden /> {eyebrow}</p>
             <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
             <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">{intro}</p>
-            <p className="mt-5 text-sm text-muted-foreground">Rather talk? <a href={BRAND.callHref} className="inline-flex min-h-10 items-center gap-1 font-medium text-primary hover:underline"><Phone className="size-4" aria-hidden />Call or text {BRAND.phone}</a></p>
+            <p className="mt-5 text-sm text-muted-foreground">Rather talk? <a href={BRAND.callHref} className="inline-flex min-h-10 items-center gap-1 font-medium text-primary hover:underline"><Phone className="size-4" aria-hidden />Call or text {BRAND.phoneIntl}</a></p>
           </div>
         </section>
         {children}

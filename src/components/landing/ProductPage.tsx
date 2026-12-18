@@ -140,14 +140,15 @@ export function CtaBand() {
   return (
     <section className="border-t border-border/60">
       <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:px-6 md:py-24">
-        <h2 className="text-balance font-display text-3xl font-semibold sm:text-4xl">Start with <span className="text-primary">your domain</span>.</h2>
+        <h2 className="text-balance font-display text-3xl font-semibold sm:text-4xl">Start free. <span className="text-primary">Make it yours.</span></h2>
         <p className="mt-3 text-muted-foreground">Mail, Calendar, Drive, Meets and Maps — one account.</p>
         <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          {["Free to start", "No domain transfer", "Any domain provider"].map((x) => (
+          {["Free during early access", "No card required", "No domain transfer"].map((x) => (
             <li key={x} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" aria-hidden />{x}</li>
           ))}
         </ul>
-        <div className="mt-7 flex w-full justify-center"><DomainStart id="cta-domain" /></div>
+        <Button asChild size="lg" className="mt-7 h-12"><Link to="/auth" search={{ mode: "up" }}>Start free <ArrowRight className="size-4" aria-hidden /></Link></Button>
+        <p className="mt-3 text-sm text-muted-foreground">Connect your domain when you're ready.</p>
         <Button asChild variant="link" className="mt-2"><Link to="/auth">Already have an account? Sign in</Link></Button>
       </div>
     </section>
@@ -157,7 +158,7 @@ export function CtaBand() {
 export function productHead(title: string, description: string, image?: string) {
   const img = image ? `https://3bi.io/${image}?v=11` : undefined;
   const product = image?.replace(/^og-/, "").replace(/\.jpg$/, "");
-  const url = product ? `${BRAND.appWebsite}/products/${product}` : undefined;
+  const url = product ? `${BRAND.website}/products/${product}` : undefined;
   return {
     meta: [
       { title },

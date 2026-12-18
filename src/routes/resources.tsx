@@ -3,12 +3,13 @@ import { useMemo, useState } from "react";
 import { ExternalLink, Search, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SiteHeader } from "@/components/landing/SiteHeader";
+import { CtaBand } from "@/components/landing/ProductPage";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { RESOURCES, RESOURCE_CATEGORIES } from "@/components/landing/resources";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "AI & Partner Resources — Ʒʙɪ";
-const DESC = "AI tools and partner picks from Ʒʙɪ (3BI), your local AI resources provider in Durant, OK, serving Bryan County and the Texoma region.";
+const DESC = "AI tools and partner picks from Ʒʙɪ (3BI) for independent professionals, small teams and everyday operators worldwide.";
 
 export const Route = createFileRoute("/resources")({
   staticData: { sitemap: true },
@@ -20,9 +21,9 @@ export const Route = createFileRoute("/resources")({
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: `${BRAND.appWebsite}/resources` },
+      { property: "og:url", content: `${BRAND.website}/resources` },
     ],
-    links: [{ rel: "canonical", href: `${BRAND.appWebsite}/resources` }],
+    links: [{ rel: "canonical", href: `${BRAND.website}/resources` }],
   }),
   component: ResourcesPage,
 });
@@ -90,6 +91,7 @@ function ResourcesPage() {
           <p className="mt-10 text-muted-foreground">No tools match that search.</p>
         )}
       </main>
+      <CtaBand />
       <SiteFooter />
     </div>
   );

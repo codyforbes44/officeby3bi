@@ -15,8 +15,8 @@ export function SiteFooter() {
           <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive, Meets and Maps on the domain you already own.</p>
           <ul className="break-words text-muted-foreground">
             <li><a href={`mailto:${BRAND.supportEmail}`} className={link}>{BRAND.supportEmail}</a></li>
-            <li><a href={BRAND.callHref} className={link}>Call {BRAND.phone}</a></li>
-            <li><a href={BRAND.smsHref} className={link}>Text {BRAND.phone}</a></li>
+            <li><a href={BRAND.callHref} className={link}>Call {BRAND.phoneIntl}</a></li>
+            <li><a href={BRAND.smsHref} className={link}>Text {BRAND.phoneIntl}</a></li>
           </ul>
         </div>
         <nav aria-label="Products">
@@ -31,8 +31,6 @@ export function SiteFooter() {
             <li><Link to="/solutions" className={link}>All 8 tools</Link></li>
             <li><Link to="/services" className={link}>Services</Link></li>
             <li><Link to="/projects" className={link}>Projects</Link></li>
-            <li><Link to="/durant" className={link}>Durant, OK</Link></li>
-            <li><Link to="/texoma" className={link}>Lake Texoma</Link></li>
             <li><Link to="/get-started" className={link}>Find the right tool</Link></li>
             <li><a href={GOOGLE_DEV_URL} target="_blank" rel="noopener" className={link}>Built by a Google Certified Developer</a></li>
           </ul>
@@ -50,7 +48,7 @@ export function SiteFooter() {
             <li><Link to="/integrations" className={link}>Integrations</Link></li>
             <li><Link to="/resources" className={link}>AI resources</Link></li>
             <li><Link to="/install" className={link}>Download 3ʙɪ</Link></li>
-            <li><Link to="/auth" search={{ mode: "up" }} className={link}>Get started</Link></li>
+            <li><Link to="/auth" search={{ mode: "up" }} className={link}>Start free</Link></li>
             <li><Link to="/business" className={link}>Business</Link></li>
             <li><Link to="/team" className={link}>Team</Link></li>
             <li><Link to="/contact" className={link}>Contact</Link></li>
@@ -70,7 +68,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-border/60">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">© {year} {BRAND.name}. All rights reserved. · {BRAND.location}</p>
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">© {year} {BRAND.name}. All rights reserved.</p>
       </div>
     </footer>
   );

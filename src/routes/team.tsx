@@ -6,7 +6,7 @@ import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/team")({
   staticData: { sitemap: true },
-  head: () => pageHead("/team", "Team — Snow, Chief Operating Officer of Ʒʙɪ", "Meet the team behind Ʒʙɪ in Durant, OK: Snow, an AI executive serving as Chief Operating Officer, and founder Cody Forbes."),
+  head: () => pageHead("/team", "Team — Snow, Chief Operating Officer of Ʒʙɪ", "Meet the team behind Ʒʙɪ: Snow, an AI executive serving as Chief Operating Officer, and founder Cody Forbes."),
   component: Team,
 });
 
@@ -56,7 +56,7 @@ function Team() {
   const lead = SNOW;
   const rest = TEAM.filter((m) => m.id !== lead.id);
   return (
-    <ParentShell eyebrow="Durant, OK · Team" title={<>Who runs <span className="text-primary">Ʒʙɪ</span>.</>} intro="A small operation with clear roles. Snow, an AI executive, runs day-to-day operations; Cody Forbes founded the company and works with customers directly.">
+    <ParentShell eyebrow="Team" title={<>Who runs <span className="text-primary">Ʒʙɪ</span>.</>} intro="A small operation with clear roles. Snow, an AI executive, runs day-to-day operations; Cody Forbes founded the company and works with customers directly.">
       <section aria-labelledby="team-h" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="team-h" className={H2}>The team</h2>
@@ -95,7 +95,7 @@ function Team() {
             </li>
             <li className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold">Call or text</h3>
-              <a href={BRAND.callHref} className="mt-1 inline-flex min-h-10 items-center text-sm text-primary hover:underline">{BRAND.phone}</a>
+              <a href={BRAND.callHref} className="mt-1 inline-flex min-h-10 items-center text-sm text-primary hover:underline">{BRAND.phoneIntl}</a>
             </li>
             <li className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold">Send a message</h3>

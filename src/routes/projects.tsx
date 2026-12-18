@@ -6,7 +6,7 @@ import { PROJECTS, type Project } from "@/components/landing/parent";
 
 export const Route = createFileRoute("/projects")({
   staticData: { sitemap: true },
-  head: () => pageHead("/projects", "Recent work — websites and apps built by Ʒʙɪ", "Browser, SixVox, YouCut, Eskimo Snow, LinkDen, Woody Ford, Xspaces and more — sites and apps built by Ʒʙɪ in Durant, OK."),
+  head: () => pageHead("/projects", "Recent work — websites and apps built by Ʒʙɪ", "Browser, SixVox, YouCut, Eskimo Snow, LinkDen, Woody Ford, Xspaces and more — sites and apps built by Ʒʙɪ."),
   component: Projects,
 });
 
@@ -41,7 +41,7 @@ function Projects() {
   const featured = PROJECTS.filter((p) => p.featured);
   const rest = PROJECTS.filter((p) => !p.featured);
   return (
-    <ParentShell eyebrow="Durant, OK · Projects" title={<>Recent <span className="text-primary">work</span>.</>} intro="A few things we've designed, built and launched for real people and businesses.">
+    <ParentShell eyebrow="Projects" title={<>Recent <span className="text-primary">work</span>.</>} intro="A few things we've designed, built and launched for real people and businesses.">
       <section aria-labelledby="p-h" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="p-h" className={H2}>Featured</h2>

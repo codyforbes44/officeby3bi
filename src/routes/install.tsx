@@ -6,6 +6,7 @@ import { InstallDownloadButton } from "@/components/landing/InstallDownloadButto
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo-icon.png";
 import backdrop from "@/assets/hero-bg.jpg";
+import { CtaBand } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
 
 export const Route = createFileRoute("/install")({
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/install")({
     { property: "og:title", content: "Download 3ʙɪ — Five apps. One icon." },
     { property: "og:description", content: "Get 3ʙɪ on your home screen or desktop, with Mail, Calendar, Drive, Meets and Maps together." },
     { property: "og:type", content: "website" },
-    { property: "og:url", content: `${BRAND.appWebsite}/install` },
+    { property: "og:url", content: `${BRAND.website}/install` },
     { name: "twitter:card", content: "summary_large_image" },
-  ], links: [{ rel: "canonical", href: `${BRAND.appWebsite}/install` }] }),
+  ], links: [{ rel: "canonical", href: `${BRAND.website}/install` }] }),
   component: InstallPage,
 });
 
@@ -64,6 +65,7 @@ function InstallPage() {
           {[{ icon: SquareIcon, title: "On your home screen", text: "Launch 3ʙɪ from your phone’s home screen or your computer’s app menu." }, { icon: Mail, title: "All five apps together", text: "Your inbox, bookings, files, meetings and maps stay together in one installed app." }, { icon: ShieldCheck, title: "Your account, everywhere", text: "Sign in with your existing 3ʙɪ account. No separate account or app-store download needed." }].map(({ icon: Icon, title, text }) => <div key={title} className="border-t border-primary/20 pt-5"><Icon className="size-5 text-primary" aria-hidden /><h3 className="mt-3 font-display font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></div>)}
         </div>
       </section>
+      <CtaBand />
     </main>
     <SiteFooter />
   </div>;

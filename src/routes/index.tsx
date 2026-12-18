@@ -17,8 +17,8 @@ import { BRAND } from "@/lib/brand";
 import { entryDestination } from "@/lib/entry-routing";
 
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
-const TITLE = "Ʒʙɪ — Your local AI team in Durant, OK";
-const DESC = "Curious about AI? Ʒʙɪ helps businesses around Durant and beyond set it up, learn it, and get time back. Friendly help, real tools, no hype.";
+const TITLE = "Ʒʙɪ — Your business, connected";
+const DESC = "Mail, Calendar, Drive, Meets and Maps on your own domain. One free early-access account for independent professionals and small teams worldwide.";
 const ogVideoUrl = `${BRAND.website}${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
     { title: TITLE }, { name: "description", content: DESC }, { property: "og:title", content: TITLE },
     { property: "og:description", content: DESC }, { property: "og:type", content: "website" },
     { property: "og:image", content: "https://3bi.io/og.jpg?v=13" }, { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "Ʒʙɪ — Your local AI team in Durant, OK. Mail, Calendar, Drive, Meets and Maps on your own domain." },
+    { property: "og:image:height", content: "630" }, { property: "og:image:alt", content: "Ʒʙɪ — Your business, connected. Mail, Calendar, Drive, Meets and Maps on your own domain." },
     { property: "og:video", content: ogVideoUrl },
     { property: "og:video:secure_url", content: ogVideoUrl },
     { property: "og:video:type", content: "video/mp4" },
@@ -80,11 +80,11 @@ function Home() {
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
           </div>
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 pb-10 pt-10 text-center sm:px-6 sm:pb-24 sm:pt-16">
-            <p className="mb-4 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Durant, OK · Local AI Resources</p>
-            <h1 className="mt-2 max-w-4xl text-balance font-display text-4xl font-semibold leading-tight sm:text-6xl">Your local AI team,<br /> <span className="text-primary">here to make it simple.</span></h1>
-            <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Curious about AI but not sure where to start? We help businesses around Durant and beyond set it up, learn it, and actually get time back. Friendly help, real tools, no hype.</p>
-            <Button asChild size="lg" className="mt-7 h-12 px-6"><Link to="/get-started">Get started free <ArrowRight className="size-4" aria-hidden /></Link></Button>
-            <p className="mt-4 text-sm text-muted-foreground">Rather talk? <a href="tel:+15802178444" className="font-medium text-primary hover:underline">Call or text 580-217-8444</a></p>
+            <p className="mb-4 inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Mail · Calendar · Drive · Meets · Maps</p>
+            <h1 className="mt-2 max-w-4xl text-balance font-display text-4xl font-semibold leading-tight sm:text-6xl">Your business,<br /> <span className="text-primary">connected.</span></h1>
+            <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Five apps. One account. Your own domain. Bring your email, bookings, files, meetings and directions together — wherever you and your customers work.</p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3"><Button asChild size="lg" className="h-12 px-6"><Link to="/auth" search={{ mode: "up" }}>Create your free account <ArrowRight className="size-4" aria-hidden /></Link></Button><Button asChild variant="outline" size="lg" className="h-12"><Link to="/get-started">Find the right tool</Link></Button></div>
+            <p className="mt-4 text-sm text-muted-foreground">Free during early access · No card required</p>
             <div className="mt-6 flex w-full flex-col items-center gap-3"><HeroWorkflowStrip /><HeroWorkflowCaption /></div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
               <Link to="/auth" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary">Already a customer? Sign in</Link>
@@ -100,16 +100,15 @@ function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="local-heading" className="border-b border-border py-12 sm:py-16">
+        <section aria-labelledby="benefits-heading" className="border-b border-border py-12 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 id="local-heading" className="font-display text-2xl font-semibold sm:text-3xl">Built in Durant, serving Bryan County &amp; Texoma</h2>
+            <h2 id="benefits-heading" className="font-display text-2xl font-semibold sm:text-3xl">Why businesses choose Ʒʙɪ</h2>
             <ul className="mt-6 grid gap-3 md:grid-cols-3">
-              {[["Local & reachable", "We're right here in Durant. Call, text or grab coffee — you'll talk to a real person."], ["No jargon", "We explain things like a friend would."], ["You own it", "Your domain, your data, your accounts. No lock-in."]].map(([t, d]) => <li key={t} className="rounded-2xl border border-border bg-card p-5"><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>)}
+              {[["Works wherever you do", "Work in your browser, on phone or computer. Booking guests see times in their own time zone."], ["No jargon", "We explain things like a friend would."], ["You own it", "Your domain, your data, your accounts. No lock-in."]].map(([t, d]) => <li key={t} className="rounded-2xl border border-border bg-card p-5"><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-muted-foreground">{d}</p></li>)}
             </ul>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <Link to="/solutions" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">More from Ʒʙɪ: all 8 tools →</Link>
               <Link to="/services" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Services →</Link>
-              <Link to="/durant" className="inline-flex min-h-11 items-center text-muted-foreground hover:text-primary">About us in Durant</Link>
             </div>
           </div>
         </section>
@@ -121,6 +120,7 @@ function Home() {
               <p className="max-w-lg text-sm leading-6 text-muted-foreground">Start with the app you need today. The rest are already here when your work needs them.</p>
             </div>
             <HomeSuite />
+            <div className="mt-8"><Button asChild className="h-12"><Link to="/auth" search={{ mode: "up" }}>Start free <ArrowRight className="size-4" aria-hidden /></Link></Button><p className="mt-2 text-sm text-muted-foreground">One account opens all five apps. No card required.</p></div>
           </div>
         </section>
 
@@ -135,6 +135,7 @@ function Home() {
               {workflow.map((item, index) => <li key={item.title} className="relative flex gap-4 border-t border-primary/20 py-5 md:block md:py-6"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><item.icon className="size-5" aria-hidden /></span><div className="md:mt-5"><p className="text-xs text-primary">0{index + 1}</p><h3 className="mt-2 font-display text-base font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.detail}</p></div></li>)}
             </ol>
             <div className="mt-8 grid gap-4 border-t border-border pt-6 sm:grid-cols-[1fr_auto] sm:items-center"><div className="flex gap-3"><Plug className="mt-1 size-5 shrink-0 text-primary" aria-hidden /><p className="max-w-2xl text-sm leading-6 text-muted-foreground">Keep familiar tools, too. Connect Gmail, use compatible calendar invites, and explore Mail AI integrations with review-before-apply organization.</p></div><Button asChild variant="outline" className="h-11"><Link to="/integrations">Explore integrations <ArrowRight className="size-4" aria-hidden /></Link></Button></div>
+            <Button asChild className="mt-8 h-12"><Link to="/auth" search={{ mode: "up" }}>Start free <ArrowRight className="size-4" aria-hidden /></Link></Button>
           </div>
         </section>
 
@@ -179,12 +180,12 @@ function Home() {
               <a href="https://sixvox.3bi.io" target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
                 <h3 className="font-display text-xl font-semibold group-hover:text-primary">SixVox</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">AI voice and texting for your business phone line.</p>
-                <p className="mt-4 text-xs font-medium text-primary">Plans from $29/mo</p>
+                <p className="mt-4 text-xs font-medium text-primary">Plans from US$29/mo</p>
               </a>
               <a href="https://planit.3bi.io" target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
                 <h3 className="font-display text-xl font-semibold group-hover:text-primary">plan.It</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">Your personal planning hub.</p>
-                <p className="mt-4 text-xs font-medium text-primary">Free · Pro $6/mo · Family $10/mo</p>
+                <p className="mt-4 text-xs font-medium text-primary">Free · Pro US$6/mo · Family US$10/mo</p>
               </a>
             </div>
           </div>

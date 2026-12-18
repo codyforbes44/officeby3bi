@@ -3,7 +3,7 @@ import {
   CalendarDays, Captions, Check, DoorOpen, Hand, HardDrive, Lock, MessageSquare, MonitorUp,
   PictureInPicture2, ShieldCheck, Sparkles, Users, Video, Wifi, X,
 } from "lucide-react";
-import { DomainStart } from "@/components/landing/DomainStart";
+import { Button } from "@/components/ui/button";
 import { MeetShowcase } from "@/components/landing/MeetShowcase";
 import { ProductMock } from "@/components/landing/ProductMock";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -177,8 +177,9 @@ function MeetPage() {
             <div className="rounded-3xl border border-primary/40 bg-card p-6 sm:p-10">
               <ShieldCheck className="h-7 w-7 text-primary" aria-hidden />
               <h2 id="signup-h" className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Start meeting in two minutes</h2>
-              <p className="mt-2 text-muted-foreground">Enter your business domain to create your account. You can host your first meeting right away and connect the domain whenever you're ready.</p>
-              <div className="mt-6"><DomainStart id="meet-signup" /></div>
+              <p className="mt-2 text-muted-foreground">Create your free account to host meetings. Connect your domain whenever you're ready.</p>
+              <Button asChild size="lg" className="mt-6 h-12"><Link to="/auth" search={{ mode: "up" }}>Start free</Link></Button>
+              <p className="mt-3 text-sm text-muted-foreground">Free during early access · No card required</p>
               <p className="mt-3 text-sm text-muted-foreground">Already have an account? <Link to="/auth" className="text-primary underline-offset-4 hover:underline">Sign in</Link></p>
             </div>
           </div>

@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
+import { BRAND } from "@/lib/brand";
 import { SERVICES } from "@/components/landing/parent";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
 
-const BASE_URL = "https://officeby3bi.lovable.app";
+const BASE_URL = BRAND.website;
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },

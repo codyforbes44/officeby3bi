@@ -4,13 +4,13 @@ import { SERVICES } from "@/components/landing/parent";
 
 export const Route = createFileRoute("/services/")({
   staticData: { sitemap: true },
-  head: () => pageHead("/services", "Ʒʙɪ services — AI setup, websites and apps in Durant, OK", "AI setup and training, websites, custom apps, automation, security checkups and social marketing for small businesses in Durant, Bryan County and Texoma."),
+  head: () => pageHead("/services", "Ʒʙɪ services — AI setup, websites and apps", "AI setup and training, websites, custom apps, automation, security checkups and social marketing for small businesses in the US and worldwide."),
   component: Services,
 });
 
 function Services() {
   return (
-    <ParentShell eyebrow="Durant, OK · Services" title={<>Want a hand? <span className="text-primary">We do that too.</span></>} intro="Friendly, local help for small businesses around Durant and beyond. Clear prices, plain English, and you own everything we build.">
+    <ParentShell eyebrow="Services" title={<>Want a hand? <span className="text-primary">We do that too.</span></>} intro="Remote help for small businesses in the US and around the world. Clear prices, plain English, and you own everything we build.">
       <section aria-labelledby="svc-h" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="svc-h" className={H2}>What we do</h2>

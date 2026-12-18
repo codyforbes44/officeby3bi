@@ -5,13 +5,13 @@ import { TOOLS } from "@/components/landing/parent";
 
 export const Route = createFileRoute("/solutions")({
   staticData: { sitemap: true },
-  head: () => pageHead("/solutions", "Ʒʙɪ AI tools — 8 ready-to-use apps from Durant, OK", "BookMe, Browser, LinkDen, Ʒʙɪ, OS, PlanIt, SixVox and Voice — ready-to-use AI tools made by Ʒʙɪ in Durant, OK, with local help to set them up."),
+  head: () => pageHead("/solutions", "Ʒʙɪ AI tools — 8 ready-to-use apps", "BookMe, Browser, LinkDen, Ʒʙɪ, OS, PlanIt, SixVox and Voice — ready-to-use AI tools made by Ʒʙɪ, with remote help to set them up."),
   component: Solutions,
 });
 
 function Solutions() {
   return (
-    <ParentShell eyebrow="Durant, OK · Solutions" title={<>Ready-to-use <span className="text-primary">AI tools</span>.</>} intro="Made by Ʒʙɪ. Pick one, try it, and we'll help you set it up — no jargon, and you own your accounts.">
+    <ParentShell eyebrow="Solutions" title={<>Ready-to-use <span className="text-primary">AI tools</span>.</>} intro="Made by Ʒʙɪ. Pick one, try it, and we'll help you set it up — no jargon, and you own your accounts.">
       <section aria-labelledby="tools-h" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="tools-h" className={H2}>All 8 tools</h2>

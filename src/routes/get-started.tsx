@@ -10,7 +10,7 @@ import { getAdvice } from "@/lib/advisor.functions";
 
 export const Route = createFileRoute("/get-started")({
   staticData: { sitemap: true },
-  head: () => pageHead("/get-started", "Get started with Ʒʙɪ — find the right AI tool in 20 seconds", "Answer 3 quick questions or describe your business in your own words, and Ʒʙɪ suggests the AI tools and services that fit. Local help from Durant, OK."),
+  head: () => pageHead("/get-started", "Get started with Ʒʙɪ — find the right AI tool in 20 seconds", "Answer 3 quick questions or describe your business in your own words, and Ʒʙɪ suggests the AI tools and services that fit. Local help."),
   component: GetStarted,
 });
 
@@ -81,7 +81,7 @@ function Advisor() {
 
 function GetStarted() {
   return (
-    <ParentShell eyebrow="Durant, OK · Get started" title={<>Not sure where to start? <span className="text-primary">We'll point you.</span></>} intro="Answer 3 quick questions, or tell us about your business in your own words. Takes about 20 seconds.">
+    <ParentShell eyebrow="Get started" title={<>Not sure where to start? <span className="text-primary">We'll point you.</span></>} intro="Answer 3 quick questions, or tell us about your business in your own words. Takes about 20 seconds.">
       <section aria-labelledby="quiz-h" className="border-t border-border/60">
         <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="quiz-h" className={H2}>Answer 3 quick questions</h2>

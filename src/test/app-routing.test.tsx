@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
+import { sitemapStaticPaths } from "@/lib/sitemap";
 import { routeTree } from "@/routeTree.gen";
 
 // Match routes without running loaders or rendering: loaders may need a server or
@@ -13,5 +14,14 @@ describe("App routing", () => {
     const matches = router.matchRoutes("/");
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+  it("keeps local pages reachable without promoting them in the sitemap", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    for (const path of ["/durant", "/texoma"]) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+      expect(sitemapStaticPaths(router)).not.toContain(path);
+    }
+    expect(sitemapStaticPaths(router)).toContain("/");
+    expect(sitemapStaticPaths(router)).toContain("/business");
   });
 });

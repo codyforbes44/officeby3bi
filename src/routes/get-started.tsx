@@ -10,7 +10,7 @@ import { getAdvice } from "@/lib/advisor.functions";
 
 export const Route = createFileRoute("/get-started")({
   staticData: { sitemap: true },
-  head: () => pageHead("/get-started", "Get started with Ʒʙɪ — find the right AI tool in 20 seconds", "Answer 3 quick questions or describe your business in your own words, and Ʒʙɪ suggests the AI tools and services that fit. Local help."),
+  head: () => pageHead("/get-started", "Get started with Ʒʙɪ — find the right AI tool in 20 seconds", "Answer 3 quick questions or describe your business in your own words, and Ʒʙɪ suggests the AI tools and services that fit. Remote help worldwide."),
   component: GetStarted,
 });
 

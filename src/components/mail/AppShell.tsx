@@ -1,4 +1,4 @@
-import logoIcon from "@/assets/logo-icon.png";
+import logoIcon from "@/assets/3bi-connected-orbit-logo.png.asset.json";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2, Video, Map as MapIcon } from "lucide-react";
@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <>
       <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
-        <img src={logoIcon} alt="" width={28} height={28} className="h-7 w-7" />
+        <img src={logoIcon.url} alt="" width={28} height={28} className="h-7 w-7" />
         <span className="text-primary">3ʙɪ</span>
       </Link>
       <Button className="mb-6 hidden justify-start gap-2 lg:flex" onClick={() => openCompose()}>
@@ -295,7 +295,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <Link to="/mail/$folder" params={{ folder: "inbox" }} className="flex min-w-0 items-center gap-2 font-display text-lg font-bold">
-            <img src={logoIcon} alt="" width={24} height={24} className="h-6 w-6 shrink-0" />
+            <img src={logoIcon.url} alt="" width={24} height={24} className="h-6 w-6 shrink-0" />
             <span className="truncate"><span className="text-primary">3ʙɪ</span></span>
           </Link>
         </header>

@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { InstallDownloadButton } from "@/components/landing/InstallDownloadButton";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/logo-icon.png";
+import logo from "@/assets/3bi-connected-orbit-logo.png.asset.json";
 import backdrop from "@/assets/hero-bg.jpg";
 import { CtaBand } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
@@ -27,7 +27,7 @@ function PhonePreview() {
   return <div aria-label="Illustrative preview of the 3ʙɪ mobile inbox" className="relative mx-auto w-[280px] max-w-full rounded-[36px] border-4 border-border bg-background p-2 shadow-[var(--shadow-glow)] sm:w-[300px]">
     <div className="overflow-hidden rounded-[26px] bg-background">
       <div className="flex h-9 items-center justify-between px-5 text-[10px] font-semibold"><span>9:41</span><span className="h-4 w-20 rounded-full bg-foreground/10" /><Wifi className="size-3" aria-hidden /></div>
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3"><Menu className="size-4 text-muted-foreground" aria-hidden /><img src={logo} alt="" className="size-6" /><span className="font-display text-sm font-semibold">3ʙɪ Mail</span><span className="ml-auto grid size-6 place-items-center rounded-full bg-primary/15 text-[10px] text-primary">JD</span></div>
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3"><Menu className="size-4 text-muted-foreground" aria-hidden /><img src={logo.url} alt="" className="size-6" /><span className="font-display text-sm font-semibold">3ʙɪ Mail</span><span className="ml-auto grid size-6 place-items-center rounded-full bg-primary/15 text-[10px] text-primary">JD</span></div>
       <div className="px-4 pt-4"><div className="flex items-center justify-between"><span className="font-display text-xl font-semibold">Inbox</span><span className="text-[10px] text-primary">3 unread</span></div><div className="mt-3 flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-[11px] text-muted-foreground"><Search className="size-3" aria-hidden />Search mail</div></div>
       <div className="mt-3">
         {[
@@ -71,4 +71,4 @@ function InstallPage() {
   </div>;
 }
 
-function SquareIcon({ className }: { className?: string }) { return <img src={logo} alt="" className={className} />; }
+function SquareIcon({ className }: { className?: string }) { return <img src={logo.url} alt="" className={className} />; }

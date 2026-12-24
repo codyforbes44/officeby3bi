@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import logoIcon from "@/assets/3bi-connected-orbit-logo.png.asset.json";
+import { ConnectedOrbitLogo } from "@/components/ConnectedOrbitLogo";
 
 const SCOPE_LABELS: Record<string, string> = {
   openid: "Confirm who you are",
@@ -14,7 +14,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="public-electric flex min-h-dvh items-center justify-center bg-background bg-[image:var(--gradient-hero)] px-5 py-10 text-foreground">
       <div className="w-full max-w-md space-y-5 rounded-lg border border-primary/20 bg-card/90 p-6 shadow-[var(--shadow-glow)] backdrop-blur-sm sm:p-8">
-        <img src={logoIcon.url} alt="3ʙɪ" width={40} height={40} className="h-10 w-10" />
+        <ConnectedOrbitLogo size={40} alt="3ʙɪ" className="h-10 w-10" />
         {children}
       </div>
     </main>

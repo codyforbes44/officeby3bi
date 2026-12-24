@@ -175,6 +175,24 @@
   .hero-flow-word { animation: none; color: var(--primary); }
 }
 
+/* Connected orbit: 0–2s assembly, 2–3s nodes, 3–5s gentle hold; once only. */
+.connected-orbit-logo { position: relative; display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.connected-orbit-logo img, .connected-orbit-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.orbit-layers { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-still { visibility: hidden; }
+  .orbit-layers { display: block; position: absolute; inset: 0; animation: orbit-hold 5s ease-in-out both; }
+  .orbit-left { animation: orbit-left-in 5s cubic-bezier(.22,1,.36,1) both; }
+  .orbit-right { animation: orbit-right-in 5s cubic-bezier(.22,1,.36,1) both; }
+  .orbit-nodes { animation: orbit-node-light 5s ease-in-out both; }
+  .orbit-light { fill: oklch(.85 .17 90); opacity: 0; filter: blur(7px); animation: orbit-light-pulse 5s ease-in-out both; }
+}
+@keyframes orbit-left-in { 0% { transform: translateX(-22%); opacity: 0; } 40%,100% { transform: translateX(0); opacity: 1; } }
+@keyframes orbit-right-in { 0% { transform: translateX(22%); opacity: 0; } 40%,100% { transform: translateX(0); opacity: 1; } }
+@keyframes orbit-node-light { 0%,40% { filter: brightness(.4); } 55% { filter: brightness(1.4) drop-shadow(0 0 5px oklch(.85 .17 90)); } 60%,100% { filter: brightness(1); } }
+@keyframes orbit-light-pulse { 0%,40%,100% { opacity: 0; } 55% { opacity: .6; } 65% { opacity: .15; } }
+@keyframes orbit-hold { 0%,60%,100% { filter: none; } 80% { filter: drop-shadow(0 0 2px oklch(.75 .12 215 / .4)); } }
+
 /* 3ʙɪ Maps pins (Mapbox markers are plain DOM, styled here). */
 .map-pin {
   width: 18px; height: 18px; border-radius: 9999px;

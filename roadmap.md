@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Animate the Connected orbit website logo: exact-artwork layers assemble once in five seconds, gold nodes light and cyan glow settles; desktop/phone/sign-in and reduced-motion still verified, 235 tests pass and build checks clean; preview only.
 - [x] Reposition public pages for US/international customers with direct free sign-ups, worldwide company metadata and primary-domain canonicals; local pages reachable but unlinked and excluded from sitemap; 30 pages checked on desktop/phone, sign-up and Pricing navigation verified, 235 tests and production build pass; preview only.
 - [x] Restore signed-out Maps and booking maps with durable visitor/global limits, booking-only geocoding and fallback directions; 234 tests and production build pass, real signed-out search/routes verified; preview only.
 - [x] Animated homepage share: inspected five-second 1200×630 cyan loop (459,310 bytes), added public MP4 metadata with existing still fallback and primary-domain canonical; served HTML, public media access, homepage and 210 tests verified; preview only, awaits publish for sharing clients.

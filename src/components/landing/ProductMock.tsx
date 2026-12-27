@@ -53,7 +53,7 @@ function MailMock() {
 
 function CalendarMock() {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-  const ev: Record<number, [number, string][]> = { 0: [[1, "Standard clean"]], 1: [[3, "Team sync"]], 2: [[0, "Deep clean"], [3, "Call"]], 4: [[2, "Move-out"]] };
+  const ev: Record<number, [number, string][]> = { 0: [[1, "Standard clean"]], 1: [[3, "Weekly sync"]], 2: [[0, "Deep clean"], [3, "Call"]], 4: [[2, "Move-out"]] };
   return (
     <>
       <Bar icon={CalendarDays} title="This week" />
@@ -82,7 +82,7 @@ function CalendarMock() {
 
 function DriveMock() {
   const files = [
-    { icon: Folder, n: "Team", m: "12 items" },
+    { icon: Folder, n: "Shared files", m: "12 items" },
     { icon: FileText, n: "Contract.pdf", m: "240 KB", tag: "Shared · link" },
     { icon: FileText, n: "Checklist.docx", m: "38 KB" },
     { icon: Image, n: "Before-after.jpg", m: "2.1 MB", tag: "Password" },

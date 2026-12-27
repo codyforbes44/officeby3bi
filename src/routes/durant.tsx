@@ -20,13 +20,13 @@ const ld = {
 
 export const Route = createFileRoute("/durant")({
   staticData: { sitemap: false },
-  head: () => ({ ...pageHead("/durant", "Local AI help in Durant, OK — Ʒʙɪ", "Ʒʙɪ is your local AI team in Durant, OK, helping businesses across Bryan County and the Texoma region set up AI, websites and apps."), scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }] }),
+  head: () => ({ ...pageHead("/durant", "Local AI help in Durant, OK — Ʒʙɪ", "Ʒʙɪ is your local AI support in Durant, OK, helping businesses across Bryan County and the Texoma region set up AI, websites and apps."), scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }] }),
   component: Durant,
 });
 
 function Durant() {
   return (
-    <ParentShell eyebrow="Durant, OK · Bryan County & Texoma" title={<>Your local AI team, <span className="text-primary">right here in Durant</span>.</>} intro="We help shops, trades, clinics, churches, schools and solo operators around Durant, Bryan County and the Texoma region get real time back with AI.">
+    <ParentShell eyebrow="Durant, OK · Bryan County & Texoma" title={<>Your local AI support, <span className="text-primary">right here in Durant</span>.</>} intro="We help shops, trades, clinics, churches, schools and solo operators around Durant, Bryan County and the Texoma region get real time back with AI.">
       <section aria-labelledby="meet-h" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <h2 id="meet-h" className={H2}>Talk to a real person</h2>

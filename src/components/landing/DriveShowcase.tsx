@@ -31,7 +31,7 @@ const tabs = [
   { id: "previews", label: "Previews", icon: Eye },
   { id: "links", label: "Share links", icon: Link2 },
   { id: "protection", label: "Passwords & expiry", icon: KeyRound },
-  { id: "team", label: "Team access", icon: Users },
+  { id: "team", label: "Shared access", icon: Users },
   { id: "uploads", label: "Big uploads", icon: UploadCloud },
   { id: "mail", label: "Works with Mail", icon: Paperclip },
 ] as const;
@@ -120,11 +120,11 @@ function ProtectionView() {
 function TeamView() {
   const people = [
     { initials: "3BI", name: "3BI Support", email: "support@3bi.io", role: "Owner" },
-    { initials: "JS", name: "Jessica Snow", email: "jessica@magnoliamaids.pro", role: "Editor" },
+    { initials: "JS", name: "Jessica Smith", email: "jessica@magnoliamaids.pro", role: "Editor" },
     { initials: "ML", name: "Marcus Lee", email: "marcus@example.com", role: "Viewer" },
   ];
   return (
-    <Frame title="Team access" subtitle="Share a file or the whole folder">
+    <Frame title="Shared access" subtitle="Share a file or the whole folder">
       <div className="grid min-h-[29rem] sm:min-h-[25rem] sm:grid-cols-[0.78fr_1.22fr]">
         <section className="border-b border-border bg-sidebar p-4 sm:border-b-0 sm:border-r sm:p-6"><span className="grid h-12 w-12 place-items-center rounded-md bg-primary text-primary-foreground"><Folder className="h-6 w-6" /></span><h3 className="mt-4 text-lg font-semibold">Client projects</h3><p className="mt-1 text-xs text-muted-foreground">18 files · shared with 3 people</p><div className="mt-5 flex -space-x-2">{people.map((person) => <span key={person.email} className="grid h-8 w-8 place-items-center rounded-full border-2 border-sidebar bg-primary/20 text-[9px] font-bold text-primary">{person.initials}</span>)}</div><p className="mt-4 flex items-start gap-2 text-[10px] leading-4 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Access follows every file and folder inside this shared folder.</p></section>
         <section className="p-4 sm:p-6"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div><h3 className="text-sm font-semibold">People with access</h3><p className="text-[10px] text-muted-foreground">3ʙɪ accounts only</p></div><Button size="sm">Add person</Button></div><div className="mt-4 divide-y divide-border border-y border-border">{people.map((person, index) => <div key={person.email} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-[10px] font-semibold">{person.initials}</span><span className="min-w-0"><span className="block truncate text-xs font-semibold">{person.name}</span><span className="block truncate text-[10px] text-muted-foreground">{person.email}</span></span><Button size="sm" variant={index === 0 ? "ghost" : "outline"} className="h-8 px-2 text-[10px]">{person.role}</Button></div>)}</div><p className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground"><UserRound className="h-3.5 w-3.5 text-primary" /> Editors can upload, rename and organize files.</p></section>

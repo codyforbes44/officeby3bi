@@ -241,7 +241,7 @@ function IntegrationsPage() {
           { q: "Do I have to move my domain?", a: "No. Your domain stays where it is. You only add a few records." },
           { q: "Can I keep Google or Outlook mail?", a: "Yes. Use a subdomain like inbox.yourbusiness.com for 3ʙɪ so your existing mail keeps working." },
           { q: "Which AI tools work with 3ʙɪ?", a: "Any tool that supports the Model Context Protocol, like Claude Desktop, Cursor, Windsurf and VS Code. Today they can work with your Mail." },
-          { q: "What if I need something that isn't listed?", a: "Tell us with the form below — requests go straight to our team." },
+          { q: "What if I need something that isn't listed?", a: "Tell us with the form below — requests go straight to 3BI support." },
         ]} />
 
         <section aria-labelledby="request-h" id="request-h" className="scroll-mt-20 border-t border-border/60">

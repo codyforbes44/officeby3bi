@@ -90,7 +90,7 @@ function DomainView() {
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary"><CheckCircle2 className="h-3 w-3" /> Verified</span>
           </div>
           <div className="mt-5 space-y-2">
-            {["hello@magnoliamaids.pro", "book@magnoliamaids.pro", "team@magnoliamaids.pro"].map((address, index) => (
+            {["hello@magnoliamaids.pro", "book@magnoliamaids.pro", "office@magnoliamaids.pro"].map((address, index) => (
               <div key={address} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border px-3 py-2.5">
                 <span className="truncate text-xs font-medium">{address}</span><span className="text-[10px] text-muted-foreground">{index === 0 ? "Default" : "Alias"}</span>
               </div>

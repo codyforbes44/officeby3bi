@@ -41,7 +41,7 @@ const WAYS = [
   {
     icon: MessagesSquare,
     t: "Send a request",
-    d: "The form below drops your message straight into our team's inbox — no account needed.",
+    d: "The form below drops your message straight into our support inbox — no account needed.",
     href: "#form",
     cta: "Fill the form",
   },
@@ -97,7 +97,7 @@ function ContactPage() {
 
         <Faq items={[
           { q: "Do I need a 3ʙɪ account to contact you?", a: "No. Anyone can email or use the form — guests of your bookings included." },
-          { q: "Where does my message go?", a: "Straight into our team's inbox in 3ʙɪ Mail. Nothing sits in a queue with a ticket number." },
+          { q: "Where does my message go?", a: "Straight into our support inbox in 3ʙɪ Mail. Nothing sits in a queue with a ticket number." },
           { q: "Can I ask about privacy or my data?", a: "Yes. Questions about how we handle mail, files and recordings are welcome — and our privacy policy covers the details." },
           { q: "I found something abusive — what should I do?", a: "Use the abuse link above or write to the same address with 'Abuse report' in the subject. We take it seriously." },
         ]} />

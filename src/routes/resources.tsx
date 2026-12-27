@@ -9,7 +9,7 @@ import { RESOURCES, RESOURCE_CATEGORIES } from "@/components/landing/resources";
 import { BRAND } from "@/lib/brand";
 
 const TITLE = "AI & Partner Resources — Ʒʙɪ";
-const DESC = "AI tools and partner picks from Ʒʙɪ (3BI) for independent professionals, small teams and everyday operators worldwide.";
+const DESC = "AI tools and partner picks from Ʒʙɪ (3BI) for independent professionals, small businesses and everyday operators worldwide.";
 
 export const Route = createFileRoute("/resources")({
   staticData: { sitemap: true },

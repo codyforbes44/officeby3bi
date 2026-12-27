@@ -27,7 +27,6 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SolutionsRouteImport } from './routes/solutions'
-import { Route as TeamRouteImport } from './routes/team'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TexomaRouteImport } from './routes/texoma'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -158,11 +157,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SolutionsRoute = SolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TeamRoute = TeamRouteImport.update({
-  id: '/team',
-  path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -396,7 +390,6 @@ export interface FileRoutesByFullPath {
   '/resources': typeof ResourcesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
-  '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/texoma': typeof TexomaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -457,7 +450,6 @@ export interface FileRoutesByTo {
   '/resources': typeof ResourcesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
-  '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/texoma': typeof TexomaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -520,7 +512,6 @@ export interface FileRoutesById {
   '/resources': typeof ResourcesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
-  '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/texoma': typeof TexomaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -583,7 +574,6 @@ export interface FileRouteTypes {
     | '/resources'
     | '/sitemap.xml'
     | '/solutions'
-    | '/team'
     | '/terms'
     | '/texoma'
     | '/.well-known/oauth-protected-resource'
@@ -644,7 +634,6 @@ export interface FileRouteTypes {
     | '/resources'
     | '/sitemap.xml'
     | '/solutions'
-    | '/team'
     | '/terms'
     | '/texoma'
     | '/.well-known/oauth-protected-resource'
@@ -706,7 +695,6 @@ export interface FileRouteTypes {
     | '/resources'
     | '/sitemap.xml'
     | '/solutions'
-    | '/team'
     | '/terms'
     | '/texoma'
     | '/.well-known/oauth-protected-resource'
@@ -769,7 +757,6 @@ export interface RootRouteChildren {
   ResourcesRoute: typeof ResourcesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SolutionsRoute: typeof SolutionsRoute
-  TeamRoute: typeof TeamRoute
   TermsRoute: typeof TermsRoute
   TexomaRoute: typeof TexomaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -927,13 +914,6 @@ declare module '@tanstack/react-router' {
       path: '/solutions'
       fullPath: '/solutions'
       preLoaderRoute: typeof SolutionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/team': {
-      id: '/team'
-      path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1279,7 +1259,6 @@ const rootRouteChildren: RootRouteChildren = {
   ResourcesRoute: ResourcesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SolutionsRoute: SolutionsRoute,
-  TeamRoute: TeamRoute,
   TermsRoute: TermsRoute,
   TexomaRoute: TexomaRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

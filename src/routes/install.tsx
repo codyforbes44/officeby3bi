@@ -32,7 +32,7 @@ function PhonePreview() {
       <div className="mt-3">
         {[
           { initials: "AM", name: "Alex Morgan", subject: "Ready for tomorrow?", text: "The project files are in Drive.", time: "9:32", unread: true },
-          { initials: "3ʙɪ", name: "3ʙɪ Calendar", subject: "Your next meeting is confirmed", text: "Team catch-up · 10:00 AM", time: "9:15", unread: true },
+          { initials: "3ʙɪ", name: "3ʙɪ Calendar", subject: "Your next meeting is confirmed", text: "Weekly catch-up · 10:00 AM", time: "9:15", unread: true },
           { initials: "JL", name: "Jamie Lee", subject: "A few ideas for the launch", text: "Here’s the updated proposal…", time: "8:48", unread: true },
           { initials: "SK", name: "Sam Kim", subject: "Thanks for your time", text: "Great to meet you yesterday.", time: "Yesterday", unread: false },
         ].map(item => <div key={item.name} className="flex gap-2.5 border-b border-border/60 px-4 py-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-[10px] text-primary">{item.initials}</span><div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><span className="truncate text-[11px] font-semibold">{item.name}</span><span className="shrink-0 text-[8px] text-muted-foreground">{item.time}</span></div><p className="mt-1 truncate text-[10px]">{item.subject}</p><p className="mt-1 truncate text-[9px] text-muted-foreground">{item.text}</p></div>{item.unread && <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />}</div>)}

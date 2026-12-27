@@ -107,7 +107,7 @@ function BusinessPage() {
         <section id="about" aria-labelledby="about-h" className="scroll-mt-20 border-t border-border/60">
           <div className={SEC}>
             <h2 id="about-h" className={H2}>About {BRAND.name}</h2>
-            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">{BRAND.name} is a US-based team helping independent professionals and small businesses around the world make work simpler. Ʒʙɪ brings mail, bookings, files, meetings and maps together on your own domain.</p>
+            <p className="mt-4 max-w-2xl text-pretty text-muted-foreground sm:text-lg">{BRAND.name} is a US-based business helping independent professionals and small businesses around the world make work simpler. Ʒʙɪ brings mail, bookings, files, meetings and maps together on your own domain.</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-3">
               {VALUES.map((v) => (
                 <li key={v.t} className="rounded-2xl border border-border bg-card p-5">

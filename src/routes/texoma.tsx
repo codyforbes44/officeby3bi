@@ -42,7 +42,7 @@ const services = [
   {
     icon: BedDouble,
     title: "Residence & vacation-home turnover and guest services",
-    detail: "Cleaning and turnover, restocking, linen, guest messaging and coordination for residence rentals and second homes — backed by our team's house-cleaning operations experience, bookme.bet booking infrastructure and SixVox messaging.",
+    detail: "Cleaning and turnover, restocking, linen, guest messaging and coordination for residence rentals and second homes — backed by our house-cleaning operations experience, bookme.bet booking infrastructure and SixVox messaging.",
   },
   {
     icon: Users,

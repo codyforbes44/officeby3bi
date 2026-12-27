@@ -15,7 +15,7 @@ export const BRAND = {
   smsHref: "sms:+15802178444",
   location: "Durant, OK",
   serviceArea: "Worldwide",
-  description: "Mail, Calendar, Drive, Meets and Maps on your own domain for independent professionals and small teams in the US and around the world.",
+  description: "Mail, Calendar, Drive, Meets and Maps on your own domain for independent professionals and small businesses in the US and around the world.",
 } as const;
 
 export const parentOrganization = {

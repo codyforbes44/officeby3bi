@@ -12,7 +12,7 @@ export const RESOURCES: Resource[] = [
   { name: "Midjourney", url: "https://www.midjourney.com", category: "Images & video", description: "Striking AI images from a text prompt.", affiliate: false },
   { name: "Runway", url: "https://runwayml.com", category: "Images & video", description: "AI video generation and editing.", affiliate: false },
   { name: "ElevenLabs", url: "https://elevenlabs.io", category: "Images & video", description: "Natural AI voices, voiceovers and dubbing.", affiliate: false },
-  { name: "Jasper", url: "https://www.jasper.ai", category: "Writing", description: "On-brand marketing copy for teams.", affiliate: false },
+  { name: "Jasper", url: "https://www.jasper.ai", category: "Writing", description: "On-brand marketing copy for businesses.", affiliate: false },
   { name: "Grammarly", url: "https://www.grammarly.com", category: "Writing", description: "Grammar, tone and clarity help everywhere you type.", affiliate: false },
   { name: "Notion AI", url: "https://www.notion.so/product/ai", category: "Productivity", description: "Notes, docs and wikis with built-in AI.", affiliate: false },
   { name: "Cursor", url: "https://cursor.com", category: "Developer tools", description: "AI-first code editor.", affiliate: false },

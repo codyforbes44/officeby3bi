@@ -18,7 +18,7 @@ import { entryDestination } from "@/lib/entry-routing";
 
 const currentHost = createIsomorphicFn().server(() => getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").client(() => window.location.host);
 const TITLE = "Ʒʙɪ — Your business, connected";
-const DESC = "Mail, Calendar, Drive, Meets and Maps on your own domain. One free early-access account for independent professionals and small teams worldwide.";
+const DESC = "Mail, Calendar, Drive, Meets and Maps on your own domain. One free early-access account for independent professionals and small businesses worldwide.";
 const ogVideoUrl = `${BRAND.website}${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
@@ -141,7 +141,7 @@ function Home() {
 
         <section aria-labelledby="business-heading" className="border-b border-border py-14 sm:py-20">
           <div className="mx-auto grid max-w-6xl gap-9 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-            <div><p className="text-xs font-medium uppercase text-primary">Built around your business</p><h2 id="business-heading" className="mt-3 text-balance font-display text-3xl font-semibold sm:text-4xl">A professional presence.<br />A simpler working day.</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">For service businesses, independent professionals and small teams who want their customer work to feel connected.</p><Button asChild variant="link" className="mt-4 h-11 px-0"><Link to="/business">Pricing, support & our story <ArrowRight className="size-4" aria-hidden /></Link></Button></div>
+            <div><p className="text-xs font-medium uppercase text-primary">Built around your business</p><h2 id="business-heading" className="mt-3 text-balance font-display text-3xl font-semibold sm:text-4xl">A professional presence.<br />A simpler working day.</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">For service businesses, independent professionals and small businesses who want their customer work to feel connected.</p><Button asChild variant="link" className="mt-4 h-11 px-0"><Link to="/business">Pricing, support & our story <ArrowRight className="size-4" aria-hidden /></Link></Button></div>
             <div className="border-l-2 border-primary/40 pl-5 sm:pl-8"><p className="text-xs font-medium uppercase text-primary">An example day · Astro Maids</p><h3 className="mt-4 font-display text-2xl font-medium">From a booking to a completed clean.</h3><p className="mt-4 text-sm leading-7 text-muted-foreground">A customer in Dallas books a clean through astromaids.com and opens directions from the booking page. Checklists and photos live in Drive; follow-up goes out from the business address, and a Meets walkthrough keeps everyone on the same page.</p><p className="mt-5 text-sm font-medium text-foreground">Your address. Your booking link. Your way of working.</p></div>
           </div>
         </section>

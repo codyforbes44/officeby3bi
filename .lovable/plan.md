@@ -1,30 +1,27 @@
-# 3BI 2026 year in review
+# Remove the Team page and public Snow/team references
 
-## Direction
-Create a social carousel in 3BI’s dark Electric Cyan style with the Connected orbit logo. Leave the website unchanged and do not publish or post anything.
+## Scope
+Remove the Team page and its navigation links. Remove public references to Snow and replace public team wording with neutral wording about 3BI, people, collaborators or the business, without changing features.
 
-The highlights approval was skipped. Use the conservative direction below rather than treating the proposed numbers as approved for public use. Rendering and any credit spending wait for approval of the plan.
+The current code includes `/team`, header/footer links, a Snow/Team roster in the shared public catalog, roster tests, and team wording across contact, integrations, business, local pages and product demonstrations. Public examples also include the name Jessica Snow and the separate Eskimo Snow portfolio entry.
 
-## Proposed story
-Use public business milestones only, omitting email volumes, delivery counts, address counts, domain counts and visitor statistics.
+## Changes
+1. Delete the `/team` page rather than hiding it. Its old address will use the existing not-found behavior, with no replacement team page.
+2. Remove Team links from desktop and mobile navigation and the footer. Confirm `/team` no longer appears in the sitemap.
+3. Remove the unused Snow/Team roster and related type from the shared catalog, and remove tests that require that roster.
+4. Remove Snow references from public content, including fictional demonstration names and the Eskimo Snow portfolio entry and its metadata mention. This removes only the website listing, not the external business or website.
+5. Replace public team wording in descriptions, headings, FAQs, service copy, demonstrations and the setup quiz with neutral alternatives. Preserve sharing permissions, meeting functionality, contact delivery and the quiz’s existing options and behavior.
+6. Update the adviser’s business description so it no longer describes 3BI as a team; leave its security and recommendation rules unchanged.
+7. Exclude Snow and the team milestone from any future year-in-review draft. Carousel production remains paused.
 
-1. Cover: “3BI · 2026 in review.”
-2. Five apps, one account: Mail, Calendar, Drive, Meets and Maps, subject to confirming their 2026 launch evidence.
-3. A lighter inbox: describe the inbox performance improvement without a numerical claim, subject to verifying the published change.
-4. Snow joined the team: present the AI COO milestone only after confirming its public wording and date.
-5. Closing: thank the audience and invite them to create a free account, after confirming the current early-access offer.
-
-Label the covered period using the verified earliest record and latest complete day; do not imply a full year of operating history.
-
-## Work order
-1. Recheck dated evidence and public pages for each proposed milestone. Drop any milestone that cannot be substantiated.
-2. Inspect current brand artwork, fonts and the carousel layout references.
-3. Prepare varied portrait slide compositions with one focus per slide. Keep private data and identifying screenshots out.
-4. Render the carousel only after approval, review every frame at phone size, and verify all claims and legibility.
-5. Deliver the finished images in posting order with a suggested caption. Do not post them to any account.
-
-## Technical details
-Prefer typeset static slides using existing approved assets. Keep working files in temporary storage and finished exports in Files under wrapped-2026. Follow the year-in-review and social placement guidance; use the Lovable CLI if generated artwork becomes necessary.
+## Verification
+- Search public content and metadata for remaining Snow/team references and `/team` links.
+- Run the full existing test suite and check the latest typecheck/build results.
+- Check homepage, navigation, footer, contact, business, integrations, product demonstrations and quiz on desktop and phone.
+- Confirm `/team` returns the existing not-found page and is absent from the sitemap.
 
 ## Boundaries
-No website edits, database changes, account creation, external messages or publishing. The skipped question is not permission to spend credits or disclose the previously proposed private operational totals.
+Preview changes only; do not publish. No database, mailbox, account, connection, external service or permission changes. Do not delete private user content containing these words. Leave unrelated branding and layouts intact.
+
+## Technical details
+Let TanStack regenerate its route inventory after removing the route; do not edit generated route files manually. Preserve the independent services/tools/project catalog entries except the explicitly removed Snow listing. Update references and imports together so route deletion does not leave broken links or build failures.

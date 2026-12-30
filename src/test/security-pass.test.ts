@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runWithStartContext } from "@tanstack/start-storage-context";
 
 const USER_A = "11111111-1111-4111-8111-111111111111";
+const notifyOwnerMock = vi.hoisted(() => vi.fn());
+vi.mock("@lovable.dev/email-js", () => ({ notifyOwner: notifyOwnerMock }));
 const USER_B = "22222222-2222-4222-8222-222222222222";
 const SESSIONS: Record<string, string> = { "a.a.a": USER_A, "b.b.b": USER_B };
 
@@ -206,6 +208,7 @@ const fetchMock = vi.fn(async (input: unknown, init?: RequestInit) => {
 const calls = (part: string, method?: string) => sent.filter((s) => s.url.includes(part) && (!method || s.method === method));
 
 beforeEach(() => {
+  notifyOwnerMock.mockReset().mockResolvedValue({ sent: true });
   Object.assign(process.env, {
     SUPABASE_URL: "http://localhost:1", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", LOVABLE_API_KEY: "test", RESEND_API_KEY: "test",
     LIVEKIT_URL: "wss://livekit.test", LIVEKIT_API_KEY: "test", LIVEKIT_API_SECRET: "test",
@@ -377,7 +380,10 @@ describe("Support inbox: the public form can't pose as a person or flood the inb
     expect(row["in_reply_to"]).toBeUndefined();
     expect(state.tables["leads"]).toHaveLength(1);
     // The alert goes only to the fixed team addresses.
-    expect(calls("/resend/emails", "POST")[0]!.body.to).toEqual(["support@3bi.io", "codyforbes@gmail.com"]);
+    expect(calls("/resend/emails", "POST")[0]!.body.to).toEqual(["support@3bi.io"]);
+    expect(notifyOwnerMock).toHaveBeenCalledTimes(1);
+    expect(notifyOwnerMock.mock.calls[0]![0]).toEqual({ subject: "New website inquiry", text: row["text_body"] });
+    expect(notifyOwnerMock.mock.calls[0]![1].idempotencyKey).toBe(`inquiry-owner-${state.tables["leads"]![0]!["id"]}`);
   });
 
   it("never makes the typed address a recipient or reply address of anything the app sends (third pass 6)", async () => {
@@ -385,7 +391,8 @@ describe("Support inbox: the public form can't pose as a person or flood the inb
     const mails = calls("/resend/emails", "POST");
     expect(mails).toHaveLength(1);
     const m = mails[0]!.body;
-    expect(m.to).toEqual(["support@3bi.io", "codyforbes@gmail.com"]);
+    expect(m.to).toEqual(["support@3bi.io"]);
+    for (const key of ["to", "replyTo", "reply_to", "cc", "bcc"]) expect(notifyOwnerMock.mock.calls[0]![0][key]).toBeUndefined();
     for (const k of ["reply_to", "replyTo", "cc", "bcc"]) expect(m[k]).toBeUndefined();
     expect(m.from).toMatch(/<x@3bi\.io>$/);
     expect(JSON.stringify(mails[0]!.headers)).not.toMatch(/victim@elsewhere/);
@@ -414,6 +421,21 @@ describe("Support inbox: the public form can't pose as a person or flood the inb
     expect(state.tables["emails"] ?? []).toHaveLength(0);
     expect(calls("/resend/emails")).toHaveLength(0);
     expect(state.quota.size).toBe(0);
+    expect(notifyOwnerMock).not.toHaveBeenCalled();
+  });
+
+  it("notifies the owner even when the existing support sender fails", async () => {
+    respond = (s) => s.url.endsWith("/resend/emails") ? new Response("unavailable", { status: 503 }) : undefined;
+    expect((await call(submitInquiry, { ...form, source: "integrations" }, { ip: "203.0.113.9" })).result).toEqual({ ok: true });
+    expect(notifyOwnerMock).toHaveBeenCalledTimes(1);
+    expect(notifyOwnerMock.mock.calls[0]![0].subject).toBe("New website integration inquiry");
+    expect(state.tables["leads"]![0]).toMatchObject({ email_sent: true, email_error: null });
+  });
+
+  it("preserves the inquiry and records a refused owner email without claiming it sent", async () => {
+    notifyOwnerMock.mockResolvedValue({ sent: false, reason: "rate_limited", message: "Hourly allowance reached" });
+    expect((await call(submitInquiry, form, { ip: "203.0.113.9" })).result).toEqual({ ok: true });
+    expect(state.tables["leads"]![0]).toMatchObject({ email_sent: false, email_error: "owner notification: rate_limited" });
   });
 
   it("rejects malformed and oversized input before anything is counted, stored or sent", async () => {

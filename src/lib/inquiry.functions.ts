@@ -2,9 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { BRAND } from "./brand";
 
-/** Owner's personal inbox that gets a copy of every lead alert. */
-const OWNER_ALERT_EMAIL = "codyforbes@gmail.com";
-
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -80,7 +77,7 @@ export const submitInquiry = createServerFn({ method: "POST" })
       console.error("Lead inbox archive failed", e);
     }
 
-    // 3. Email alert via Resend to the fixed team addresses only; outcome recorded on the lead. The typed address
+    // 3. Keep the existing support alert; the owner's notification below is independent of Resend. The typed address
     //    appears in the body and is never a recipient or reply address, so neither the app nor an auto-reply
     //    on the receiving side can be made to email an address a visitor chose.
     const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
@@ -92,7 +89,6 @@ ${data.company ? `<tr><td style="padding:2px 12px 2px 0;color:#555">Company</td>
 </table>
 <div style="white-space:pre-wrap;border-left:3px solid #35D9E8;padding-left:12px">${esc(data.message)}</div>
 <p style="color:#888;font-size:12px;margin-top:16px">Sent through the public website form. The name and address above were typed by the visitor and are not verified; use the address above to answer.</p></div>`;
-    let emailError: string | null = null;
     try {
       const { resendFetch } = await import("@/lib/resend.server");
       await resendFetch("/emails", {
@@ -100,17 +96,26 @@ ${data.company ? `<tr><td style="padding:2px 12px 2px 0;color:#555">Company</td>
         headers: { "Idempotency-Key": `lead-${lead.id}` },
         body: JSON.stringify({
           from: `Ʒʙɪ Leads <${BRAND.systemEmail}>`,
-          to: [BRAND.supportEmail, OWNER_ALERT_EMAIL],
+          to: [BRAND.supportEmail],
           subject,
           text,
           html,
         }),
       });
     } catch (e) {
-      emailError = "send failed";
       console.error("Lead email alert failed", e instanceof Error ? e.message.slice(0, 200) : "unknown");
     }
-    await supabaseAdmin.from("leads").update({ email_sent: !emailError, email_error: emailError }).eq("id", lead.id);
+    // 4. Notify only the project's owner, without requiring a verified sending domain.
+    // No visitor-controlled recipient, subject or reply address; quotas and the honeypot above still apply.
+    const { notifyOwner } = await import("@lovable.dev/email-js");
+    const ownerResult = await notifyOwner(
+      { subject: source === "contact" ? "New website inquiry" : "New website integration inquiry", text },
+      { apiKey: process.env["LOVABLE_API_KEY"], idempotencyKey: `inquiry-owner-${lead.id}` },
+    );
+    await supabaseAdmin.from("leads").update({
+      email_sent: ownerResult.sent,
+      email_error: ownerResult.sent ? null : `owner notification: ${ownerResult.reason}`,
+    }).eq("id", lead.id);
 
     return { ok: true as const };
   });

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/business")({
 });
 
 const H2 = "font-display text-2xl font-semibold sm:text-4xl";
-const SEC = "mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20";
+const SEC = "mx-auto max-w-6xl px-4 public-section sm:px-6";
 
 const INCLUDED = [
   "3ʙɪ Mail on your own domain, with aliases",
@@ -58,9 +58,9 @@ function BusinessPage() {
       <main id="main">
         <section className="relative">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
-          <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
+          <div className="relative mx-auto max-w-6xl px-4 public-hero sm:px-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Business</p>
-            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Run your business for <span className="text-primary">less</span>.</h1>
+            <h1 className="public-page-title mt-4 max-w-3xl text-balance font-display font-bold tracking-tight">Run your business for <span className="text-primary">less</span>.</h1>
             <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Five apps on your own domain, free during early access, with a real person to help you set up.</p>
             <nav aria-label="On this page" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
               {[["#pricing", "Pricing"], ["#support", "Support"], ["#about", "About"]].map(([h, l]) => (

@@ -13,7 +13,7 @@ function Solutions() {
   return (
     <ParentShell eyebrow="Solutions" title={<>Ready-to-use <span className="text-primary">AI tools</span>.</>} intro="Made by Ʒʙɪ. Pick one, try it, and we'll help you set it up — no jargon, and you own your accounts.">
       <section aria-labelledby="tools-h" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="tools-h" className={H2}>All 8 tools</h2>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {TOOLS.map((t) => {
@@ -30,7 +30,7 @@ function Solutions() {
         </div>
       </section>
       <section aria-labelledby="together-h" className="border-t border-border/60 bg-sidebar">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="together-h" className={H2}>How they work together</h2>
           <ul className="mt-6 grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
             <li className="rounded-2xl border border-border bg-card p-5"><b className="text-foreground">Never miss a customer.</b> Voice or SixVox answers the call, BookMe books the visit, Ʒʙɪ sends the confirmation from your own address.</li>

@@ -12,7 +12,7 @@ function Services() {
   return (
     <ParentShell eyebrow="Services" title={<>Want a hand? <span className="text-primary">We do that too.</span></>} intro="Remote help for small businesses in the US and around the world. Clear prices, plain English, and you own everything we build.">
       <section aria-labelledby="svc-h" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="svc-h" className={H2}>What we do</h2>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((s) => (

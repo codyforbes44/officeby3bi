@@ -69,7 +69,7 @@ function Texoma() {
       intro="For the businesses and property owners growing up around the Hard Rock Hotel at Lake Texoma and the Pointe Vista development — residence-rental owners, Pointe Vista homeowners and local hospitality businesses in the Kingston–Durant–Madill corridor."
     >
       <section aria-labelledby="corridor-h" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="corridor-h" className={H2}>A corridor about to grow</h2>
           <ul className="mt-8 grid gap-3 md:grid-cols-2">
             {facts.map((fact) => (
@@ -81,7 +81,7 @@ function Texoma() {
       </section>
 
       <section aria-labelledby="services-h" className="border-t border-border/60 bg-sidebar">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="services-h" className={H2}>What we do here</h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-2">
             {services.map((service, index) => (
@@ -99,7 +99,7 @@ function Texoma() {
       </section>
 
       <section aria-labelledby="talk-h" className="border-t border-border/60">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 public-section sm:px-6">
           <h2 id="talk-h" className={H2}>Tell us what you're building</h2>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Own a residence rental or second home near Pointe Vista? Run a hospitality business in the corridor? Tell us about your property or business and we'll talk through what you need.</p>
           <Button asChild size="lg" className="h-12 px-6"><Link to="/contact">Tell us about your property or business <ArrowRight className="size-4" aria-hidden /></Link></Button>

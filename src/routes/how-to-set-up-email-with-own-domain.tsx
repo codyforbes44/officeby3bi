@@ -45,9 +45,9 @@ function DomainEmailGuide() {
     <main>
       <section className="relative isolate overflow-hidden border-b border-border">
         <HeroBackdrop src={mailShowcase} />
-        <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
+        <div className="relative mx-auto max-w-6xl px-4 public-section sm:px-6">
           <p className="text-xs font-medium uppercase text-primary">3ʙɪ Mail · Setup guide</p>
-          <h1 className="mt-4 max-w-3xl text-balance font-display text-3xl font-semibold leading-tight sm:text-5xl">How to set up email<br className="hidden sm:block" /> with your own domain.</h1>
+          <h1 className="public-page-title mt-4 max-w-3xl text-balance font-display font-semibold">How to set up email<br className="hidden sm:block" /> with your own domain.</h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">Use an address that belongs to your business. Keep your domain where it is, connect its mail records and test delivery before making the move.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild className="min-h-11"><Link to="/auth" search={{ mode: "up" }}>Start free <ArrowRight className="size-4" aria-hidden /></Link></Button>
@@ -55,14 +55,14 @@ function DomainEmailGuide() {
           </div>
         </div>
       </section>
-      <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-        <h2 className="font-display text-2xl font-semibold">Before you start</h2>
+      <article className="mx-auto max-w-4xl px-4 public-section sm:px-6">
+        <h2 className="public-section-title font-display font-semibold">Before you start</h2>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">Have your domain-provider sign-in handy, along with an existing email address for your account and delivery tests. Buying a domain alone does not create a mailbox: the mail records tell other services where to send messages and which service can send on your behalf.</p>
         <ol className="mt-8 divide-y divide-border">
-          {steps.map((step, index) => <li key={step.title} className="flex gap-4 py-7 sm:gap-6"><span className="w-8 shrink-0 font-mono text-sm text-primary">0{index + 1}</span><div className="min-w-0"><h2 className="font-display text-xl font-semibold">{step.title}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{step.body}</p></div></li>)}
+          {steps.map((step, index) => <li key={step.title} className="flex gap-4 py-7 sm:gap-6"><span className="w-8 shrink-0 font-mono text-sm text-primary">0{index + 1}</span><div className="min-w-0"><h2 className="public-section-title font-display text-xl font-semibold">{step.title}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{step.body}</p></div></li>)}
         </ol>
         <section className="border-t border-border py-8" aria-labelledby="records-heading">
-          <h2 id="records-heading" className="font-display text-2xl font-semibold">What the mail records do</h2>
+          <h2 id="records-heading" className="public-section-title font-display font-semibold">What the mail records do</h2>
           <dl className="mt-5 space-y-5 text-sm leading-7">
             <div><dt className="font-semibold">MX · Receiving</dt><dd className="text-muted-foreground">Points incoming mail to its destination. Replacing an existing provider's MX records can move incoming messages away from that provider.</dd></div>
             <div><dt className="font-semibold">SPF · Sending permission</dt><dd className="text-muted-foreground">Identifies services allowed to send for a domain. Do not add competing SPF records at the same name; get help combining existing sending services if needed.</dd></div>
@@ -71,12 +71,12 @@ function DomainEmailGuide() {
           </dl>
         </section>
         <section className="border-t border-border py-8" aria-labelledby="next-heading">
-          <h2 id="next-heading" className="font-display text-2xl font-semibold">Make the inbox work for you</h2>
+          <h2 id="next-heading" className="public-section-title font-display font-semibold">Make the inbox work for you</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             {[{ icon: AtSign, title: "One inbox, several roles", body: "Use aliases for sales, support and bookings. Messages show the address they came through." }, { icon: Sparkles, title: "AI when you ask", body: "Open a message to request a summary and suggested reply. Review the draft before sending; organization changes also need your approval." }, { icon: ShieldCheck, title: "Keep checking delivery", body: "Use trusted and blocked sender controls, review Spam and check delivery with real messages. Verified records do not guarantee inbox placement." }].map(item => <div key={item.title}><item.icon className="size-5 text-primary" aria-hidden /><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">{item.body}</p></div>)}
           </div>
         </section>
-        <div className="border-t border-border pt-8"><h2 className="font-display text-xl font-semibold">Need a hand with the records?</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">Tell us your domain provider and which step is giving you trouble. Do not send passwords or private keys.</p><Button asChild variant="outline" className="mt-4 min-h-11"><Link to="/contact">Contact support <ArrowRight className="size-4" aria-hidden /></Link></Button></div>
+        <div className="border-t border-border pt-8"><h2 className="public-section-title font-display text-xl font-semibold">Need a hand with the records?</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">Tell us your domain provider and which step is giving you trouble. Do not send passwords or private keys.</p><Button asChild variant="outline" className="mt-4 min-h-11"><Link to="/contact">Contact support <ArrowRight className="size-4" aria-hidden /></Link></Button></div>
       </article>
       <Faq items={[
         { q: "Do I have to transfer my domain?", a: "No. Keep it with your current provider and update only the required DNS records." },

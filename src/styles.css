@@ -383,3 +383,49 @@ html[data-density="comfortable"] .mail-reader-text { font-size: 1rem; line-heigh
 html[data-density="expanded"] .mail-reader-text { font-size: 1.125rem; line-height: 1.9; }
 html[data-density="comfortable"] .mail-reader-meta { font-size: 0.9375rem; line-height: 1.6; }
 html[data-density="expanded"] .mail-reader-meta { font-size: 1rem; line-height: 1.7; }
+
+/* Public content rhythm; deliberately excludes workspace and illustrated UI headings. */
+@utility public-page-title {
+  font-size: clamp(2rem, 1.25rem + 3.5vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+@utility public-section-title {
+  font-size: clamp(1.625rem, 1.375rem + 1.25vw, 2.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+@utility public-section {
+  padding-block: clamp(3rem, 1.5rem + 6vw, 5rem);
+}
+@utility public-hero {
+  padding-top: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  padding-bottom: clamp(3rem, 1.5rem + 6vw, 5rem);
+}
+/* Touch-friendly illustrated controls, scoped away from real app controls. */
+.product-demo :is(button, a) {
+  min-height: 44px;
+  min-width: 44px;
+  height: auto;
+  padding-block: 10px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.product-demo [role="tab"] {
+  min-height: 48px;
+  scroll-margin-inline: 16px;
+}
+.product-demo button:focus-visible,
+.product-demo a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.product-demo [role="tabpanel"] {
+  min-width: 0;
+}

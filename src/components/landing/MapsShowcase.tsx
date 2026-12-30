@@ -144,7 +144,7 @@ export function MapsShowcase() {
     tabRefs.current[next]?.focus();
   };
   return (
-    <div>
+    <div className="product-demo">
       <div role="tablist" aria-label="Explore 3ʙɪ Maps capabilities" className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0">
         {tabs.map((tab, index) => {
           const selected = active === tab.id;

@@ -83,13 +83,13 @@ function GetStarted() {
   return (
     <ParentShell eyebrow="Get started" title={<>Not sure where to start? <span className="text-primary">We'll point you.</span></>} intro="Answer 3 quick questions, or tell us about your business in your own words. Takes about 20 seconds.">
       <section aria-labelledby="quiz-h" className="border-t border-border/60">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
           <h2 id="quiz-h" className={H2}>Answer 3 quick questions</h2>
           <div className="mt-6"><Quiz /></div>
         </div>
       </section>
       <section aria-labelledby="adv-h" className="border-t border-border/60 bg-sidebar">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
           <h2 id="adv-h" className={H2}>Tell us what you need</h2>
           <p className="mt-2 text-muted-foreground">Our AI project advisor suggests the Ʒʙɪ tools and services that fit, plus a simple next step.</p>
           <div className="mt-6"><Advisor /></div>

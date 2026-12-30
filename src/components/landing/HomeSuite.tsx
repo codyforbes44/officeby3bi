@@ -62,7 +62,7 @@ export function HomeSuite() {
         </div>
         <div className="min-w-0 lg:min-h-80">
           <p className="text-xs font-medium text-primary">{product.host}</p>
-          <h3 className="mt-3 font-display text-3xl font-semibold">{product.tag}</h3>
+          <h3 className="mt-3 text-balance font-display text-2xl font-semibold leading-tight sm:text-3xl">{product.tag}</h3>
           <ul className="mt-5 space-y-4">
             {product.points.map((point) => <li key={point} className="flex gap-3 text-sm leading-6 text-muted-foreground"><Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden />{point}</li>)}
           </ul>

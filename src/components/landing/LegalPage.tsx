@@ -22,15 +22,15 @@ export function LegalPage({ title, updated, children }: { title: string; updated
   }, []);
 
   const links = toc.map((h) => (
-    <li key={h.id}><a href={`#${h.id}`} className="block py-1.5 text-muted-foreground hover:text-foreground">{h.text}</a></li>
+    <li key={h.id}><a href={`#${h.id}`} className="flex min-h-11 items-center py-2 text-muted-foreground hover:text-foreground">{h.text}</a></li>
   ));
 
   return (
     <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12">
+      <main id="main" className="mx-auto max-w-6xl px-4 public-section sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12">
         <div className="min-w-0 max-w-3xl">
-          <h1 className="text-balance font-display text-3xl font-semibold sm:text-4xl">{title}</h1>
+          <h1 className="public-page-title text-balance font-display font-semibold">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">Last updated {updated}</p>
           {toc.length > 1 && (
             <details className="mt-6 rounded-lg border border-primary/20 bg-card/90 px-4 lg:hidden">
@@ -38,7 +38,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
               <ul className="pb-3 text-sm">{links}</ul>
             </details>
           )}
-          <div ref={body} className="mt-8 space-y-6 break-words leading-relaxed text-muted-foreground [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-primary">
+          <div ref={body} className="mt-8 space-y-6 break-words leading-relaxed text-muted-foreground [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:leading-snug [&_h2]:font-semibold [&_h2]:text-foreground [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-primary">
             {children}
           </div>
         </div>

@@ -7,7 +7,7 @@ import { CtaBand } from "./ProductPage";
 import { STEPS } from "./parent";
 import { BRAND } from "@/lib/brand";
 
-export const H2 = "font-display text-2xl font-semibold sm:text-4xl";
+export const H2 = "public-section-title font-display font-semibold";
 
 export function pageHead(path: string, title: string, desc: string) {
   const url = `${BRAND.website}${path}`;
@@ -29,10 +29,10 @@ export function ParentShell({ eyebrow, title, intro, children }: { eyebrow: stri
       <main id="main">
         <section className="relative">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
-          <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16">
+          <div className="relative mx-auto max-w-6xl px-4 public-hero sm:px-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Globe2 className="size-3.5" aria-hidden /> {eyebrow}</p>
-            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
-            <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">{intro}</p>
+            <h1 className="public-page-title mt-4 max-w-3xl text-balance font-display font-bold tracking-tight">{title}</h1>
+            <p className="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{intro}</p>
             <p className="mt-5 text-sm text-muted-foreground">Rather talk? <a href={BRAND.callHref} className="inline-flex min-h-10 items-center gap-1 font-medium text-primary hover:underline"><Phone className="size-4" aria-hidden />Call or text {BRAND.phoneIntl}</a></p>
           </div>
         </section>
@@ -47,7 +47,7 @@ export function ParentShell({ eyebrow, title, intro, children }: { eyebrow: stri
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-h" className="border-t border-border/60">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+      <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
         <h2 id="how-h" className={H2}>Getting started is easy</h2>
         <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (

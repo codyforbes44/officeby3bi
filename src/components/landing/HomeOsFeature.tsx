@@ -12,11 +12,11 @@ const POINTS = [
 
 export function HomeOsFeature() {
   return (
-    <section aria-labelledby="os-heading" className="border-b border-border py-12 sm:py-20">
+    <section aria-labelledby="os-heading" className="border-b border-border public-section">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium uppercase text-primary"><Monitor className="h-3.5 w-3.5" aria-hidden /> Featured</p>
-          <h2 id="os-heading" className="mt-4 text-balance font-display text-3xl font-semibold sm:text-4xl">3ʙɪ OS — your whole business on one screen.</h2>
+          <h2 id="os-heading" className="public-section-title mt-4 text-balance font-display font-semibold">3ʙɪ OS — your whole business on one screen.</h2>
           <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">All five apps become one calm home screen you control with a TV remote, a keyboard or your thumb.</p>
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="Devices">
             {[{ i: Tv, l: "TV" }, { i: Monitor, l: "PC" }, { i: Smartphone, l: "Phone" }].map(({ i: I, l }) => (

@@ -65,17 +65,17 @@ function InstallPage() {
       <section className="relative isolate overflow-hidden border-b border-border">
         <img src={backdrop} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-35" />
         <div className="absolute inset-0 -z-10 bg-background/60" />
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-10 text-center sm:px-6 sm:pt-14">
+        <div className="mx-auto max-w-6xl px-4 public-hero text-center sm:px-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Five apps. One icon.</p>
-          <h1 className="mt-3 font-display text-5xl font-semibold sm:text-6xl">Download 3ʙɪ</h1>
+          <h1 className="public-page-title mt-3 font-display font-semibold">Download 3ʙɪ</h1>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">Mail, Calendar, Drive, Meets and Maps.<br className="hidden sm:block" /> Right on your home screen. Ready for your day.</p>
           <div className="mt-6"><InstallDownloadButton /></div>
           <p className="mt-3 text-xs text-muted-foreground">For iPhone, Android, Mac and Windows · Internet required</p>
           <div className="mt-8"><PhonePreview /></div>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Your everyday workspace</p><h2 className="mt-2 font-display text-3xl font-semibold">One home for your work.</h2></div><Button asChild variant="outline" className="h-11 md:h-9"><Link to="/auth">Open in browser <ArrowRight aria-hidden /></Link></Button></div>
+      <section className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Your everyday workspace</p><h2 className="public-section-title mt-2 font-display font-semibold">One home for your work.</h2></div><Button asChild variant="outline" className="h-11 md:h-9"><Link to="/auth">Open in browser <ArrowRight aria-hidden /></Link></Button></div>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {[{ icon: SquareIcon, title: "On your home screen", text: "Launch 3ʙɪ from your phone’s home screen or your computer’s app menu." }, { icon: Mail, title: "All five apps together", text: "Your inbox, bookings, files, meetings and maps stay together in one installed app." }, { icon: ShieldCheck, title: "Your account, everywhere", text: "Sign in with your existing 3ʙɪ account. No separate account or app-store download needed." }].map(({ icon: Icon, title, text }) => <div key={title} className="border-t border-primary/20 pt-5"><Icon className="size-5 text-primary" aria-hidden /><h3 className="mt-3 font-display font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></div>)}
         </div>

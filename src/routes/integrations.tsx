@@ -124,17 +124,17 @@ function IntegrationsPage() {
       <main id="main">
         <section className="relative overflow-hidden">
           <HeroBackdrop src={showcase} />
-          <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
+          <div className="relative mx-auto max-w-6xl px-4 public-hero sm:px-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Integrations</p>
-            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Works with the <span className="text-primary">tools you already use</span>.</h1>
+            <h1 className="public-page-title mt-4 max-w-3xl text-balance font-display font-bold tracking-tight">Works with the <span className="text-primary">tools you already use</span>.</h1>
             <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Keep your domain, your calendar app and your Gmail. 3ʙɪ connects to them — and its five apps connect to each other — with nothing extra to install.</p>
-            <h2 className="mt-10 font-display text-2xl font-semibold sm:text-3xl">See it in action</h2>
+            <h2 className="public-section-title mt-10 font-display font-semibold">See it in action</h2>
             <div className="mt-5"><IntegrationsShowcase /></div>
           </div>
         </section>
 
         <section id="connect" aria-labelledby="connect-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
             <h2 id="connect-h" className={H2}>Everyday tools</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Built in — just sign in or copy a few records.</p>
             <div className={ROW}>{CONNECTS.map((c) => <Card key={c.t} {...c} />)}</div>
@@ -142,7 +142,7 @@ function IntegrationsPage() {
         </section>
 
         <section id="together" aria-labelledby="together-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
             <h2 id="together-h" className={H2}>Apps that work together</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Mail, Calendar, Drive, Meets and Maps share one account, so they hand work to each other.</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
@@ -157,7 +157,7 @@ function IntegrationsPage() {
         </section>
 
         <section id="mcp" aria-labelledby="mcp-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
             <h2 id="mcp-h" className={H2}><Bot className="h-7 w-7 shrink-0 text-primary" aria-hidden /> AI tools</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Let AI assistants like Claude, Cursor or ChatGPT-style tools read, send and tidy your 3ʙɪ Mail — with a personal key you can turn off any time.</p>
             <div className={ROW}>{TOOLS.map((c) => <Card key={c.t} {...c} />)}</div>
@@ -212,7 +212,7 @@ function IntegrationsPage() {
         </section>
 
         <section id="muse" aria-labelledby="muse-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
             <h2 id="muse-h" className={H2}><Sparkles className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Meta Muse</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Choose Meta's Muse model for 3ʙɪ's AI helpers: summaries, key dates, suggested replies, drafts and mailbox organizing you review before anything changes.</p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -225,7 +225,7 @@ function IntegrationsPage() {
         </section>
 
         <section id="email" aria-labelledby="email-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
             <h2 id="email-h" className={H2}><Bell className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Email standards</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">The rules big inboxes expect, handled for you.</p>
             <ul className="mt-6 flex flex-wrap gap-2">
@@ -245,7 +245,7 @@ function IntegrationsPage() {
         ]} />
 
         <section aria-labelledby="request-h" id="request-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
             <h2 className={H2}><Webhook className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Request an integration</h2>
             <p className="mt-2 text-muted-foreground">Need webhooks, AI access to Calendar or Drive, or something else? Tell us what you need.</p>
             <div className="mt-6"><InquiryForm /></div>

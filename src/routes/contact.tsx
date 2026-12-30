@@ -61,15 +61,15 @@ function ContactPage() {
       <main id="main">
         <section className="relative">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />
-          <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:pb-16">
+          <div className="relative mx-auto max-w-6xl px-4 public-hero sm:px-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Contact</p>
-            <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Talk to a <span className="text-primary">human</span>.</h1>
+            <h1 className="public-page-title mt-4 max-w-3xl text-balance font-display font-bold tracking-tight">Talk to a <span className="text-primary">human</span>.</h1>
             <p className="mt-4 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">Need help with Ʒʙɪ or getting your business set up? Email us from anywhere, or call, text or send a message.</p>
           </div>
         </section>
 
         <section aria-labelledby="ways-h" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
             <p className="mb-4 text-sm text-muted-foreground">{BRAND.headquarters}. Support is in English. Email us worldwide; phone and text support is coordinated in US Central time.</p>
             <h2 id="ways-h" className={H2}>Ways to reach us</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">Pick whichever is easiest — they all end up in the same place.</p>
@@ -88,7 +88,7 @@ function ContactPage() {
         </section>
 
         <section id="form" aria-labelledby="form-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
-          <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
             <h2 id="form-h" className={H2}><MessagesSquare className="h-7 w-7 shrink-0 text-primary" aria-hidden /> Send a message</h2>
             <p className="mt-2 text-muted-foreground">Tell us what's up — your message goes to {BRAND.supportEmail}. We send system emails from {BRAND.systemEmail}.</p>
             <div className="mt-6"><InquiryForm source="contact" /></div>

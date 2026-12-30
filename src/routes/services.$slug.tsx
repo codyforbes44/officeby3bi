@@ -27,7 +27,7 @@ function ServicePage() {
   return (
     <ParentShell eyebrow={`${s.name}`} title={s.name} intro={`${s.tag} ${s.intro}`}>
       <section aria-labelledby="inc-h" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="inc-h" className={H2}>What's included</h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {s.includes.map((i) => <li key={i} className="flex gap-3 rounded-2xl border border-border bg-card p-4 text-sm"><Check className="size-5 shrink-0 text-primary" aria-hidden />{i}</li>)}
@@ -36,7 +36,7 @@ function ServicePage() {
       </section>
       <HowItWorks />
       <section id="form" aria-labelledby="form-h" className="border-t border-border/60 bg-sidebar">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
           <h2 id="form-h" className={H2}>Book a free chat</h2>
           <p className="mt-2 text-muted-foreground">Tell us a little about your business and we'll reach out.</p>
           <div className="mt-6"><InquiryForm source="contact" /></div>

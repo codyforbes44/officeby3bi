@@ -43,7 +43,7 @@ function Projects() {
   return (
     <ParentShell eyebrow="Projects" title={<>Recent <span className="text-primary">work</span>.</>} intro="A few things we've designed, built and launched for real people and businesses.">
       <section aria-labelledby="p-h" className="border-t border-border/60">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
           <h2 id="p-h" className={H2}>Featured</h2>
           <ul className="mt-8 grid gap-4 md:grid-cols-2">
             {featured.map((p) => <li key={p.name}><Card p={p} big /></li>)}

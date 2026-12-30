@@ -47,13 +47,13 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
       <main>
         <section className="relative overflow-hidden">
           {showcase ? <HeroBackdrop src={showcase.src} /> : <div aria-hidden className="pointer-events-none absolute inset-0 bg-[image:var(--gradient-hero)]" />}
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:py-24">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 public-hero sm:px-6 lg:grid-cols-2 lg:gap-14">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <p.icon className="h-3.5 w-3.5" aria-hidden /> {p.name}{p.soon && " · New"}
               </p>
-              <h1 className="mt-4 text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{headline}</h1>
-              <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">{lead}</p>
+              <h1 className="public-page-title mt-4 text-balance font-display font-bold tracking-tight">{headline}</h1>
+              <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{lead}</p>
               <div className="mt-7">{heroAction ?? <DomainStart id={`${id}-domain`} />}</div>
               {note && <p className="mt-3 text-sm text-muted-foreground">{note}</p>}
             </div>
@@ -63,8 +63,8 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
 
         {showcase && (
           <section aria-labelledby="showcase" className="border-t border-border/60">
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-              <h2 id="showcase" className="font-display text-2xl font-semibold sm:text-4xl">See it in action</h2>
+            <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+              <h2 id="showcase" className="public-section-title font-display font-semibold">See it in action</h2>
               {showcaseContent ?? (
                 <>
                   <ul className="mt-5 flex flex-wrap gap-2">
@@ -80,8 +80,8 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
         )}
 
         <section aria-labelledby="features" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="features" className="font-display text-2xl font-semibold sm:text-4xl">What you get</h2>
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+            <h2 id="features" className="public-section-title font-display font-semibold">What you get</h2>
             <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-4">
               {features.map((f) => (
                 <div key={f.t} className="w-[78%] shrink-0 snap-start rounded-lg border border-primary/15 bg-card p-5 sm:w-auto">
@@ -96,8 +96,8 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
 
         {steps && (
           <section aria-labelledby="how" className="border-t border-border/60">
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-              <h2 id="how" className="font-display text-2xl font-semibold sm:text-4xl">{steps.title}</h2>
+            <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+              <h2 id="how" className="public-section-title font-display font-semibold">{steps.title}</h2>
               <ol className="mt-8 grid gap-3 md:grid-cols-3 md:gap-4">
                 {steps.steps.map((s, i) => (
                   <li key={s.t} className="flex gap-4 rounded-lg border border-primary/15 bg-card p-5 md:flex-col md:gap-3">
@@ -113,8 +113,8 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
         {faq && <Faq items={faq} />}
 
         <section aria-labelledby="suite" className="border-t border-border/60 bg-sidebar">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="suite" className="font-display text-2xl font-semibold sm:text-3xl">Included with the suite</h2>
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+            <h2 id="suite" className="public-section-title font-display font-semibold">Included with the suite</h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-3">
               {others.map((o) => (
                 <li key={o.id}>
@@ -139,8 +139,8 @@ export function ProductPage({ id, headline, lead, features, note, showcase, show
 export function CtaBand() {
   return (
     <section className="border-t border-border/60">
-      <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:px-6 md:py-24">
-        <h2 className="text-balance font-display text-3xl font-semibold sm:text-4xl">Start free. <span className="text-primary">Make it yours.</span></h2>
+      <div className="mx-auto flex max-w-3xl flex-col items-center px-4 public-section text-center sm:px-6">
+        <h2 className="public-section-title text-balance font-display font-semibold">Start free. <span className="text-primary">Make it yours.</span></h2>
         <p className="mt-3 text-muted-foreground">Mail, Calendar, Drive, Meets and Maps — one account.</p>
         <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
           {["Free during early access", "No card required", "No domain transfer"].map((x) => (
@@ -182,8 +182,8 @@ export function productHead(title: string, description: string, image?: string) 
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
     <section aria-labelledby="faq" className="border-t border-border/60">
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
-        <h2 id="faq" className="font-display text-2xl font-semibold sm:text-4xl">Questions</h2>
+      <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
+        <h2 id="faq" className="public-section-title font-display font-semibold">Questions</h2>
         <div className="mt-6 divide-y divide-border rounded-lg border border-primary/15 bg-card">
           {items.map((f) => (
             <details key={f.q} className="group px-5">

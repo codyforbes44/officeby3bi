@@ -64,12 +64,12 @@ function MeetPage() {
       <main>
         <section className="relative overflow-hidden">
           <HeroBackdrop src={showcase} />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-14 lg:py-24">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 public-hero sm:px-6 lg:grid-cols-2 lg:gap-14">
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <Video className="h-3.5 w-3.5" aria-hidden /> 3ʙɪ Meets · Live at meet.3bi.io
               </p>
-              <h1 className="mt-4 text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="public-page-title mt-4 text-balance font-display font-bold tracking-tight">
                 Meetings that <span className="text-primary">take their own notes</span>.
               </h1>
               <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">
@@ -86,15 +86,15 @@ function MeetPage() {
         </section>
 
         <section aria-labelledby="showcase" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="showcase" className="font-display text-2xl font-semibold sm:text-4xl">See it in action</h2>
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+            <h2 id="showcase" className="public-section-title font-display font-semibold">See it in action</h2>
             <div className="mt-6"><MeetShowcase /></div>
           </div>
         </section>
 
         <section aria-labelledby="features" className="border-t border-border/60">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="features" className="font-display text-2xl font-semibold sm:text-4xl">Everything a great call needs</h2>
+          <div className="mx-auto max-w-6xl px-4 public-section sm:px-6">
+            <h2 id="features" className="public-section-title font-display font-semibold">Everything a great call needs</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">No plugins, no time limits on your own meetings, no app to install.</p>
             <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-4">
               {FEATURES.map((f) => (
@@ -109,10 +109,10 @@ function MeetPage() {
         </section>
 
         <section aria-labelledby="ai" className="border-t border-border/60 bg-sidebar">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:py-20">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 public-section sm:px-6 md:grid-cols-2">
             <div>
               <Sparkles className="h-7 w-7 text-primary" aria-hidden />
-              <h2 id="ai" className="mt-3 font-display text-2xl font-semibold sm:text-4xl">Hang up. Your notes are already in your inbox.</h2>
+              <h2 id="ai" className="public-section-title mt-3 font-display font-semibold">Hang up. Your notes are already in your inbox.</h2>
               <p className="mt-3 text-muted-foreground">When the call ends, 3ʙɪ writes a summary with decisions and action items and emails it from your own domain address — with the full transcript and recording one tap away.</p>
             </div>
             <ol className="space-y-3">
@@ -127,8 +127,8 @@ function MeetPage() {
         </section>
 
         <section aria-labelledby="compare" className="border-t border-border/60">
-          <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="compare" className="font-display text-2xl font-semibold sm:text-4xl">Why switch from a standalone video app</h2>
+          <div className="mx-auto max-w-3xl px-4 public-section sm:px-6">
+            <h2 id="compare" className="public-section-title font-display font-semibold">Why switch from a standalone video app</h2>
             <div className="mt-8 overflow-hidden rounded-2xl border border-border">
               <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 bg-card px-4 py-3 text-sm font-semibold">
                 <span>Feature</span><span className="w-14 text-center text-primary">3ʙɪ</span><span className="w-14 text-center text-xs leading-tight text-muted-foreground">Typical apps</span>
@@ -145,8 +145,8 @@ function MeetPage() {
         </section>
 
         <section id="pricing" aria-labelledby="pricing-h" className="scroll-mt-20 border-t border-border/60 bg-sidebar">
-          <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="pricing-h" className="text-center font-display text-2xl font-semibold sm:text-4xl">Simple pricing</h2>
+          <div className="mx-auto max-w-4xl px-4 public-section sm:px-6">
+            <h2 id="pricing-h" className="public-section-title text-center font-display font-semibold">Simple pricing</h2>
             <p className="mt-2 text-center text-muted-foreground">Meets costs nothing extra. Guests never pay.</p>
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               {PLANS.map((p) => (
@@ -173,10 +173,10 @@ function MeetPage() {
         ]} />
 
         <section id="signup" aria-labelledby="signup-h" className="scroll-mt-20 border-t border-border/60">
-          <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-2xl px-4 public-section sm:px-6">
             <div className="rounded-3xl border border-primary/40 bg-card p-6 sm:p-10">
               <ShieldCheck className="h-7 w-7 text-primary" aria-hidden />
-              <h2 id="signup-h" className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Start meeting in two minutes</h2>
+              <h2 id="signup-h" className="public-section-title mt-3 font-display font-semibold">Start meeting in two minutes</h2>
               <p className="mt-2 text-muted-foreground">Create your free account to host meetings. Connect your domain whenever you're ready.</p>
               <Button asChild size="lg" className="mt-6 h-12"><Link to="/auth" search={{ mode: "up" }}>Start free</Link></Button>
               <p className="mt-3 text-sm text-muted-foreground">Free during early access · No card required</p>

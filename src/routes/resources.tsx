@@ -44,9 +44,9 @@ function ResourcesPage() {
   return (
     <div className="public-electric min-h-dvh overflow-x-clip bg-background text-foreground">
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 md:pt-16">
+      <main id="main" className="mx-auto max-w-6xl px-4 public-hero sm:px-6">
         <p className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Resources</p>
-        <h1 className="mt-4 max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight sm:text-5xl">Hand-picked tools <span className="text-primary">worth your time</span>.</h1>
+        <h1 className="public-page-title mt-4 max-w-3xl text-balance font-display font-bold tracking-tight">Hand-picked tools <span className="text-primary">worth your time</span>.</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">The AI tools and partner picks we actually use — assistants, writing, images and video, research, coding, productivity, SaaS, finance and biohacking.</p>
         {HAS_AFFILIATE && (
           <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground/80">Disclosure: some links are affiliate links; 3ʙɪ may earn a commission at no cost to you.</p>

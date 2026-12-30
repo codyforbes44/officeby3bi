@@ -8,7 +8,7 @@ import logo from "@/assets/3bi-connected-orbit-logo.png.asset.json";
 import backdrop from "@/assets/hero-bg.jpg";
 import { CtaBand } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
-import installShareVideo from "@/assets/install-share.mp4.asset.json";
+import installShareVideo from "@/assets/install-share-final.mp4.asset.json";
 import installShareImage from "@/assets/install-share.jpg.asset.json";
 
 const installShareVideoUrl = `${BRAND.website}${installShareVideo.url}`;

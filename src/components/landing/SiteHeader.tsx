@@ -1,23 +1,19 @@
-import { Link } from "@tanstack/react-router";
-import { ChevronDown, Download, Menu, Monitor, Plug, Sparkles, LifeBuoy } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronDown, LifeBuoy, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { OS_URL, PRODUCTS } from "./products";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ConnectedOrbitLogo } from "@/components/ConnectedOrbitLogo";
-
-const PARENT_LINKS = [
-  { to: "/solutions", label: "Solutions" },
-  { to: "/services", label: "Services" },
-  { to: "/projects", label: "Projects" },
-  { to: "/get-started", label: "Get started" },
-] as const;
-import { BRAND } from "@/lib/brand";
+import { cn } from "@/lib/utils";
+import { NavLink } from "./NavLink";
+import { NAV_PRICING, NAV_PRICING_MATCH, NAV_PRODUCTS, NAV_RESOURCES, NAV_SERVICES, isActivePath, type NavEntry, type NavGroup } from "./nav";
 
 export function Brand({ wordmark = true }: { wordmark?: boolean }) {
   return (
-    <Link to="/" className="inline-flex min-w-0 items-center justify-self-start font-display md:shrink-0" aria-label="Ʒʙɪ home">
+    <Link to="/" className="inline-flex min-h-11 min-w-11 items-center justify-self-start font-display md:shrink-0" aria-label="Ʒʙɪ home">
       <ConnectedOrbitLogo size={28} alt="" className={wordmark ? "mr-2 h-7 w-7 shrink-0" : "h-7 w-7 shrink-0"} />{wordmark && <span className="truncate text-[14px] font-bold tracking-tight leading-none sm:text-[17px]">Ʒʙɪ</span>}
     </Link>
   );
@@ -31,52 +27,106 @@ function useSignedIn() {
   return signedIn;
 }
 
+function Badge({ children }: { children: string }) {
+  return <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-primary-foreground">{children}</span>;
+}
+
+function EntryBody({ entry }: { entry: NavEntry }) {
+  const Icon = entry.icon;
+  return (
+    <>
+      {Icon && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10"><Icon className="h-5 w-5 text-primary" aria-hidden /></span>}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2 font-medium">{entry.label}{entry.badge && <Badge>{entry.badge}</Badge>}</span>
+        {entry.desc && <span className="block text-sm text-muted-foreground">{entry.desc}</span>}
+      </span>
+    </>
+  );
+}
+
+function DesktopGroup({ group, active }: { group: NavGroup; active: boolean }) {
+  const wide = group.id === "products";
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" data-active={active || undefined} className={cn("px-3", active && "text-primary")}>
+          {group.label} <ChevronDown className="h-4 w-4" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" sideOffset={8} className={cn("public-electric rounded-2xl border-border p-2 shadow-xl", wide ? "w-[34rem]" : "w-80")}>
+        <div className={cn("grid gap-1", wide && "grid-cols-2")}>
+          {group.primary.map((e) => (
+            <DropdownMenuItem key={e.label} asChild>
+              <NavLink entry={e} className="flex cursor-pointer items-center gap-3 rounded-xl p-3"><EntryBody entry={e} /></NavLink>
+            </DropdownMenuItem>
+          ))}
+        </div>
+        {group.more.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <div className={cn("grid gap-1", wide && "grid-cols-3")}>
+              {group.more.map((e) => (
+                <DropdownMenuItem key={e.label} asChild>
+                  <NavLink entry={e} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm">{e.label}{e.badge && <Badge>{e.badge}</Badge>}</NavLink>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const row = "flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent";
+
+function MobileGroup({ group, onPick }: { group: NavGroup; onPick: () => void }) {
+  return (
+    <AccordionItem value={group.id} className="border-border/60">
+      <AccordionTrigger className="min-h-12 px-1 py-3 font-display text-base font-semibold hover:no-underline">{group.label}</AccordionTrigger>
+      <AccordionContent className="pb-3">
+        {group.id === "products" ? (
+          <ul className="grid grid-cols-2 gap-2">
+            {group.primary.map((e) => (
+              <li key={e.label}>
+                <NavLink entry={e} onClick={onPick} className="flex min-h-24 flex-col justify-between rounded-2xl border border-border bg-card p-4 active:bg-accent">
+                  {e.icon && <e.icon className="h-6 w-6 text-primary" aria-hidden />}
+                  <span><span className="block font-display font-semibold">{e.label}</span><span className="block text-xs text-muted-foreground">{e.desc}</span></span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul>{group.primary.map((e) => <li key={e.label}><NavLink entry={e} onClick={onPick} className={row}>{e.icon && <e.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden />}{e.label}</NavLink></li>)}</ul>
+        )}
+        {group.more.length > 0 && (
+          <ul className="mt-2 border-t border-border/60 pt-2">
+            {group.more.map((e) => <li key={e.label}><NavLink entry={e} onClick={onPick} className={cn(row, "text-sm text-muted-foreground")}>{e.label}{e.badge && <Badge>{e.badge}</Badge>}</NavLink></li>)}
+          </ul>
+        )}
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
+
 export function SiteHeader() {
   const signedIn = useSignedIn();
   const [open, setOpen] = useState(false);
-  const [products, setProducts] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const close = () => setOpen(false);
+  const pricingActive = isActivePath(pathname, [NAV_PRICING_MATCH]);
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 md:flex">
         <Brand wordmark={false} />
-        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
-          <div className="relative" onMouseLeave={() => setProducts(false)}>
-            <Button variant="ghost" aria-expanded={products} aria-haspopup="true" onClick={() => setProducts((v) => !v)} onMouseEnter={() => setProducts(true)}>
-              Products <ChevronDown className="h-4 w-4" aria-hidden />
-            </Button>
-            {products && (
-              <div className="absolute left-0 top-full w-[34rem] pt-2">
-                <ul className="grid grid-cols-2 gap-1 rounded-2xl border border-border bg-popover p-2 shadow-xl">
-                  {PRODUCTS.map((p) => (
-                    <li key={p.id}>
-                      <Link to={p.to} onClick={() => setProducts(false)} className="flex gap-3 rounded-xl p-3 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10"><p.icon className="h-5 w-5 text-primary" aria-hidden /></span>
-                        <span className="min-w-0">
-                          <span className="flex items-center gap-2 font-medium">{p.name}{p.soon && <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">NEW</span>}</span>
-                          <span className="block text-sm text-muted-foreground">{p.tag}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-          <div className="group relative">
-            <Button variant="ghost" aria-haspopup="true">Ʒʙɪ <ChevronDown className="h-4 w-4" aria-hidden /></Button>
-            <div className="invisible absolute left-0 top-full w-52 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-              <ul className="rounded-2xl border border-border bg-popover p-2 shadow-xl">
-                {PARENT_LINKS.map((l) => <li key={l.to}><Link to={l.to} className="flex min-h-10 items-center rounded-lg px-3 text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none">{l.label}</Link></li>)}
-              </ul>
-            </div>
-          </div>
-          <Button asChild variant="ghost"><Link to="/business" hash="pricing">Pricing</Link></Button>
-          <Button asChild variant="ghost" className="hidden xl:inline-flex"><Link to="/integrations" activeProps={{ className: "text-primary" }}>Integrations</Link></Button>
-          <Button asChild variant="ghost" className="hidden xl:inline-flex"><Link to="/resources" activeProps={{ className: "text-primary" }}>Resources</Link></Button>
-          <Button asChild variant="ghost"><a href={OS_URL} target="_blank" rel="noopener" className="gap-1.5">3ʙɪ OS<span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none text-primary-foreground">New</span></a></Button>
+        <nav aria-label="Main" className="hidden items-center md:flex lg:ml-4 lg:gap-1">
+          <DesktopGroup group={NAV_PRODUCTS} active={isActivePath(pathname, NAV_PRODUCTS.match)} />
+          <DesktopGroup group={NAV_SERVICES} active={isActivePath(pathname, NAV_SERVICES.match)} />
+          <Button asChild variant="ghost" className={cn("px-3", pricingActive && "text-primary")}><NavLink entry={NAV_PRICING}>{NAV_PRICING.label}</NavLink></Button>
+          <DesktopGroup group={NAV_RESOURCES} active={isActivePath(pathname, NAV_RESOURCES.match)} />
         </nav>
         <div className="flex items-center gap-1 md:ml-auto md:gap-2">
-          <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex" title="Contact support"><Link to="/contact" aria-label="Contact support"><LifeBuoy className="h-4 w-4" /></Link></Button>
+          <Button asChild variant="ghost" size="icon" className="hidden lg:inline-flex" title="Contact support"><Link to="/contact" aria-label="Contact support"><LifeBuoy className="h-4 w-4" /></Link></Button>
           {signedIn ? (
             <Button asChild className="h-11 md:h-10"><Link to="/mail/$folder" params={{ folder: "inbox" }}>Open app</Link></Button>
           ) : (
@@ -89,47 +139,29 @@ export function SiteHeader() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Open menu"><Menu className="h-6 w-6" /></Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="public-electric max-h-[90dvh] overflow-y-auto rounded-t-xl border-primary/20 bg-card pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <SheetContent side="bottom" className="public-electric flex max-h-[90dvh] flex-col gap-0 rounded-t-xl border-primary/20 bg-card p-0">
               <SheetTitle className="sr-only">Menu</SheetTitle>
-              <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-muted" />
-              <a href={OS_URL} target="_blank" rel="noopener" onClick={() => setOpen(false)} className="mb-4 flex min-h-16 items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 active:bg-accent">
-                <Monitor className="h-6 w-6 shrink-0 text-primary" aria-hidden />
-                <span className="min-w-0 flex-1"><span className="block font-display font-semibold">3ʙɪ OS</span><span className="block text-xs text-muted-foreground">Your whole business on one screen</span></span>
-                <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">New</span>
-              </a>
-              <p className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Products</p>
-              <ul className="mt-2 grid grid-cols-2 gap-2">
-                {PRODUCTS.map((p) => (
-                  <li key={p.id}>
-                    <Link to={p.to} onClick={() => setOpen(false)} className="flex min-h-24 flex-col justify-between rounded-2xl border border-border bg-card p-4 active:bg-accent">
-                      <p.icon className="h-6 w-6 text-primary" aria-hidden />
-                      <span>
-                        <span className="block font-display font-semibold">{p.short}</span>
-                        <span className="block text-xs text-muted-foreground">{p.tag}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ʒʙɪ</p>
-              <ul className="mt-2 grid grid-cols-2 gap-2">
-                {PARENT_LINKS.map((l) => <li key={l.to}><Link to={l.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl border border-border px-3 text-sm font-medium active:bg-accent">{l.label}</Link></li>)}
-              </ul>
-              <div className="mt-4 grid gap-2">
-                <Link to="/business" hash="pricing" onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 font-medium active:bg-accent">Pricing</Link>
-                <Link to="/contact" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent"><LifeBuoy className="h-5 w-5 text-primary" aria-hidden /> Contact support</Link>
-                <a href={BRAND.website} className="flex min-h-12 items-center px-3 text-sm text-muted-foreground">Part of {BRAND.name}</a>
-                <Link to="/install" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
-                  <Download className="h-5 w-5 text-primary" aria-hidden /> Download 3ʙɪ
-                </Link>
-                <Link to="/integrations" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
-                  <Plug className="h-5 w-5 text-primary" aria-hidden /> Integrations
-                </Link>
-                <Link to="/resources" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium active:bg-accent">
-                  <Sparkles className="h-5 w-5 text-primary" aria-hidden /> AI resources
-                </Link>
-                {!signedIn && (
-                  <Button asChild variant="outline" size="lg" className="h-12"><Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link></Button>
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4">
+                <div aria-hidden className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-muted" />
+                <nav aria-label="Menu">
+                  <Accordion type="single" collapsible defaultValue="products">
+                    <MobileGroup group={NAV_PRODUCTS} onPick={close} />
+                    <MobileGroup group={NAV_SERVICES} onPick={close} />
+                    <div className="border-b border-border/60 py-1">
+                      <NavLink entry={NAV_PRICING} onClick={close} className="flex min-h-12 items-center px-1 font-display text-base font-semibold active:bg-accent">{NAV_PRICING.label}</NavLink>
+                    </div>
+                    <MobileGroup group={NAV_RESOURCES} onPick={close} />
+                  </Accordion>
+                </nav>
+              </div>
+              <div className="grid grid-cols-2 gap-2 border-t border-border/60 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                {signedIn ? (
+                  <Button asChild size="lg" className="col-span-2 h-12"><Link to="/mail/$folder" params={{ folder: "inbox" }} onClick={close}>Open app</Link></Button>
+                ) : (
+                  <>
+                    <Button asChild variant="outline" size="lg" className="h-12"><Link to="/auth" onClick={close}>Sign in</Link></Button>
+                    <Button asChild size="lg" className="h-12"><Link to="/auth" search={{ mode: "up" }} onClick={close}>Start free</Link></Button>
+                  </>
                 )}
               </div>
             </SheetContent>

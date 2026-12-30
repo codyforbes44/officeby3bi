@@ -75,7 +75,7 @@ function InstallPage() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Your everyday workspace</p><h2 className="mt-2 font-display text-3xl font-semibold">One home for your work.</h2></div><Button asChild variant="outline"><Link to="/auth">Open in browser <ArrowRight aria-hidden /></Link></Button></div>
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Your everyday workspace</p><h2 className="mt-2 font-display text-3xl font-semibold">One home for your work.</h2></div><Button asChild variant="outline" className="h-11 md:h-9"><Link to="/auth">Open in browser <ArrowRight aria-hidden /></Link></Button></div>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {[{ icon: SquareIcon, title: "On your home screen", text: "Launch 3ʙɪ from your phone’s home screen or your computer’s app menu." }, { icon: Mail, title: "All five apps together", text: "Your inbox, bookings, files, meetings and maps stay together in one installed app." }, { icon: ShieldCheck, title: "Your account, everywhere", text: "Sign in with your existing 3ʙɪ account. No separate account or app-store download needed." }].map(({ icon: Icon, title, text }) => <div key={title} className="border-t border-primary/20 pt-5"><Icon className="size-5 text-primary" aria-hidden /><h3 className="mt-3 font-display font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></div>)}
         </div>

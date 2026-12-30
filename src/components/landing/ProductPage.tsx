@@ -149,7 +149,7 @@ export function CtaBand() {
         </ul>
         <Button asChild size="lg" className="mt-7 h-12"><Link to="/auth" search={{ mode: "up" }}>Start free <ArrowRight className="size-4" aria-hidden /></Link></Button>
         <p className="mt-3 text-sm text-muted-foreground">Connect your domain when you're ready.</p>
-        <Button asChild variant="link" className="mt-2"><Link to="/auth">Already have an account? Sign in</Link></Button>
+        <Button asChild variant="link" className="mt-2 h-11 md:h-9"><Link to="/auth">Already have an account? Sign in</Link></Button>
       </div>
     </section>
   );

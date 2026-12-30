@@ -48,7 +48,7 @@ export function InquiryForm({ source = "integrations" }: { source?: "integration
       <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="iq-msg">{c ? "Message" : "What do you need?"}</Label><Textarea id="iq-msg" name="message" required minLength={10} maxLength={4000} rows={4} placeholder={c ? "How can we help?" : "e.g. Webhooks for new bookings, or Drive access from my AI assistant"} /></div>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       {err && <p className="text-sm text-destructive sm:col-span-2" role="alert">{err}</p>}
-      <div className="sm:col-span-2"><Button type="submit" disabled={state === "busy"}>{state === "busy" ? "Sending…" : (c ? "Send message" : "Send request")}</Button></div>
+      <div className="sm:col-span-2"><Button type="submit" className="h-11 md:h-9" disabled={state === "busy"}>{state === "busy" ? "Sending…" : (c ? "Send message" : "Send request")}</Button></div>
     </form>
   );
 }

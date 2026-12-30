@@ -70,9 +70,9 @@ function Advisor() {
       <label htmlFor="advisor" className="text-sm font-medium">Describe your project or problem</label>
       <Textarea id="advisor" value={text} onChange={(e) => setText(e.target.value)} maxLength={1500} rows={4} placeholder="e.g. I run a small bakery and spend hours answering the same questions." />
       <div className="flex flex-wrap gap-2">
-        {EXAMPLES.map((x) => <button key={x} type="button" onClick={() => setText(x)} className="min-h-9 rounded-full border border-border px-3 text-xs text-muted-foreground hover:border-primary/60 hover:text-foreground">{x}</button>)}
+        {EXAMPLES.map((x) => <button key={x} type="button" onClick={() => setText(x)} className="min-h-11 rounded-full border border-border px-3 text-xs text-muted-foreground hover:border-primary/60 hover:text-foreground">{x}</button>)}
       </div>
-      <Button type="submit" disabled={busy || text.trim().length < 10}>{busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" aria-hidden />} Get my recommendation</Button>
+      <Button type="submit" className="h-11 md:h-9" disabled={busy || text.trim().length < 10}>{busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" aria-hidden />} Get my recommendation</Button>
       <p className="text-xs text-muted-foreground">AI suggestions to get you started — a real person at Ʒʙɪ will always confirm the details.</p>
       {res && <div aria-live="polite" className={`whitespace-pre-wrap rounded-2xl border p-4 text-sm ${res.error ? "border-destructive/50 text-destructive" : "border-primary/40 bg-card"}`}>{res.error ?? res.text}</div>}
     </form>

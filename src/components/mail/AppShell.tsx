@@ -1,7 +1,7 @@
 import { ConnectedOrbitLogo } from "@/components/ConnectedOrbitLogo";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LogOut, Mail, Menu, PenSquare, Send, Trash2, Video, Map as MapIcon } from "lucide-react";
+import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LifeBuoy, LogOut, Mail, Menu, MoreHorizontal, PenSquare, Send, Trash2, Video, Map as MapIcon } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import { createContext, useContext } from "react";
 import { Plug, ShieldAlert, ShieldBan, ShieldCheck, Sparkles } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
-import { BRAND } from "@/lib/brand";
 import { FolderTree } from "./MailFolders";
 import { DensitySwitch, ThemeSwitch } from "./useTheme";
 
@@ -138,6 +137,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
   const navItem = "flex min-h-11 items-center gap-3 rounded-md border border-transparent px-3 text-sm text-sidebar-foreground transition-colors hover:border-primary/15 hover:bg-sidebar-accent lg:min-h-9";
 
+  const groupLabel = "mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground";
+  const tab = "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground";
+  const tabOn = { className: "!text-primary" };
   const sidebar = (
     <>
       <Link to="/mail/$folder" params={{ folder: "inbox" }} className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-bold">
@@ -148,6 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <PenSquare className="h-4 w-4" /> Compose
       </Button>
       <nav aria-label="Folders" className="space-y-1">
+        <div className={groupLabel}>Mail</div>
         {FOLDERS.map((f) => (
           <div key={f.id}>
           <Link
@@ -213,7 +216,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
 
-      <div className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
+      <nav aria-label="Apps" className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
+        <div className={groupLabel}>Apps</div>
         <Link to="/calendar" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <CalendarDays className="h-4 w-4" aria-hidden /> Calendar
         </Link>
@@ -231,6 +235,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Mail className="h-4 w-4" aria-hidden /> Gmail
           </Link>
         )}
+      </nav>
+      <nav aria-label="Manage" className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
+        <div className={groupLabel}>Manage</div>
         <Link to="/domains" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Globe className="h-4 w-4" aria-hidden /> Domains & addresses
         </Link>
@@ -243,15 +250,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link to="/forms" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Inbox className="h-4 w-4" aria-hidden /> Form messages
         </Link>
+        <AdminLink className={navItem} />
+      </nav>
+      <nav aria-label="Help" className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
+        <div className={groupLabel}>Help</div>
+        <Link to="/contact" className={navItem}><LifeBuoy className="h-4 w-4" aria-hidden /> Help & support</Link>
         <Link to="/resources" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Sparkles className="h-4 w-4" aria-hidden /> AI resources
         </Link>
-        <AdminLink className={navItem} />
-        <Link to="/contact" className={navItem}><Mail className="h-4 w-4" aria-hidden /> Contact support</Link>
-        <a href={`mailto:${BRAND.supportEmail}`} className={navItem}>{BRAND.supportEmail}</a>
-        <a href={BRAND.callHref} className={navItem}>Call {BRAND.phone}</a>
-        <a href={BRAND.smsHref} className={navItem}>Text {BRAND.phone}</a>
-        <a href={BRAND.website} className={navItem}>Part of {BRAND.name}</a>
+      </nav>
+      <div role="group" aria-label="Account" className="mt-6 space-y-1 border-t border-sidebar-border pt-4 mb-4">
+        <div className={groupLabel}>Account</div>
         <NotifyButton className={`${navItem} w-full`} />
         <SetPasswordButton className={`${navItem} w-full`} />
         <InstallAppButton className={`${navItem} w-full`} />
@@ -301,12 +310,19 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <aside className="app-sidebar hidden w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex">{sidebar}</aside>
         <main id="main" className="app-main flex min-h-0 min-w-0 flex-1">{children}</main>
+        <nav aria-label="Apps" data-testid="app-tabbar" className="grid shrink-0 grid-cols-5 border-t border-border bg-sidebar pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <Link to="/mail/$folder" params={{ folder: "inbox" }} className={`${tab} ${pathname.startsWith("/mail/") ? "!text-primary" : ""}`}><Mail className="h-5 w-5" aria-hidden />Mail</Link>
+          <Link to="/calendar" className={tab} activeProps={tabOn}><CalendarDays className="h-5 w-5" aria-hidden />Calendar</Link>
+          <Link to="/drive" className={tab} activeProps={tabOn}><HardDrive className="h-5 w-5" aria-hidden />Drive</Link>
+          <Link to="/meet" className={tab} activeProps={tabOn}><Video className="h-5 w-5" aria-hidden />Meets</Link>
+          <button type="button" className={tab} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}><MoreHorizontal className="h-5 w-5" aria-hidden />More</button>
+        </nav>
       </div>
       {!compose && (
         <Button
           onClick={() => openCompose()}
           aria-label="Compose"
-          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 h-14 w-14 rounded-full shadow-xl lg:hidden"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-5 z-40 h-14 w-14 rounded-full shadow-xl lg:hidden"
         >
           <PenSquare className="h-6 w-6" />
         </Button>

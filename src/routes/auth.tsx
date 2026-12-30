@@ -115,11 +115,11 @@ function AuthPage() {
           <span className="text-primary">3ʙɪ</span>
         </a>
         <div>
-          <h1 className="font-display text-5xl font-semibold leading-tight text-foreground">
+          <p className="font-display text-5xl font-semibold leading-tight text-foreground">
             Your business,
             <br />
             your domain.
-          </h1>
+          </p>
           <p className="mt-4 max-w-md text-muted-foreground">
             One account opens Mail, Calendar, Drive, Meets and Maps — on the domain you already own.
           </p>
@@ -132,13 +132,13 @@ function AuthPage() {
         <a href={BRAND.website} className="text-xs text-muted-foreground">Part of {BRAND.name}</a>
       </div>
       <div className="relative flex flex-col items-center justify-center bg-[image:var(--gradient-hero)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
-        <a href="/" className="mb-8 flex items-center gap-2 font-display text-2xl font-bold lg:hidden">
+        <a href="/" className="mb-8 flex min-h-11 items-center gap-2 font-display text-2xl font-bold lg:hidden">
           <ConnectedOrbitLogo size={32} alt="" className="h-8 w-8" />
           <span className="text-primary">3ʙɪ</span>
         </a>
         <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-lg border border-primary/20 bg-card/90 p-5 shadow-[var(--shadow-glow)] backdrop-blur-sm sm:p-7">
           <div>
-            <h2 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
+            <h1 className="font-display text-2xl font-semibold">{mode === "in" ? "Welcome back" : "Create your account"}</h1>
             <p className="text-sm text-muted-foreground">
               {mode === "in" ? "Sign in to Mail, Calendar, Drive, Meets and Maps." : "Free during early access. No card required."}
             </p>
@@ -184,11 +184,11 @@ function AuthPage() {
             {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}
           </button>
         </form>
-        <div className="mt-5 flex max-w-sm flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-          <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
-          <a href={BRAND.callHref}>{BRAND.phoneIntl}</a>
-          <a href={BRAND.smsHref}>Text us</a>
-          <Link to="/how-to-set-up-email-with-own-domain" className="w-full text-center hover:text-primary">How to set up email with your own domain</Link>
+        <div className="mt-5 flex max-w-sm flex-wrap justify-center gap-x-4 text-sm text-muted-foreground">
+          <a href={`mailto:${BRAND.supportEmail}`} className="inline-flex min-h-11 items-center">{BRAND.supportEmail}</a>
+          <a href={BRAND.callHref} className="inline-flex min-h-11 items-center">{BRAND.phoneIntl}</a>
+          <a href={BRAND.smsHref} className="inline-flex min-h-11 items-center">Text us</a>
+          <Link to="/how-to-set-up-email-with-own-domain" className="inline-flex min-h-11 w-full items-center justify-center text-center hover:text-primary">How to set up email with your own domain</Link>
         </div>
       </div>
     </div>

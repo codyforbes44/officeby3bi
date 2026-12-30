@@ -1,16 +1,18 @@
 import { Link } from "@tanstack/react-router";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { Brand } from "./SiteHeader";
-import { OS_URL, PRODUCTS } from "./products";
-import { GOOGLE_DEV_URL, SERVICES } from "./parent";
+import { NavLink } from "./NavLink";
+import { FOOTER_BOTTOM, FOOTER_COLUMNS } from "./nav";
 import { BRAND } from "@/lib/brand";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
-  const link = "inline-flex min-h-10 items-center hover:text-foreground";
+  const link = "inline-flex min-h-11 items-center hover:text-foreground md:min-h-10";
   return (
     <footer className="border-t border-border/60 pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-12 text-sm sm:px-6 md:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr_1fr]">
-        <div className="col-span-2 space-y-3 md:col-span-1">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:px-6 md:py-12 lg:grid-cols-[1.2fr_3.4fr]">
+        <div className="space-y-3">
           <Brand />
           <p className="max-w-xs text-muted-foreground">Mail, Calendar, Drive, Meets and Maps on the domain you already own.</p>
           <ul className="break-words text-muted-foreground">
@@ -18,56 +20,40 @@ export function SiteFooter() {
             <li><a href={BRAND.callHref} className={link}>Call {BRAND.phoneIntl}</a></li>
             <li><a href={BRAND.smsHref} className={link}>Text {BRAND.phoneIntl}</a></li>
           </ul>
+          <Button asChild className="h-11 md:h-10"><Link to="/auth" search={{ mode: "up" }}>Start free</Link></Button>
         </div>
-        <nav aria-label="Products">
-          <h2 className="font-display font-semibold">Products</h2>
-          <ul className="mt-2 text-muted-foreground">
-            {PRODUCTS.map((p) => <li key={p.id}><Link to={p.to} className={link}>{p.short}</Link></li>)}
-          </ul>
-        </nav>
-        <nav aria-label="Ʒʙɪ">
-          <h2 className="font-display font-semibold">Ʒʙɪ</h2>
-          <ul className="mt-2 text-muted-foreground">
-            <li><Link to="/solutions" className={link}>All 8 tools</Link></li>
-            <li><Link to="/services" className={link}>Services</Link></li>
-            <li><Link to="/projects" className={link}>Projects</Link></li>
-            <li><Link to="/get-started" className={link}>Find the right tool</Link></li>
-            <li><a href={GOOGLE_DEV_URL} target="_blank" rel="noopener" className={link}>Built by a Google Certified Developer</a></li>
-          </ul>
-        </nav>
-        <nav aria-label="Services">
-          <h2 className="font-display font-semibold">Services</h2>
-          <ul className="mt-2 text-muted-foreground">
-            {SERVICES.map((s) => <li key={s.slug}><Link to="/services/$slug" params={{ slug: s.slug }} className={link}>{s.name}</Link></li>)}
-          </ul>
-        </nav>
-        <nav aria-label="Company">
-          <h2 className="font-display font-semibold">Company</h2>
-          <ul className="mt-2 text-muted-foreground">
-            <li><a href={OS_URL} target="_blank" rel="noopener" className={link}>3ʙɪ OS</a></li>
-            <li><Link to="/integrations" className={link}>Integrations</Link></li>
-            <li><Link to="/resources" className={link}>AI resources</Link></li>
-            <li><Link to="/install" className={link}>Download 3ʙɪ</Link></li>
-            <li><Link to="/auth" search={{ mode: "up" }} className={link}>Start free</Link></li>
-            <li><Link to="/business" className={link}>Business</Link></li>
-            <li><Link to="/contact" className={link}>Contact</Link></li>
-            <li><a href={`mailto:${BRAND.supportEmail}?subject=Abuse%20report`} className={link}>Report abuse</a></li>
-          </ul>
-        </nav>
-        <nav aria-label="Legal">
-          <h2 className="font-display font-semibold">Legal</h2>
-          <ul className="mt-2 text-muted-foreground">
-            <li><Link to="/privacy" className={link}>Privacy</Link></li>
-            <li><Link to="/terms" className={link}>Terms</Link></li>
-            <li><Link to="/acceptable-use" className={link}>Acceptable use</Link></li>
-            <li><Link to="/products/meet/privacy" className={link}>Meets privacy</Link></li>
-            <li><Link to="/products/meet/terms" className={link}>Meets terms</Link></li>
-            <li><Link to="/products/meet/acceptable-use" className={link}>Meets acceptable use</Link></li>
-          </ul>
-        </nav>
+        <div className="hidden grid-cols-4 gap-8 md:grid">
+          {FOOTER_COLUMNS.map((c) => (
+            <nav key={c.id} aria-label={c.label}>
+              <h2 className="font-display font-semibold">{c.label}</h2>
+              <ul className="mt-2 text-muted-foreground">
+                {c.items.map((e) => <li key={e.label}><NavLink entry={e} className={link}>{e.label}</NavLink></li>)}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <Accordion type="multiple" className="md:hidden">
+          {FOOTER_COLUMNS.map((c) => (
+            <AccordionItem key={c.id} value={c.id} className="border-border/60">
+              <AccordionTrigger className="min-h-12 py-3 font-display text-base font-semibold hover:no-underline">{c.label}</AccordionTrigger>
+              <AccordionContent>
+                <nav aria-label={c.label}>
+                  <ul className="text-muted-foreground">
+                    {c.items.map((e) => <li key={e.label}><NavLink entry={e} className={`${link} w-full`}>{e.label}</NavLink></li>)}
+                  </ul>
+                </nav>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </div>
       <div className="border-t border-border/60">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">© {year} {BRAND.name}. All rights reserved.</p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between">
+          <p>© {year} {BRAND.name}. All rights reserved.</p>
+          <ul className="flex flex-wrap gap-x-5">
+            {FOOTER_BOTTOM.map((e) => <li key={e.label}><NavLink entry={e} className="inline-flex min-h-11 items-center hover:text-foreground md:min-h-9">{e.label}</NavLink></li>)}
+          </ul>
+        </div>
       </div>
     </footer>
   );

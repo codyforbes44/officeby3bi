@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Review all 34 public footer links without changing service content: desktop/phone internal keyboard navigation, six distinct service destinations and browser back, external new tabs, and official contact link targets pass; no broken links or application changes needed; email/call/text handlers not activated, nothing published.
 - [x] Create the approved five-second /install share preview and matching still: 1200×630 silent H.264 loop under 1 MB, install-only metadata, public media and served tags verified, installation help and unchanged homepage checked; 233 tests pass, build checks clean; preview only, device playback untested.
 - [x] Remove Team page and public Snow/team wording; 16 public pages verified on desktop/phone, sharing demonstrations and quiz checked, /team returns 404 and is absent from sitemap, 233 tests pass and build checks clean; preview only.
 - [x] Animate the Connected orbit website logo: exact-artwork layers assemble once in five seconds, gold nodes light and cyan glow settles; desktop/phone/sign-in and reduced-motion still verified, 235 tests pass and build checks clean; preview only.

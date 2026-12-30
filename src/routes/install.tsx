@@ -8,6 +8,11 @@ import logo from "@/assets/3bi-connected-orbit-logo.png.asset.json";
 import backdrop from "@/assets/hero-bg.jpg";
 import { CtaBand } from "@/components/landing/ProductPage";
 import { BRAND } from "@/lib/brand";
+import installShareVideo from "@/assets/install-share.mp4.asset.json";
+import installShareImage from "@/assets/install-share.jpg.asset.json";
+
+const installShareVideoUrl = `${BRAND.website}${installShareVideo.url}`;
+const installShareImageUrl = `${BRAND.website}${installShareImage.url}`;
 
 export const Route = createFileRoute("/install")({
   staticData: { sitemap: true },
@@ -18,7 +23,17 @@ export const Route = createFileRoute("/install")({
     { property: "og:description", content: "Get 3ʙɪ on your home screen or desktop, with Mail, Calendar, Drive, Meets and Maps together." },
     { property: "og:type", content: "website" },
     { property: "og:url", content: `${BRAND.website}/install` },
+    { property: "og:image", content: installShareImageUrl },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Download 3ʙɪ — Five apps. One icon. Connected orbit logo and an illustrative phone inbox with Mail, Calendar, Drive, Meets and Maps." },
+    { property: "og:video", content: installShareVideoUrl },
+    { property: "og:video:secure_url", content: installShareVideoUrl },
+    { property: "og:video:type", content: "video/mp4" },
+    { property: "og:video:width", content: "1200" },
+    { property: "og:video:height", content: "630" },
     { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: installShareImageUrl },
   ], links: [{ rel: "canonical", href: `${BRAND.website}/install` }] }),
   component: InstallPage,
 });

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Create the approved five-second /install share preview and matching still: 1200×630 silent H.264 loop under 1 MB, install-only metadata, public media and served tags verified, installation help and unchanged homepage checked; 233 tests pass, build checks clean; preview only, device playback untested.
 - [x] Remove Team page and public Snow/team wording; 16 public pages verified on desktop/phone, sharing demonstrations and quiz checked, /team returns 404 and is absent from sitemap, 233 tests pass and build checks clean; preview only.
 - [x] Animate the Connected orbit website logo: exact-artwork layers assemble once in five seconds, gold nodes light and cyan glow settles; desktop/phone/sign-in and reduced-motion still verified, 235 tests pass and build checks clean; preview only.
 - [x] Reposition public pages for US/international customers with direct free sign-ups, worldwide company metadata and primary-domain canonicals; local pages reachable but unlinked and excluded from sitemap; 30 pages checked on desktop/phone, sign-up and Pricing navigation verified, 235 tests and production build pass; preview only.

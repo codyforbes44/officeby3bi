@@ -1,7 +1,7 @@
 import { ConnectedOrbitLogo } from "@/components/ConnectedOrbitLogo";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LifeBuoy, LogOut, Mail, Menu, MoreHorizontal, PenSquare, Send, Trash2, Video, Map as MapIcon } from "lucide-react";
+import { Archive, AtSign, CalendarDays, HardDrive, FileText, Globe, Inbox, LifeBuoy, LogOut, Mail, Menu, MessageSquare, MoreHorizontal, PenSquare, Phone, Send, Trash2, Video, Map as MapIcon } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { isAdmin } from "@/lib/admin.functions";
 import { FolderTree } from "./MailFolders";
 import { DensitySwitch, ThemeSwitch } from "./useTheme";
+import { BRAND } from "@/lib/brand";
 
 function AdminLink({ className }: { className: string }) {
   const check = useServerFn(isAdmin);
@@ -255,6 +256,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav aria-label="Help" className="mt-6 space-y-1 border-t border-sidebar-border pt-4">
         <div className={groupLabel}>Help</div>
         <Link to="/contact" className={navItem}><LifeBuoy className="h-4 w-4" aria-hidden /> Help & support</Link>
+        <div role="group" aria-label="Contact support directly" className="grid grid-cols-3 gap-1 px-1 py-1">
+          <a href={`mailto:${BRAND.supportEmail}`} onClick={() => setMenuOpen(false)} aria-label="Email support" title={BRAND.supportEmail} className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Mail className="h-4 w-4 shrink-0" aria-hidden /> Email
+          </a>
+          <a href={BRAND.callHref} onClick={() => setMenuOpen(false)} aria-label="Call support" title={BRAND.phone} className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Phone className="h-4 w-4 shrink-0" aria-hidden /> Call
+          </a>
+          <a href={BRAND.smsHref} onClick={() => setMenuOpen(false)} aria-label="Text support" title={BRAND.phone} className="flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <MessageSquare className="h-4 w-4 shrink-0" aria-hidden /> Text
+          </a>
+        </div>
         <Link to="/resources" className={navItem} activeProps={{ className: "bg-sidebar-accent text-primary font-semibold" }}>
           <Sparkles className="h-4 w-4" aria-hidden /> AI resources
         </Link>
